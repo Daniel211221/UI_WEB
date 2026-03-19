@@ -6,11 +6,11 @@ public class Product {
     private double price;
     private String image;
     private String description;
+    private int categoryId; // Thêm biến này để lưu mã danh mục
 
-    // Constructor không tham số
     public Product() {}
 
-    // Constructor có tham số
+    // Constructor 5 tham số cũ (Giữ lại để code của Daniel không lỗi)
     public Product(int id, String name, double price, String image, String description) {
         this.id = id;
         this.name = name;
@@ -19,7 +19,21 @@ public class Product {
         this.description = description;
     }
 
-    // Getter và Setter
+    // Constructor 6 tham số MỚI (Để dùng trong ProductDAO của bạn)
+    public Product(int id, String name, String image, double price, String description, int categoryId) {
+        this.id = id;
+        this.name = name;
+        this.image = image;
+        this.price = price;
+        this.description = description;
+        this.categoryId = categoryId;
+    }
+
+    // Getter và Setter cho categoryId
+    public int getCategoryId() { return categoryId; }
+    public void setCategoryId(int categoryId) { this.categoryId = categoryId; }
+
+    // Các Getter/Setter khác giữ nguyên...
     public int getId() { return id; }
     public void setId(int id) { this.id = id; }
     public String getName() { return name; }

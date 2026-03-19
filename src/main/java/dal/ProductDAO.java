@@ -2,6 +2,7 @@ package dal;
 
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.sql.SQLException; // THÊM DÒNG NÀY ĐỂ HẾT LỖI ĐỎ
 import java.util.ArrayList;
 import java.util.List;
 import model.Product;
@@ -9,7 +10,7 @@ import java.text.DecimalFormat;
 
 public class ProductDAO extends DBContext {
 
-    // Hàm lấy tất cả sản phẩm từ Database
+    // 1. Lấy tất cả sản phẩm
     public List<Product> getAllProducts() {
         List<Product> list = new ArrayList<>();
         String sql = "SELECT * FROM Products";
@@ -17,53 +18,108 @@ public class ProductDAO extends DBContext {
             PreparedStatement st = connection.prepareStatement(sql);
             ResultSet rs = st.executeQuery();
             while (rs.next()) {
-                Product p = new Product();
-                p.setId(rs.getInt("product_id"));
-                p.setName(rs.getNString("product_name"));
-                p.setPrice(rs.getDouble("price"));
-                p.setImage(rs.getString("image_url"));
-                p.setDescription(rs.getNString("description"));
-                list.add(p);
+                list.add(new Product(
+                        rs.getInt("product_id"),
+                        rs.getNString("product_name"),
+                        rs.getString("image_url"),
+                        rs.getDouble("price"),
+                        rs.getNString("description"),
+                        rs.getInt("category_id")
+                ));
             }
-        } catch (Exception e) {
-            System.out.println(e);
+        } catch (SQLException e) { // Đổi Exception thành SQLException cho chuyên nghiệp
+            System.out.println("Lỗi getAllProducts: " + e.getMessage());
         }
         return list;
     }
 
-    // Hàm lấy 1 sản phẩm cụ thể dựa vào ID để Thêm vào giỏ hàng
+    // 2. Lấy sản phẩm theo ID (Dùng cho Giỏ hàng/Chi tiết)
     public Product getProductById(int id) {
         String sql = "SELECT * FROM Products WHERE product_id = ?";
         try {
             PreparedStatement st = connection.prepareStatement(sql);
             st.setInt(1, id);
             ResultSet rs = st.executeQuery();
-
-            // Nếu tìm thấy sản phẩm có ID này
             if (rs.next()) {
-                Product p = new Product();
-                p.setId(rs.getInt("product_id"));
-                p.setName(rs.getNString("product_name"));
-                p.setPrice(rs.getDouble("price"));
-                p.setImage(rs.getString("image_url"));
-                p.setDescription(rs.getNString("description"));
-                return p; // Trả về đối tượng sản phẩm
+                return new Product(
+                        rs.getInt("product_id"),
+                        rs.getNString("product_name"),
+                        rs.getString("image_url"),
+                        rs.getDouble("price"),
+                        rs.getNString("description"),
+                        rs.getInt("category_id")
+                );
             }
-        } catch (Exception e) {
-            System.out.println("Lỗi getProductById: " + e);
+        } catch (SQLException e) {
+            System.out.println("Lỗi getProductById: " + e.getMessage());
         }
-        return null; // Trả về null nếu không tìm thấy
+        return null;
     }
 
-    // Test thử xem DAO đã lấy được hàng chưa
+    // 3. Hàm lọc theo Danh mục (Hỗ trợ đa cấp Cha-Con)
+    public List<Product> getProductsByCID(String cid) {
+        System.out.println("DEBUG: DAO dang nhan vao cateID = " + cid); // Thêm dòng này
+        List<Product> list = new ArrayList<>();
+        // SQL lấy sản phẩm của chính ID đó HOẶC các ID con của nó
+        String sql = "SELECT * FROM Products WHERE category_id = ? " +
+                "OR category_id IN (SELECT category_id FROM Categories WHERE parent_id = ?)";
+        try {
+            if (cid == null || cid.isEmpty()) return getAllProducts();
+
+            PreparedStatement st = connection.prepareStatement(sql);
+            int id = Integer.parseInt(cid);
+            st.setInt(1, id);
+            st.setInt(2, id);
+
+            ResultSet rs = st.executeQuery();
+            while (rs.next()) {
+                list.add(new Product(
+                        rs.getInt("product_id"),
+                        rs.getNString("product_name"),
+                        rs.getString("image_url"),
+                        rs.getDouble("price"),
+                        rs.getNString("description"),
+                        rs.getInt("category_id")
+                ));
+            }
+        } catch (SQLException | NumberFormatException e) {
+            System.out.println("Lỗi getProductsByCID: " + e.getMessage());
+        }
+        return list;
+    }
+
+    // Main để test nhanh
     public static void main(String[] args) {
         ProductDAO dao = new ProductDAO();
-        List<Product> list = dao.getAllProducts();
-
-        DecimalFormat df = new DecimalFormat("#,### VNĐ");
-
+        // Thử lấy MacBook (ID 10)
+        List<Product> list = dao.getProductsByCID("10");
         for (Product o : list) {
-            System.out.println(o.getName() + " - " + df.format(o.getPrice()));
+            System.out.println("Tên: " + o.getName() + " | Giá: " + o.getPrice());
         }
+    }
+    public List<Product> getTop5ProductsByCID(int cid) {
+        List<Product> list = new ArrayList<>();
+        // SQL: Lấy TOP 5 sản phẩm của danh mục cha HOẶC của các danh mục con
+        String sql = "SELECT TOP 5 * FROM Products WHERE category_id = ? " +
+                "OR category_id IN (SELECT category_id FROM Categories WHERE parent_id = ?)";
+        try {
+            PreparedStatement st = connection.prepareStatement(sql);
+            st.setInt(1, cid);
+            st.setInt(2, cid);
+            ResultSet rs = st.executeQuery();
+            while (rs.next()) {
+                list.add(new Product(
+                        rs.getInt("product_id"),
+                        rs.getNString("product_name"),
+                        rs.getString("image_url"),
+                        rs.getDouble("price"),
+                        rs.getNString("description"),
+                        rs.getInt("category_id")
+                ));
+            }
+        } catch (SQLException e) {
+            System.out.println("Lỗi getTop5Products: " + e.getMessage());
+        }
+        return list;
     }
 }

@@ -1,28 +1,55 @@
 package controller;
 
 import dal.ProductDAO;
+import dal.CategoryDAO; // Bổ sung import CategoryDAO
+import model.Product;
+import model.Category;  // Bổ sung import Category
+
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import model.Product;
 import java.io.IOException;
 import java.util.List;
 
-@WebServlet(name = "HomeServlet", urlPatterns = {"/home"})
+@WebServlet(name = "HomeServlet", urlPatterns = {"/home", ""})
 public class HomeServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        // 1. Gọi DAO để lấy dữ liệu
+
+        // 1. Lấy tham số cateID từ URL (khi click vào menu: home?cateID=...)
+        String cateID = request.getParameter("cateID");
+
         ProductDAO dao = new ProductDAO();
-        List<Product> list = dao.getAllProducts();
+        CategoryDAO cdb = new CategoryDAO();
 
-        // 2. Đẩy dữ liệu vào request để gửi đi
-        request.setAttribute("data", list);
+        List<Product> list;
 
-        // 3. Chuyển hướng sang trang index.jsp
+        // 2. Logic lọc: Nếu có cateID thì lọc, không có thì lấy tất cả
+        if (cateID == null || cateID.isEmpty()) {
+            list = dao.getAllProducts(); // Đây là hàm lấy tất cả của bạn
+        } else {
+            // Gọi hàm lọc theo category_id chúng ta vừa viết ở ProductDAO
+            list = dao.getProductsByCID(cateID);
+        }
+
+        // 3. Luôn lấy danh sách Menu để hiển thị ở bên trái
+        List<Category> listC = cdb.getMenuCategories();
+
+        // 4. Đẩy dữ liệu sang JSP
+        request.setAttribute("data", list);   // Danh sách sản phẩm (tất cả hoặc đã lọc)
+        request.setAttribute("listC", listC); // Danh sách menu đa cấp
+
+        // Debug: In ra Console để kiểm tra xem Servlet có nhận được ID không
+        System.out.println("DEBUG: Dang xem Category ID = " + cateID);
+
         request.getRequestDispatcher("index.jsp").forward(request, response);
+    }
+    @Override
+    protected void doPost(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        doGet(request, response);
     }
 }
