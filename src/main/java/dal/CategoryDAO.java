@@ -36,7 +36,7 @@ public class CategoryDAO extends DBContext {
 
                 // Lấy 5 sản phẩm tiêu biểu của danh mục này (Laptop Gaming, Văn phòng...)
                 // Dòng này gọi đến setTopProducts() trong file Category.java
-                c.setTopProducts(pdao.getTop5ProductsByCID(cid));
+                c.setTopProducts(pdao.getTop20ProductsByCID(cid));
 
                 list.add(c);
             }
@@ -87,5 +87,31 @@ public class CategoryDAO extends DBContext {
             System.err.println("Lỗi getAll: " + e.getMessage());
         }
         return list;
+    }
+    public Category getCategoryById(int id) {
+        // Lưu ý: category_id và parent_id phải khớp với tên cột trong SQL của bạn
+        String sql = "SELECT * FROM Categories WHERE category_id = ?";
+        try {
+            PreparedStatement st = connection.prepareStatement(sql);
+            st.setInt(1, id);
+            ResultSet rs = st.executeQuery();
+            if (rs.next()) {
+                Category c = new Category();
+                c.setId(rs.getInt("category_id"));
+                c.setName(rs.getNString("category_name"));
+
+                int pId = rs.getInt("parent_id"); // Lấy mã cha
+                c.setParentId(pId);
+
+                // NẾU CÓ CHA (vd: ASUS có cha là Laptop Gaming) -> LẤY LUÔN THÔNG TIN CHA
+                if (pId > 0) {
+                    c.setParentCategory(getCategoryById(pId));
+                }
+                return c;
+            }
+        } catch (SQLException e) {
+            System.out.println("Lỗi getCategoryById: " + e.getMessage());
+        }
+        return null;
     }
 }

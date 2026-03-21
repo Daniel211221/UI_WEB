@@ -12,6 +12,7 @@ public class Category {
     private List<Category> subCategories; // Danh sách các hãng con (ASUS, MSI...)
     private List<Product> topProducts;    // Danh sách 5 máy để hiện thanh trượt
 
+    private Category parentCategory;
     // 1. Constructor mặc định (QUAN TRỌNG: Phải khởi tạo ArrayList)
     public Category() {
         this.subCategories = new ArrayList<>();
@@ -42,7 +43,9 @@ public class Category {
     public List<Product> getTopProducts() {
         return topProducts;
     }
-
+    // --- Getter và Setter cho parentCategory (QUAN TRỌNG) ---
+    public Category getParentCategory() { return parentCategory; }
+    public void setParentCategory(Category parentCategory) { this.parentCategory = parentCategory; }
     public void setTopProducts(List<Product> topProducts) {
         this.topProducts = topProducts;
     }

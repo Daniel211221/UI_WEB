@@ -26,13 +26,19 @@ public class HomeServlet extends HttpServlet {
         CategoryDAO cdb = new CategoryDAO();
 
         List<Product> list;
+        boolean isFiltering = false; // Mặc định là không lọc (Trang chủ Dashboard)
 
         // 2. Logic lọc: Nếu có cateID thì lọc, không có thì lấy tất cả
         if (cateID == null || cateID.isEmpty()) {
-            list = dao.getAllProducts(); // Đây là hàm lấy tất cả của bạn
+            list = dao.getAllProducts();
         } else {
-            // Gọi hàm lọc theo category_id chúng ta vừa viết ở ProductDAO
             list = dao.getProductsByCID(cateID);
+            isFiltering = true;
+
+            // THÊM DÒNG NÀY: Lấy thông tin danh mục hiện tại để làm Breadcrumb
+            int cId = Integer.parseInt(cateID);
+            Category currCate = cdb.getCategoryById(cId);
+            request.setAttribute("currCate", currCate);
         }
 
         // 3. Luôn lấy danh sách Menu để hiển thị ở bên trái
@@ -41,7 +47,7 @@ public class HomeServlet extends HttpServlet {
         // 4. Đẩy dữ liệu sang JSP
         request.setAttribute("data", list);   // Danh sách sản phẩm (tất cả hoặc đã lọc)
         request.setAttribute("listC", listC); // Danh sách menu đa cấp
-
+        request.setAttribute("isFiltering", isFiltering);
         // Debug: In ra Console để kiểm tra xem Servlet có nhận được ID không
         System.out.println("DEBUG: Dang xem Category ID = " + cateID);
 

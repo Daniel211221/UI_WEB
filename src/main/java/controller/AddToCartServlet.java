@@ -21,6 +21,7 @@ public class AddToCartServlet extends HttpServlet {
 
         // 1. Lấy ID sản phẩm từ đường dẫn
         String id_raw = request.getParameter("id");
+        String action = request.getParameter("action");
 
         try {
             int id = Integer.parseInt(id_raw);
@@ -55,7 +56,13 @@ public class AddToCartServlet extends HttpServlet {
             // 7. Chuyển hướng người dùng quay lại trang trước đó hoặc trang chủ
             // Nếu muốn sau khi thêm thì nhảy thẳng vào trang xem giỏ hàng, hãy đổi thành:
             // response.sendRedirect("cart.jsp");
-            response.sendRedirect("home");
+            if ("buynow".equals(action)) {
+                // Nếu ấn "Mua ngay" -> Chuyển thẳng đến trang giỏ hàng
+                response.sendRedirect("cart.jsp");
+            } else {
+                // Nếu chỉ "Thêm vào giỏ" -> Quay lại trang chủ hoặc trang hiện tại
+                response.sendRedirect("home");
+            }
 
         } catch (NumberFormatException e) {
             System.out.println("Lỗi định dạng ID: " + e);

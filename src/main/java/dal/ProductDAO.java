@@ -97,10 +97,10 @@ public class ProductDAO extends DBContext {
             System.out.println("Tên: " + o.getName() + " | Giá: " + o.getPrice());
         }
     }
-    public List<Product> getTop5ProductsByCID(int cid) {
+    public List<Product> getTop20ProductsByCID(int cid) {
         List<Product> list = new ArrayList<>();
         // SQL: Lấy TOP 5 sản phẩm của danh mục cha HOẶC của các danh mục con
-        String sql = "SELECT TOP 5 * FROM Products WHERE category_id = ? " +
+        String sql = "SELECT TOP 20 * FROM Products WHERE category_id = ? " +
                 "OR category_id IN (SELECT category_id FROM Categories WHERE parent_id = ?)";
         try {
             PreparedStatement st = connection.prepareStatement(sql);
@@ -119,6 +119,35 @@ public class ProductDAO extends DBContext {
             }
         } catch (SQLException e) {
             System.out.println("Lỗi getTop5Products: " + e.getMessage());
+        }
+        return list;
+    }
+
+    public List<Product> getRelatedProducts(int cid, int pid) {
+        List<Product> list = new ArrayList<>();
+        // Sửa tên bảng thành Products và tên cột thành product_id, category_id cho khớp DB
+        String sql = "SELECT TOP 4 * FROM Products WHERE category_id = ? AND product_id != ? ORDER BY NEWID()";
+
+        try {
+            PreparedStatement st = connection.prepareStatement(sql);
+            st.setInt(1, cid);
+            st.setInt(2, pid);
+
+            ResultSet rs = st.executeQuery();
+
+            while (rs.next()) {
+                // SỬA TẠI ĐÂY: Chỉ dùng 6 tham số giống như hàm getAllProducts của bạn
+                list.add(new Product(
+                        rs.getInt("product_id"),
+                        rs.getNString("product_name"),
+                        rs.getString("image_url"),
+                        rs.getDouble("price"),
+                        rs.getNString("description"),
+                        rs.getInt("category_id")
+                ));
+            }
+        } catch (SQLException e) {
+            System.out.println("Lỗi getRelatedProducts: " + e.getMessage());
         }
         return list;
     }
