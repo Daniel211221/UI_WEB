@@ -16,7 +16,7 @@ public class OrderDAO extends DBContext {
             connection.setAutoCommit(false);
 
             // ============== BƯỚC 1: INSERT VÀO BẢNG Orders ==============
-            String sqlOrder = "INSERT INTO Orders (user_id, order_date, total_money, status_od, shipping_adress, payment_method) "
+            String sqlOrder = "INSERT INTO Orders (user_id, order_date, total_money, status_od, shipping_address, payment_method) "
                     + "VALUES (?, GETDATE(), ?, N'Đang chờ xử lý', ?, ?)";
 
             // Tham số Statement.RETURN_GENERATED_KEYS cực kỳ quan trọng để lấy lại ID vừa tạo

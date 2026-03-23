@@ -67,6 +67,7 @@ public class CategoryDAO extends DBContext {
         return list;
     }
 
+    // 3. Hàm lọc category theo id
     public Category getCategoryById(int id) {
         // Lưu ý: category_id và parent_id phải khớp với tên cột trong SQL của bạn
         String sql = "SELECT * FROM Categories WHERE category_id = ?";
@@ -92,5 +93,27 @@ public class CategoryDAO extends DBContext {
             System.out.println("Lỗi getCategoryById: " + e.getMessage());
         }
         return null;
+    }
+
+    // 4. Lấy tất cả danh mục
+    public List<Category> getAll() {
+        List<Category> list = new ArrayList<>();
+        String sql = "SELECT * FROM Categories";
+        try {
+            PreparedStatement st = connection.prepareStatement(sql);
+            ResultSet rs = st.executeQuery();
+            while (rs.next()) {
+                Category c = new Category();
+                c.setCategory_id(rs.getInt("category_id"));
+                c.setCategory_name(rs.getNString("category_name"));
+                c.setDescription(rs.getNString("description"));
+                c.setParent_id(rs.getInt("parent_id"));
+                c.setGroup_name(rs.getNString("group_name"));
+                list.add(c);
+            }
+        } catch (SQLException e) {
+            System.out.println("Lỗi getAll Categories: " + e.getMessage());
+        }
+        return list;
     }
 }

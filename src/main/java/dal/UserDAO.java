@@ -4,6 +4,8 @@ import model.User;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.util.ArrayList;
+import java.util.List;
 
 public class UserDAO {
 
@@ -19,29 +21,29 @@ public class UserDAO {
 
         try {
             conn = new DBContext().connection;
-            ps = conn.prepareStatement(query);      // Ném câu lệnh SQL vào
-            ps.setString(1, user);                  // Thay dấu ? thứ nhất bằng user
-            ps.setString(2, pass);                  // Thay dấu ? thứ hai bằng pass
-            rs = ps.executeQuery();                 // Chạy lệnh và lấy kết quả
+            ps = conn.prepareStatement(query);
+            ps.setString(1, user);
+            ps.setString(2, pass);
+            rs = ps.executeQuery();
 
             // Nếu tìm thấy một dòng trong Database khớp với user/pass
             if (rs.next()) {
                 return new User(
-                        rs.getInt("user_id"),       // Lấy đúng cột user_id
-                        rs.getString("username"),   // Lấy đúng cột username
-                        rs.getString("password"),   // Lấy đúng cột password
-                        rs.getString("fullname"),   // Lấy đúng cột fullname
+                        rs.getInt("user_id"),
+                        rs.getString("username"),
+                        rs.getString("password"),
+                        rs.getString("fullname"),
                         rs.getString("email"),
                         rs.getString("phone"),
                         rs.getString("address"),
-                        rs.getInt("role_id"),       // Skip email, phone... lấy đúng cột role_id
-                        rs.getInt("status_usr")     // Lấy đúng cột status_usrx
+                        rs.getInt("role_id"),
+                        rs.getInt("status_usr")
                 );
             }
         } catch (Exception e) {
-            e.printStackTrace(); // In ra lỗi nếu kết nối SQL thất bại
+            e.printStackTrace();
         }
-        return null; // Trả về null nếu không tìm thấy tài khoản
+        return null;
     }
 
     // Đăng ký mới
@@ -89,6 +91,46 @@ public class UserDAO {
         } catch (Exception e) {
             System.out.println("🔥 LỖI SQL: " + e.getMessage());
             e.printStackTrace();
+        }
+    }
+    // Lấy danh sách tất cả khách hàng (role_id = 0 là khách hàng)
+    public List<User> getAllUsers() {
+        List<User> list = new ArrayList<>();
+        String query = "SELECT * FROM Users WHERE role_id = 0";
+        try {
+            conn = new DBContext().connection;
+            ps = conn.prepareStatement(query);
+            rs = ps.executeQuery();
+            while (rs.next()) {
+                list.add(new User(
+                        rs.getInt("user_id"),
+                        rs.getString("username"),
+                        rs.getString("password"),
+                        rs.getString("fullname"),
+                        rs.getString("email"),
+                        rs.getString("phone"),
+                        rs.getString("address"),
+                        rs.getInt("role_id"),
+                        rs.getInt("status_usr")
+                ));
+            }
+        } catch (Exception e) {
+            System.out.println("Lỗi lấy danh sách User: " + e.getMessage());
+        }
+        return list;
+    }
+
+    // Cập nhật trạng thái (Chặn / Mở chặn)
+    public void updateUserStatus(int userId, int newStatus) {
+        String query = "UPDATE Users SET status_usr = ? WHERE user_id = ?";
+        try {
+            conn = new DBContext().connection;
+            ps = conn.prepareStatement(query);
+            ps.setInt(1, newStatus);
+            ps.setInt(2, userId);
+            ps.executeUpdate();
+        } catch (Exception e) {
+            System.out.println("Lỗi cập nhật trạng thái User: " + e.getMessage());
         }
     }
 }

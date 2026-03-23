@@ -34,6 +34,24 @@
         .category-item:hover { background-color: #fff1f1; }
         .category-item:hover > a { color: #d70018 !important; }
         .category-header { border-left: 5px solid #d70018; padding-left: 15px; }
+
+        /* Tùy chỉnh kích thước Slider */
+        .carousel-container {
+            height: 380px !important;
+            padding: 10px;
+            background-color: #fff;
+        }
+        .carousel-inner, .carousel-item {
+            height: 100% !important;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .carousel-item img {
+            width: 100%;
+            height: 100% !important;
+            object-fit: cover;
+            background-color: #f8f9fa;
+        }
     </style>
 </head>
 <body>
@@ -99,8 +117,26 @@
                 <c:when test="${not empty param.cateID}">
                     <div class="p-4 bg-white h-100" style="min-height: 500px;">
                         <div class="category-header mb-4">
-                            <h4 class="fw-bold text-uppercase m-0">Danh sách sản phẩm</h4>
+                            <c:choose>
+                                <%-- Nếu là tìm kiếm thì hiện chữ kết quả --%>
+                                <c:when test="${isSearching}">
+                                    <h4 class="fw-bold text-uppercase m-0">
+                                        KẾT QUẢ TÌM KIẾM CHO: <span class="text-danger">"${searchKeyword}"</span>
+                                        <span class="fs-6 text-muted text-lowercase fw-normal">(${data.size()} sản phẩm)</span>
+                                    </h4>
+                                </c:when>
+                                <c:otherwise>
+                                    <h4 class="fw-bold text-uppercase m-0">Danh sách sản phẩm</h4>
+                                </c:otherwise>
+                            </c:choose>
                         </div>
+
+                            <%-- Thông báo nếu không tìm thấy --%>
+                        <c:if test="${isSearching && empty data}">
+                            <div class="alert alert-warning text-center mt-3">
+                                Rất tiếc, chúng tôi không tìm thấy sản phẩm nào phù hợp với từ khóa <strong>"${searchKeyword}"</strong>. Vui lòng thử lại với từ khóa khác!
+                            </div>
+                        </c:if>
                         <div class="row g-4">
                             <c:forEach items="${data}" var="p">
                                 <div class="col-md-4">
@@ -108,7 +144,7 @@
                                         <img src="${p.image_url}" alt="${p.product_name}">
                                         <div class="card-body px-0">
                                             <h6 class="fw-bold small" style="height: 2.5rem; overflow: hidden;">${p.product_name}</h6>
-                                            <p class="price mb-2"><fmt:formatNumber value="${p.price}" pattern="#,###" /> đ</p>
+                                            <p class="price mb-2"><fmt:formatNumber value="${p.price}" pattern="#,###" />đ</p>
                                             <div class="d-flex gap-1">
                                                 <a href="detail?pid=${p.product_id}" class="btn btn-outline-danger btn-sm flex-grow-1">Chi tiết</a>
                                                 <a href="add-to-cart?id=${p.product_id}" class="btn btn-danger btn-sm"><i class="bi bi-cart-plus"></i></a>
@@ -121,11 +157,40 @@
                     </div>
                 </c:when>
                 <c:otherwise>
-                    <div class="p-5 h-100 d-flex align-items-center text-white" style="background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('https://images.unsplash.com/photo-1593642632823-8f785ba67e45?auto=format&fit=crop&q=80&w=1000') center/cover;">
-                        <div>
-                            <h1 class="display-5 fw-bold">Laptop Gaming & Văn Phòng</h1>
-                            <p class="fs-4">Ưu đãi cực khủng mùa tựu trường. Trả góp 0%.</p>
-                            <button class="btn btn-warning btn-lg fw-bold px-5">Xem ngay</button>
+                    <div class="carousel-container">
+                        <div id="mainSlider" class="carousel slide" data-bs-ride="carousel" style="height: 100%;">
+                                <%-- Các nút chấm tròn --%>
+                            <div class="carousel-indicators">
+                                <c:forEach items="${listSlider}" var="s" varStatus="loop">
+                                    <button type="button" data-bs-target="#mainSlider" data-bs-slide-to="${loop.index}"
+                                            class="${loop.index == 0 ? 'active' : ''}" aria-label="Slide ${loop.index + 1}"></button>
+                                </c:forEach>
+                            </div>
+
+                                <%-- Nội dung ảnh --%>
+                            <div class="carousel-inner shadow-sm" style="height: 100%;">
+                                <c:forEach items="${listSlider}" var="s" varStatus="loop">
+                                    <div class="carousel-item h-100 ${loop.index == 0 ? 'active' : ''}">
+                                        <img src="${s.image_url}" alt="${s.title}">
+                                    </div>
+                                </c:forEach>
+
+                                <c:if test="${empty listSlider}">
+                                    <div class="carousel-item active">
+                                        <img src="https://images.unsplash.com/photo-1593642632823-8f785ba67e45?auto=format&fit=crop&q=80&w=1000" alt="Default Banner">
+                                    </div>
+                                </c:if>
+                            </div>
+
+                                <%-- Nút điều hướng --%>
+                            <button class="carousel-control-prev" type="button" data-bs-target="#mainSlider" data-bs-slide="prev">
+                                <span class="carousel-control-prev-icon bg-dark rounded-circle" aria-hidden="true"></span>
+                                <span class="visually-hidden">Previous</span>
+                            </button>
+                            <button class="carousel-control-next" type="button" data-bs-target="#mainSlider" data-bs-slide="next">
+                                <span class="carousel-control-next-icon bg-dark rounded-circle" aria-hidden="true"></span>
+                                <span class="visually-hidden">Next</span>
+                            </button>
                         </div>
                     </div>
                 </c:otherwise>
@@ -146,7 +211,7 @@
                         <img src="${p.image_url}" alt="${p.product_name}">
                         <div class="card-body px-0">
                             <h6 class="fw-bold" style="height: 2.5rem; overflow: hidden;">${p.product_name}</h6>
-                            <p class="price mb-2"><fmt:formatNumber value="${p.price}" pattern="#,###" /> VNĐ</p>
+                            <p class="price mb-2"><fmt:formatNumber value="${p.price}" pattern="#,###" />đ</p>
                             <div class="d-flex gap-2">
                                 <a href="detail?pid=${p.product_id}" class="btn btn-outline-danger btn-sm flex-grow-1 fw-bold">Xem chi tiết</a>
                                 <a href="add-to-cart?id=${p.product_id}" class="btn btn-danger btn-sm fw-bold"><i class="bi bi-cart-plus"></i></a>
@@ -173,7 +238,7 @@
                                     <img src="${p.image_url}" alt="${p.product_name}">
                                     <div class="card-body text-center px-1">
                                         <h6 class="fw-bold small" style="height: 35px; overflow: hidden;">${p.product_name}</h6>
-                                        <p class="text-danger small fw-bold mb-2"><fmt:formatNumber value="${p.price}" pattern="#,###" /> đ</p>
+                                        <p class="text-danger small fw-bold mb-2"><fmt:formatNumber value="${p.price}" pattern="#,###" />đ</p>
                                         <a href="detail?pid=${p.product_id}" class="btn btn-outline-danger btn-sm w-100">Chi tiết</a>
                                     </div>
                                 </div>
@@ -187,15 +252,27 @@
         </c:forEach>
     </div>
 </c:if> <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
 <script>
     document.addEventListener('DOMContentLoaded', function() {
+        // 1. Kích hoạt Swiper (Cũ của bạn - giữ nguyên)
         document.querySelectorAll('.swiper-container-common').forEach(el => {
             new Swiper(el, {
                 slidesPerView: 5, spaceBetween: 15, loop: false,
                 navigation: { nextEl: el.querySelector('.swiper-button-next'), prevEl: el.querySelector('.swiper-button-prev') }
             });
         });
+
+        // 2. ÉP BUỘC SLIDER TRANG CHỦ TỰ ĐỘNG TRƯỢT (THÊM MỚI)
+        var myCarouselElement = document.querySelector('#mainSlider');
+        if (myCarouselElement) {
+            var carousel = new bootstrap.Carousel(myCarouselElement, {
+                interval: 3000,
+                ride: 'carousel', // Buộc tự động chạy
+                pause: 'hover'    // Tạm dừng trượt khi khách hàng đưa chuột vào ảnh (UX rất tốt)
+            });
+        }
     });
 </script>
 </body>

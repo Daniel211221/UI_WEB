@@ -9,14 +9,10 @@ public class Product {
     private String description;
     private int category_id;
 
-
-    // Constructor rong
+    // Constructor không tham số
     public Product() {}
 
-
-
-    // Constructor co tham số cũ
-
+    // Constructor có tham số
     public Product(int product_id, String product_name, double price, int quantity, String image_url, String description, int category_id) {
         this.product_id = product_id;
         this.product_name = product_name;
@@ -27,9 +23,7 @@ public class Product {
         this.category_id = category_id;
     }
 
-
-    // Getter và Setter cho categoryId
-
+    // Getter và Setter
     public int getProduct_id() {
         return product_id;
     }

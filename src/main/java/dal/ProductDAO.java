@@ -10,7 +10,7 @@ import java.text.DecimalFormat;
 
 public class ProductDAO extends DBContext {
 
-    // 1. Lấy tất cả sản phẩm
+    // Lấy tất cả sản phẩm
     public List<Product> getAllProducts() {
         List<Product> list = new ArrayList<>();
         String sql = "SELECT * FROM Products";
@@ -34,7 +34,7 @@ public class ProductDAO extends DBContext {
         return list;
     }
 
-    // 2. Lấy sản phẩm theo ID (Dùng cho Giỏ hàng/Chi tiết)
+    // Lấy sản phẩm theo ID (Dùng cho Giỏ hàng/Chi tiết)
     public Product getProductById(int id) {
         String sql = "SELECT * FROM Products WHERE product_id = ?";
         try {
@@ -58,7 +58,7 @@ public class ProductDAO extends DBContext {
         return null;
     }
 
-    // 3. Hàm lọc theo Danh mục (Hỗ trợ đa cấp Cha-Con)
+    // Hàm lọc theo Danh mục (Hỗ trợ đa cấp Cha-Con)
     public List<Product> getProductsByCID(String cid) {
         System.out.println("DEBUG: DAO dang nhan vao cateID = " + cid); // Thêm dòng này
         List<Product> list = new ArrayList<>();
@@ -91,15 +91,6 @@ public class ProductDAO extends DBContext {
         return list;
     }
 
-    // Main để test nhanh
-    public static void main(String[] args) {
-        ProductDAO dao = new ProductDAO();
-        // Thử lấy MacBook (ID 10)
-        List<Product> list = dao.getProductsByCID("10");
-        for (Product o : list) {
-            System.out.println("Tên: " + o.getProduct_name() + " | Giá: " + o.getPrice());
-        }
-    }
     public List<Product> getTop20ProductsByCID(int cid) {
         List<Product> list = new ArrayList<>();
         // SQL: Lấy TOP 5 sản phẩm của danh mục cha HOẶC của các danh mục con
@@ -155,5 +146,81 @@ public class ProductDAO extends DBContext {
             System.out.println("Lỗi getRelatedProducts: " + e.getMessage());
         }
         return list;
+    }
+
+    // Hàm xóa sản phẩm (Dành cho Admin)
+    public void deleteProduct(int id) {
+        String sql = "DELETE FROM Products WHERE product_id = ?";
+        try {
+            PreparedStatement st = connection.prepareStatement(sql);
+            st.setInt(1, id);
+            st.executeUpdate(); // Chạy lệnh xóa
+        } catch (SQLException e) {
+            System.out.println("Lỗi deleteProduct: " + e.getMessage());
+        }
+    }
+
+    // Hàm thêm sản phẩm (Dành cho Admin)
+    public void insertProduct(String name, double price, int quantity, String image, String description, int categoryId) {
+        String sql = "INSERT INTO Products (product_name, price, quantity, image_url, description, category_id) "
+                + "VALUES (?, ?, ?, ?, ?, ?)";
+        try {
+            // Dùng connection thừa kế từ DBContext (giống hàm Delete)
+            java.sql.PreparedStatement st = connection.prepareStatement(sql);
+            st.setNString(1, name);
+            st.setDouble(2, price);
+            st.setInt(3, quantity);
+            st.setString(4, image);
+            st.setNString(5, description);
+            st.setInt(6, categoryId);
+
+            st.executeUpdate(); // Thực thi lệnh Thêm
+        } catch (java.sql.SQLException e) {
+            System.out.println("Lỗi insertProduct: " + e.getMessage());
+        }
+    }
+
+    // Tìm kiếm sản phẩm theo tên (Dành cho Admin)
+    public List<Product> searchProductsByName(String txtSearch) {
+        List<Product> list = new ArrayList<>();
+        String sql = "SELECT * FROM Products WHERE product_name LIKE ?";
+        try {
+            PreparedStatement st = connection.prepareStatement(sql);
+            st.setNString(1, "%" + txtSearch + "%");
+            ResultSet rs = st.executeQuery();
+            while (rs.next()) {
+                list.add(new Product(
+                        rs.getInt("product_id"),
+                        rs.getNString("product_name"),
+                        rs.getDouble("price"),
+                        rs.getInt("quantity"),
+                        rs.getString("image_url"),
+                        rs.getNString("description"),
+                        rs.getInt("category_id")
+                ));
+            }
+        } catch (SQLException e) {
+            System.out.println("Lỗi searchProductsByName: " + e.getMessage());
+        }
+        return list;
+    }
+    // Cập nhật thông tin sản phẩm (Dành cho Admin)
+    public void updateProduct(int id, String name, double price, int quantity, String image, String description, int categoryId) {
+        String sql = "UPDATE Products SET product_name=?, price=?, quantity=?, image_url=?, description=?, category_id=? "
+                + "WHERE product_id=?";
+        try {
+            java.sql.PreparedStatement st = connection.prepareStatement(sql);
+            st.setNString(1, name);
+            st.setDouble(2, price);
+            st.setInt(3, quantity);
+            st.setString(4, image);
+            st.setNString(5, description);
+            st.setInt(6, categoryId);
+            st.setInt(7, id); // ID nằm ở cuối cùng vì nó ứng với dấu chấm hỏi của WHERE
+
+            st.executeUpdate();
+        } catch (java.sql.SQLException e) {
+            System.out.println("Lỗi updateProduct: " + e.getMessage());
+        }
     }
 }

@@ -1,8 +1,7 @@
 package model;
 
 public class User {
-
-
+    // 1. Khai báo các biến
     private int user_id;
     private String username;
     private String password;
@@ -13,12 +12,11 @@ public class User {
     private int role_id;
     private int status_usr;
 
-
-    // Constructor rỗng
+    // 2. Constructor rỗng
     public User() {
     }
 
-    //Constructor 9 tham so
+    // 3. Constructor đầy đủ 9 tham số
     public User(int user_id, String username, String password, String fullname, String email, String phone, String address, int role_id, int status_usr) {
         this.user_id = user_id;
         this.username = username;
@@ -31,8 +29,7 @@ public class User {
         this.status_usr = status_usr;
     }
 
-    //Getter và Setter
-
+    // 4. Các hàm Getter và Setter
     public int getUser_id() {
         return user_id;
     }

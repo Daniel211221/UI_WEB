@@ -41,7 +41,7 @@
                                 <%-- Thông tin người đặt (Chỉ đọc, lấy từ Session) --%>
                             <div class="mb-3">
                                 <label class="form-label fw-bold">Người đặt hàng:</label>
-                                <input type="text" class="form-control bg-light" value="${sessionScope.acc.user_name}" readonly>
+                                <input type="text" class="form-control bg-light" value="${sessionScope.acc.username}" readonly>
                             </div>
 
                                 <%-- Địa chỉ giao hàng --%>
@@ -88,7 +88,7 @@
                                 <c:forEach items="${cart.items}" var="i">
                                     <tr class="border-bottom">
                                         <td>
-                                            <strong class="text-dark">${i.product.name}</strong><br>
+                                            <strong class="text-dark">${i.product.product_name}</strong><br>
                                             <small class="text-muted">SL: ${i.quantity}</small>
                                         </td>
                                         <td class="text-end fw-bold">

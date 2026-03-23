@@ -56,7 +56,7 @@
                 <h1 class="fw-bold">${detail.product_name}</h1>
                 <hr>
                 <h3 class="text-danger fw-bold">
-                    <fmt:formatNumber value="${detail.price}" pattern="#,###"/> đ
+                    <fmt:formatNumber value="${detail.price}" pattern="#,###"/>đ
                 </h3>
 
                 <div class="my-4 p-3 bg-light rounded">

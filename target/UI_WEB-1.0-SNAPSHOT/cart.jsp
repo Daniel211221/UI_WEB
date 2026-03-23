@@ -52,8 +52,8 @@
                                 <tr>
                                     <td style="width: 40%;">
                                         <div class="d-flex align-items-center">
-                                            <img src="${i.product.image}" class="rounded me-3 shadow-sm" style="width: 60px; height: 60px; object-fit: cover;">
-                                            <strong class="text-dark">${i.product.name}</strong>
+                                            <img src="${i.product.image_url}" class="rounded me-3 shadow-sm" style="width: 60px; height: 60px; object-fit: cover;">
+                                            <strong class="text-dark">${i.product.product_name}</strong>
                                         </div>
                                     </td>
                                     <td>
@@ -62,9 +62,9 @@
                                     <td>
                                             <%-- Nút Tăng/Giảm số lượng (Đã gắn sẵn link chờ xử lý) --%>
                                         <div class="d-flex justify-content-center align-items-center">
-                                            <a href="process-cart?id=${i.product.id}&num=-1" class="btn btn-sm btn-outline-secondary px-2">-</a>
+                                            <a href="process-cart?id=${i.product.product_id}&num=-1" class="btn btn-sm btn-outline-secondary px-2">-</a>
                                             <input type="text" value="${i.quantity}" class="form-control form-control-sm text-center mx-1 fw-bold" style="width: 50px;" readonly>
-                                            <a href="process-cart?id=${i.product.id}&num=1" class="btn btn-sm btn-outline-secondary px-2">+</a>
+                                            <a href="process-cart?id=${i.product.product_id}&num=1" class="btn btn-sm btn-outline-secondary px-2">+</a>
                                         </div>
                                     </td>
                                     <td class="fw-bold text-danger">
@@ -73,7 +73,7 @@
                                     <td>
                                             <%-- Nút Xóa khỏi giỏ hàng --%>
                                         <form action="process-cart" method="post" class="m-0">
-                                            <input type="hidden" name="id" value="${i.product.id}">
+                                            <input type="hidden" name="id" value="${i.product.product_id}">
                                             <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
                                         </form>
                                     </td>
