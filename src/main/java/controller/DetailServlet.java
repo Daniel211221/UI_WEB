@@ -33,10 +33,10 @@ public class DetailServlet extends HttpServlet {
             if (p != null) {
                 // 2. Lấy thông tin Category của sản phẩm này (để làm Breadcrumb)
                 // Giả sử Product có hàm getCid() trả về mã danh mục
-                Category currCate = cdao.getCategoryById(p.getCategoryId());
+                Category currCate = cdao.getCategoryById(p.getCategory_id());
 
                 // 3. Lấy danh sách sản phẩm tương tự (cùng Cid, trừ chính nó)
-                List<Product> listRelated = pdao.getRelatedProducts(p.getCategoryId(), id);
+                List<Product> listRelated = pdao.getRelatedProducts(p.getCategory_id(), id);
 
                 // Đẩy dữ liệu sang JSP
                 request.setAttribute("detail", p);

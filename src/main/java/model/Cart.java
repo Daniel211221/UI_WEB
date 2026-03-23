@@ -21,7 +21,7 @@ public class Cart {
     // 1. Hàm kiểm tra xem món hàng đã có trong giỏ chưa
     private Item getItemById(int id) {
         for (Item i : items) {
-            if (i.getProduct().getId() == id) { // Chú ý: getId() hay getProductID() tùy vào class Product của bạn
+            if (i.getProduct().getProduct_id() == id) { // Chú ý: getId() hay getProductID() tùy vào class Product của bạn
                 return i;
             }
         }
@@ -35,9 +35,9 @@ public class Cart {
 
     // 3. THÊM VÀO GIỎ HÀNG
     public void addItem(Item t) {
-        if (getItemById(t.getProduct().getId()) != null) {
+        if (getItemById(t.getProduct().getProduct_id()) != null) {
             // Nếu hàng đã có trong giỏ -> Chỉ cộng dồn số lượng
-            Item m = getItemById(t.getProduct().getId());
+            Item m = getItemById(t.getProduct().getProduct_id());
             m.setQuantity(m.getQuantity() + t.getQuantity());
         } else {
             // Nếu là hàng mới tinh -> Thêm hẳn vào danh sách

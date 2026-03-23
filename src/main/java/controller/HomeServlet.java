@@ -1,10 +1,9 @@
 package controller;
 
 import dal.ProductDAO;
-import dal.CategoryDAO; // Bổ sung import CategoryDAO
+import dal.CategoryDAO;
 import model.Product;
-import model.Category;  // Bổ sung import Category
-
+import model.Category;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;

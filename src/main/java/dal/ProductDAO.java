@@ -21,8 +21,9 @@ public class ProductDAO extends DBContext {
                 list.add(new Product(
                         rs.getInt("product_id"),
                         rs.getNString("product_name"),
-                        rs.getString("image_url"),
                         rs.getDouble("price"),
+                        rs.getInt("quantity"),
+                        rs.getString("image_url"),
                         rs.getNString("description"),
                         rs.getInt("category_id")
                 ));
@@ -44,8 +45,9 @@ public class ProductDAO extends DBContext {
                 return new Product(
                         rs.getInt("product_id"),
                         rs.getNString("product_name"),
-                        rs.getString("image_url"),
                         rs.getDouble("price"),
+                        rs.getInt("quantity"),
+                        rs.getString("image_url"),
                         rs.getNString("description"),
                         rs.getInt("category_id")
                 );
@@ -76,8 +78,9 @@ public class ProductDAO extends DBContext {
                 list.add(new Product(
                         rs.getInt("product_id"),
                         rs.getNString("product_name"),
-                        rs.getString("image_url"),
                         rs.getDouble("price"),
+                        rs.getInt("quantity"),
+                        rs.getString("image_url"),
                         rs.getNString("description"),
                         rs.getInt("category_id")
                 ));
@@ -94,7 +97,7 @@ public class ProductDAO extends DBContext {
         // Thử lấy MacBook (ID 10)
         List<Product> list = dao.getProductsByCID("10");
         for (Product o : list) {
-            System.out.println("Tên: " + o.getName() + " | Giá: " + o.getPrice());
+            System.out.println("Tên: " + o.getProduct_name() + " | Giá: " + o.getPrice());
         }
     }
     public List<Product> getTop20ProductsByCID(int cid) {
@@ -111,8 +114,9 @@ public class ProductDAO extends DBContext {
                 list.add(new Product(
                         rs.getInt("product_id"),
                         rs.getNString("product_name"),
-                        rs.getString("image_url"),
                         rs.getDouble("price"),
+                        rs.getInt("quantity"),
+                        rs.getString("image_url"),
                         rs.getNString("description"),
                         rs.getInt("category_id")
                 ));
@@ -140,8 +144,9 @@ public class ProductDAO extends DBContext {
                 list.add(new Product(
                         rs.getInt("product_id"),
                         rs.getNString("product_name"),
-                        rs.getString("image_url"),
                         rs.getDouble("price"),
+                        rs.getInt("quantity"),
+                        rs.getString("image_url"),
                         rs.getNString("description"),
                         rs.getInt("category_id")
                 ));

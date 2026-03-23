@@ -1,42 +1,52 @@
 package model;
 
 public class User {
-    private int uID;
-    private String user_name;
+
+
+    private int user_id;
+    private String username;
     private String password;
-    private String full_name;
-    private int role;
-    private int status;
+    private String fullname;
+    private String email;
+    private String phone;
+    private String address;
+    private int role_id;
+    private int status_usr;
+
 
     // Constructor rỗng
     public User() {
     }
 
-    // Constructor 6 tham số
-    public User(int uID, String user_name, String password, String full_name, int role, int status) {
-        this.uID = uID;
-        this.user_name = user_name;
+    //Constructor 9 tham so
+    public User(int user_id, String username, String password, String fullname, String email, String phone, String address, int role_id, int status_usr) {
+        this.user_id = user_id;
+        this.username = username;
         this.password = password;
-        this.full_name = full_name;
-        this.role = role;
-        this.status = status;
+        this.fullname = fullname;
+        this.email = email;
+        this.phone = phone;
+        this.address = address;
+        this.role_id = role_id;
+        this.status_usr = status_usr;
     }
 
     //Getter và Setter
-    public int getUser_ID() {
-        return uID;
+
+    public int getUser_id() {
+        return user_id;
     }
 
-    public void setUser_ID(int uID) {
-        this.uID = uID;
+    public void setUser_id(int user_id) {
+        this.user_id = user_id;
     }
 
-    public String getUser_name() {
-        return user_name;
+    public String getUsername() {
+        return username;
     }
 
-    public void setUser_name(String user_name) {
-        this.user_name = user_name;
+    public void setUsername(String username) {
+        this.username = username;
     }
 
     public String getPassword() {
@@ -47,27 +57,51 @@ public class User {
         this.password = password;
     }
 
-    public String getFull_name() {
-        return full_name;
+    public String getFullname() {
+        return fullname;
     }
 
-    public void setFull_name(String full_name) {
-        this.full_name = full_name;
+    public void setFullname(String fullname) {
+        this.fullname = fullname;
     }
 
-    public int getRole() {
-        return role;
+    public String getEmail() {
+        return email;
     }
 
-    public void setRole(int role) {
-        this.role = role;
+    public void setEmail(String email) {
+        this.email = email;
     }
 
-    public int getStatus() {
-        return status;
+    public String getPhone() {
+        return phone;
     }
 
-    public void setStatus(int status) {
-        this.status = status;
+    public void setPhone(String phone) {
+        this.phone = phone;
+    }
+
+    public String getAddress() {
+        return address;
+    }
+
+    public void setAddress(String address) {
+        this.address = address;
+    }
+
+    public int getRole_id() {
+        return role_id;
+    }
+
+    public void setRole_id(int role_id) {
+        this.role_id = role_id;
+    }
+
+    public int getStatus_usr() {
+        return status_usr;
+    }
+
+    public void setStatus_usr(int status_usr) {
+        this.status_usr = status_usr;
     }
 }

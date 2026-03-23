@@ -4,13 +4,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class Category {
-    private int id;
-    private String name;
+    private int category_id;
+    private String category_name;
     private String description;
-    private Integer parentId;
-    private String groupName;
+    private int parent_id;
+    private String group_name;
     private List<Category> subCategories; // Danh sách các hãng con (ASUS, MSI...)
-    private List<Product> topProducts;    // Danh sách 5 máy để hiện thanh trượt
+    private List<Product> topProducts;    // Danh sách 20 máy để hiện thanh trượt
 
     private Category parentCategory;
     // 1. Constructor mặc định (QUAN TRỌNG: Phải khởi tạo ArrayList)
@@ -19,53 +19,67 @@ public class Category {
         this.topProducts = new ArrayList<>(); // Khởi tạo để tránh lỗi Null
     }
 
-    // 2. Constructor 3 tham số (Cho code cũ)
-    public Category(int id, String name, String description) {
-        this.id = id;
-        this.name = name;
+    // 2. Constructor co tham số
+    public Category(int category_id, String category_name, String description, int parent_id, String group_name, List<Category> subCategories, List<Product> topProducts, Category parentCategory) {
+        this.category_id = category_id;
+        this.category_name = category_name;
         this.description = description;
-        this.subCategories = new ArrayList<>();
-        this.topProducts = new ArrayList<>(); // Luôn khởi tạo ở mọi constructor
+        this.parent_id = parent_id;
+        this.group_name = group_name;
+        this.subCategories = subCategories;
+        this.topProducts = topProducts;
+        this.parentCategory = parentCategory;
     }
 
-    // 3. Constructor đầy đủ tham số
-    public Category(int id, String name, String description, Integer parentId, String groupName) {
-        this.id = id;
-        this.name = name;
-        this.description = description;
-        this.parentId = parentId;
-        this.groupName = groupName;
-        this.subCategories = new ArrayList<>();
-        this.topProducts = new ArrayList<>(); // Luôn khởi tạo ở đây
-    }
 
-    // --- Getter và Setter cho topProducts (Để DAO gọi được) ---
-    public List<Product> getTopProducts() {
-        return topProducts;
-    }
-    // --- Getter và Setter cho parentCategory (QUAN TRỌNG) ---
+
+    // --- Getter và Setter cho topProducts, ParentCategory, SubCategories  (Để DAO gọi được) ---
+    public List<Product> getTopProducts() {return topProducts;    }
+    public void setTopProducts(List<Product> topProducts) {this.topProducts = topProducts;    }
     public Category getParentCategory() { return parentCategory; }
     public void setParentCategory(Category parentCategory) { this.parentCategory = parentCategory; }
-    public void setTopProducts(List<Product> topProducts) {
-        this.topProducts = topProducts;
-    }
-
-    // --- Các Getter và Setter cũ (Giữ nguyên) ---
-    public int getId() { return id; }
-    public void setId(int id) { this.id = id; }
-
-    public String getName() { return name; }
-    public void setName(String name) { this.name = name; }
-
-    public String getDescription() { return description; }
-    public void setDescription(String description) { this.description = description; }
-
-    public Integer getParentId() { return parentId; }
-    public void setParentId(Integer parentId) { this.parentId = parentId; }
-
-    public String getGroupName() { return groupName; }
-    public void setGroupName(String groupName) { this.groupName = groupName; }
-
     public List<Category> getSubCategories() { return subCategories; }
     public void setSubCategories(List<Category> subCategories) { this.subCategories = subCategories; }
+
+    // --- Các Getter và Setter---
+
+    public int getCategory_id() {
+        return category_id;
+    }
+
+    public void setCategory_id(int category_id) {
+        this.category_id = category_id;
+    }
+
+    public String getCategory_name() {
+        return category_name;
+    }
+
+    public void setCategory_name(String category_name) {
+        this.category_name = category_name;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public int getParent_id() {
+        return parent_id;
+    }
+
+    public void setParent_id(int parent_id) {
+        this.parent_id = parent_id;
+    }
+
+    public String getGroup_name() {
+        return group_name;
+    }
+
+    public void setGroup_name(String group_name) {
+        this.group_name = group_name;
+    }
 }

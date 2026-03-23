@@ -33,7 +33,7 @@ public class ProcessCartServlet extends HttpServlet {
                 Item itemToUpdate = null;
 
                 for (Item i : items) {
-                    if (i.getProduct().getId() == id) {
+                    if (i.getProduct().getProduct_id() == id) {
                         itemToUpdate = i;
                         break;
                     }

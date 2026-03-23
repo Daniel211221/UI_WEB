@@ -49,14 +49,14 @@
             <c:if test="${not empty currCate}">
                 <c:if test="${not empty currCate.parentCategory}">
                     <li class="breadcrumb-item">
-                        <a href="home?cateID=${currCate.parentCategory.id}" class="text-decoration-none text-primary">
-                            ${currCate.parentCategory.name}
+                        <a href="home?cateID=${currCate.parentCategory.category_id}" class="text-decoration-none text-primary">
+                            ${currCate.parentCategory.category_name}
                         </a>
                     </li>
                 </c:if>
 
                 <li class="breadcrumb-item active text-dark fw-bold">
-                    ${currCate.name}
+                    ${currCate.category_name}
                 </li>
             </c:if>
 
@@ -75,16 +75,16 @@
                 </div>
                 <c:forEach items="${listC}" var="c">
                     <div class="category-item">
-                        <a href="home?cateID=${c.id}" class="d-flex justify-content-between p-3 text-dark text-decoration-none fw-medium">
-                            <span>${c.name}</span><i class="bi bi-chevron-right text-muted small"></i>
+                        <a href="home?cateID=${c.category_id}" class="d-flex justify-content-between p-3 text-dark text-decoration-none fw-medium">
+                            <span>${c.category_name}</span><i class="bi bi-chevron-right text-muted small"></i>
                         </a>
                         <div class="mega-menu">
-                            <h6 class="text-danger fw-bold border-bottom pb-2 mb-3">${c.name}</h6>
+                            <h6 class="text-danger fw-bold border-bottom pb-2 mb-3">${c.category_name}</h6>
                             <div class="row">
                                 <c:forEach items="${c.subCategories}" var="sub">
                                     <div class="col-md-3 mb-3">
-                                        <span class="text-muted small fw-bold text-uppercase d-block border-bottom mb-2">${sub.groupName}</span>
-                                        <a href="home?cateID=${sub.id}" class="text-decoration-none text-dark d-block py-1 small">${sub.name}</a>
+                                        <span class="text-muted small fw-bold text-uppercase d-block border-bottom mb-2">${sub.group_name}</span>
+                                        <a href="home?cateID=${sub.category_id}" class="text-decoration-none text-dark d-block py-1 small">${sub.category_name}</a>
                                     </div>
                                 </c:forEach>
                             </div>
@@ -105,13 +105,13 @@
                             <c:forEach items="${data}" var="p">
                                 <div class="col-md-4">
                                     <div class="card product-card shadow-sm p-3 border">
-                                        <img src="${p.image}" alt="${p.name}">
+                                        <img src="${p.image_url}" alt="${p.product_name}">
                                         <div class="card-body px-0">
-                                            <h6 class="fw-bold small" style="height: 2.5rem; overflow: hidden;">${p.name}</h6>
+                                            <h6 class="fw-bold small" style="height: 2.5rem; overflow: hidden;">${p.product_name}</h6>
                                             <p class="price mb-2"><fmt:formatNumber value="${p.price}" pattern="#,###" /> đ</p>
                                             <div class="d-flex gap-1">
-                                                <a href="detail?pid=${p.id}" class="btn btn-outline-danger btn-sm flex-grow-1">Chi tiết</a>
-                                                <a href="add-to-cart?id=${p.id}" class="btn btn-danger btn-sm"><i class="bi bi-cart-plus"></i></a>
+                                                <a href="detail?pid=${p.product_id}" class="btn btn-outline-danger btn-sm flex-grow-1">Chi tiết</a>
+                                                <a href="add-to-cart?id=${p.product_id}" class="btn btn-danger btn-sm"><i class="bi bi-cart-plus"></i></a>
                                             </div>
                                         </div>
                                     </div>
@@ -143,13 +143,13 @@
             <c:forEach items="${data}" var="p" begin="0" end="3">
                 <div class="col">
                     <div class="card product-card shadow-sm p-3">
-                        <img src="${p.image}" alt="${p.name}">
+                        <img src="${p.image_url}" alt="${p.product_name}">
                         <div class="card-body px-0">
-                            <h6 class="fw-bold" style="height: 2.5rem; overflow: hidden;">${p.name}</h6>
+                            <h6 class="fw-bold" style="height: 2.5rem; overflow: hidden;">${p.product_name}</h6>
                             <p class="price mb-2"><fmt:formatNumber value="${p.price}" pattern="#,###" /> VNĐ</p>
                             <div class="d-flex gap-2">
-                                <a href="detail?pid=${p.id}" class="btn btn-outline-danger btn-sm flex-grow-1 fw-bold">Xem chi tiết</a>
-                                <a href="add-to-cart?id=${p.id}" class="btn btn-danger btn-sm fw-bold"><i class="bi bi-cart-plus"></i></a>
+                                <a href="detail?pid=${p.product_id}" class="btn btn-outline-danger btn-sm flex-grow-1 fw-bold">Xem chi tiết</a>
+                                <a href="add-to-cart?id=${p.product_id}" class="btn btn-danger btn-sm fw-bold"><i class="bi bi-cart-plus"></i></a>
                             </div>
                         </div>
                     </div>
@@ -162,19 +162,19 @@
         <c:forEach items="${listC}" var="c">
             <c:if test="${not empty c.topProducts}">
                 <div class="category-header d-flex justify-content-between align-items-center mb-3 mt-5">
-                    <h3 class="fw-bold m-0 text-dark">${c.name}</h3>
-                    <a href="home?cateID=${c.id}" class="text-danger text-decoration-none small fw-bold">Xem tất cả ></a>
+                    <h3 class="fw-bold m-0 text-dark">${c.category_name}</h3>
+                    <a href="home?cateID=${c.category_id}" class="text-danger text-decoration-none small fw-bold">Xem tất cả ></a>
                 </div>
-                <div class="swiper mySwiper-${c.id} swiper-container-common bg-white rounded shadow-sm border">
+                <div class="swiper mySwiper-${c.category_id} swiper-container-common bg-white rounded shadow-sm border">
                     <div class="swiper-wrapper">
                         <c:forEach items="${c.topProducts}" var="p">
                             <div class="swiper-slide">
                                 <div class="card product-card border-0 p-2">
-                                    <img src="${p.image}" alt="${p.name}">
+                                    <img src="${p.image_url}" alt="${p.product_name}">
                                     <div class="card-body text-center px-1">
-                                        <h6 class="fw-bold small" style="height: 35px; overflow: hidden;">${p.name}</h6>
+                                        <h6 class="fw-bold small" style="height: 35px; overflow: hidden;">${p.product_name}</h6>
                                         <p class="text-danger small fw-bold mb-2"><fmt:formatNumber value="${p.price}" pattern="#,###" /> đ</p>
-                                        <a href="detail?pid=${p.id}" class="btn btn-outline-danger btn-sm w-100">Chi tiết</a>
+                                        <a href="detail?pid=${p.product_id}" class="btn btn-outline-danger btn-sm w-100">Chi tiết</a>
                                     </div>
                                 </div>
                             </div>

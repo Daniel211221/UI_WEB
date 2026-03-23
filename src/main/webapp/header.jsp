@@ -13,7 +13,7 @@
             <c:choose>
                 <%-- ĐÃ ĐĂNG NHẬP --%>
                 <c:when test="${not empty sessionScope.acc}">
-                    <span class="me-3 fw-bold text-light">👋 Chào, ${sessionScope.acc.user_name}</span>
+                    <span class="me-3 fw-bold text-light">👋 Chào, ${sessionScope.acc.username}</span>
                     <a href="logout" class="btn btn-outline-danger btn-sm me-2">Đăng xuất</a>
                 </c:when>
 

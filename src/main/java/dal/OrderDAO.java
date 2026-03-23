@@ -21,7 +21,7 @@ public class OrderDAO extends DBContext {
 
             // Tham số Statement.RETURN_GENERATED_KEYS cực kỳ quan trọng để lấy lại ID vừa tạo
             PreparedStatement stOrder = connection.prepareStatement(sqlOrder, Statement.RETURN_GENERATED_KEYS);
-            stOrder.setInt(1, user.getUser_ID()); // ID của người dùng đang đăng nhập
+            stOrder.setInt(1, user.getUser_id()); // ID của người dùng đang đăng nhập
             stOrder.setDouble(2, cart.getTotalMoney()); // Tổng tiền lấy từ Cart
             stOrder.setString(3, address); // Địa chỉ giao hàng
             stOrder.setString(4, paymentMethod); // Tiền mặt / Chuyển khoản
@@ -40,7 +40,7 @@ public class OrderDAO extends DBContext {
                 // Duyệt qua từng món đồ trong giỏ và lưu vào DB
                 for (Item i : cart.getItems()) {
                     stDetail.setInt(1, newOrderId);
-                    stDetail.setInt(2, i.getProduct().getId());
+                    stDetail.setInt(2, i.getProduct().getProduct_id());
                     stDetail.setDouble(3, i.getPrice());
                     stDetail.setInt(4, i.getQuantity());
                     stDetail.executeUpdate();

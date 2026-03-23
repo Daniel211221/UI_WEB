@@ -31,6 +31,9 @@ public class UserDAO {
                         rs.getString("username"),   // Lấy đúng cột username
                         rs.getString("password"),   // Lấy đúng cột password
                         rs.getString("fullname"),   // Lấy đúng cột fullname
+                        rs.getString("email"),
+                        rs.getString("phone"),
+                        rs.getString("address"),
                         rs.getInt("role_id"),       // Skip email, phone... lấy đúng cột role_id
                         rs.getInt("status_usr")     // Lấy đúng cột status_usrx
                 );

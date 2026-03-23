@@ -27,8 +27,8 @@ public class CategoryDAO extends DBContext {
             while (rs.next()) {
                 Category c = new Category();
                 int cid = rs.getInt("category_id");
-                c.setId(cid);
-                c.setName(rs.getNString("category_name"));
+                c.setCategory_id(cid);
+                c.setCategory_name(rs.getNString("category_name"));
                 c.setDescription(rs.getNString("description"));
 
                 // Lấy danh mục con (Asus, Dell...)
@@ -56,9 +56,9 @@ public class CategoryDAO extends DBContext {
             ResultSet rs = st.executeQuery();
             while (rs.next()) {
                 Category s = new Category();
-                s.setId(rs.getInt("category_id"));
-                s.setName(rs.getNString("category_name"));
-                s.setGroupName(rs.getNString("group_name"));
+                s.setCategory_id(rs.getInt("category_id"));
+                s.setCategory_name(rs.getNString("category_name"));
+                s.setGroup_name(rs.getNString("group_name"));
                 list.add(s);
             }
         } catch (SQLException e) {
@@ -67,27 +67,6 @@ public class CategoryDAO extends DBContext {
         return list;
     }
 
-    // 3. Lấy tất cả danh mục (Dùng cho Admin)
-    public List<Category> getAll() {
-        List<Category> list = new ArrayList<>();
-        String sql = "SELECT * FROM Categories";
-        try {
-            PreparedStatement st = connection.prepareStatement(sql);
-            ResultSet rs = st.executeQuery();
-            while (rs.next()) {
-                list.add(new Category(
-                        rs.getInt("category_id"),
-                        rs.getString("category_name"),
-                        rs.getString("description"),
-                        rs.getInt("parent_id"),
-                        rs.getString("group_name")
-                ));
-            }
-        } catch (SQLException e) {
-            System.err.println("Lỗi getAll: " + e.getMessage());
-        }
-        return list;
-    }
     public Category getCategoryById(int id) {
         // Lưu ý: category_id và parent_id phải khớp với tên cột trong SQL của bạn
         String sql = "SELECT * FROM Categories WHERE category_id = ?";
@@ -97,11 +76,11 @@ public class CategoryDAO extends DBContext {
             ResultSet rs = st.executeQuery();
             if (rs.next()) {
                 Category c = new Category();
-                c.setId(rs.getInt("category_id"));
-                c.setName(rs.getNString("category_name"));
+                c.setCategory_id(rs.getInt("category_id"));
+                c.setCategory_name(rs.getNString("category_name"));
 
                 int pId = rs.getInt("parent_id"); // Lấy mã cha
-                c.setParentId(pId);
+                c.setParent_id(pId);
 
                 // NẾU CÓ CHA (vd: ASUS có cha là Laptop Gaming) -> LẤY LUÔN THÔNG TIN CHA
                 if (pId > 0) {

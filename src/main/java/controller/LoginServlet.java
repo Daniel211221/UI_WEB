@@ -37,7 +37,7 @@ public class LoginServlet extends HttpServlet {
             HttpSession session = request.getSession();
             session.setAttribute("acc", account);
 
-            session.setAttribute("successMsg", "Đăng nhập thành công! Chào mừng " + account.getUser_name());
+            session.setAttribute("successMsg", "Đăng nhập thành công! Chào mừng " + account.getUsername());
             // Chuyển hướng về trang chủ
             response.sendRedirect("home");
         }
