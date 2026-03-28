@@ -10,28 +10,30 @@ import java.sql.Statement;
 public class OrderDAO extends DBContext {
 
     // Hàm lưu hóa đơn vào Database
-    public void addOrder(User user, Cart cart, String address, String paymentMethod) {
+    // Đổi 'void' thành 'int' để trả về mã đơn hàng
+    public int addOrder(User user, Cart cart, String address, String paymentMethod) {
+        int orderId = 0; // Tạo một biến để lưu ID của đơn hàng mới
+
         try {
-            // TẮT AUTO-COMMIT: Để đảm bảo nếu lỗi ở bước 2 thì bước 1 cũng bị hủy (Transaction)
+            // TẮT AUTO-COMMIT: Để đảm bảo Transaction
             connection.setAutoCommit(false);
 
             // ============== BƯỚC 1: INSERT VÀO BẢNG Orders ==============
             String sqlOrder = "INSERT INTO Orders (user_id, order_date, total_money, status_od, shipping_address, payment_method) "
                     + "VALUES (?, GETDATE(), ?, N'Đang chờ xử lý', ?, ?)";
 
-            // Tham số Statement.RETURN_GENERATED_KEYS cực kỳ quan trọng để lấy lại ID vừa tạo
             PreparedStatement stOrder = connection.prepareStatement(sqlOrder, Statement.RETURN_GENERATED_KEYS);
-            stOrder.setInt(1, user.getUser_id()); // ID của người dùng đang đăng nhập
-            stOrder.setDouble(2, cart.getTotalMoney()); // Tổng tiền lấy từ Cart
-            stOrder.setString(3, address); // Địa chỉ giao hàng
-            stOrder.setString(4, paymentMethod); // Tiền mặt / Chuyển khoản
+            stOrder.setInt(1, user.getUser_id());
+            stOrder.setDouble(2, cart.getTotalMoney());
+            stOrder.setNString(3, address); // Dùng setNString để lưu tiếng Việt có dấu
+            stOrder.setNString(4, paymentMethod);
 
             stOrder.executeUpdate();
 
             // Lấy order_id vừa được SQL tự động sinh ra
             ResultSet rs = stOrder.getGeneratedKeys();
             if (rs.next()) {
-                int newOrderId = rs.getInt(1);
+                orderId = rs.getInt(1); // Gán ID lấy được vào biến orderId
 
                 // ============== BƯỚC 2: INSERT VÀO BẢNG OrderDetails ==============
                 String sqlDetail = "INSERT INTO OrderDetails (order_id, product_id, price, quantity) VALUES (?, ?, ?, ?)";
@@ -39,7 +41,7 @@ public class OrderDAO extends DBContext {
 
                 // Duyệt qua từng món đồ trong giỏ và lưu vào DB
                 for (Item i : cart.getItems()) {
-                    stDetail.setInt(1, newOrderId);
+                    stDetail.setInt(1, orderId); // Dùng orderId ở đây
                     stDetail.setInt(2, i.getProduct().getProduct_id());
                     stDetail.setDouble(3, i.getPrice());
                     stDetail.setInt(4, i.getQuantity());
@@ -50,21 +52,25 @@ public class OrderDAO extends DBContext {
             // MỌI THỨ THÀNH CÔNG -> Xác nhận lưu vĩnh viễn vào DB
             connection.commit();
 
+            return orderId; // Trả về mã đơn hàng cho Servlet
+
         } catch (Exception e) {
             System.out.println("Lỗi tạo hóa đơn: " + e.getMessage());
             try {
-                // NẾU CÓ LỖI -> Hủy bỏ toàn bộ thao tác để không bị rác dữ liệu
+                // NẾU CÓ LỖI -> Hủy bỏ toàn bộ thao tác
                 connection.rollback();
             } catch (Exception ex) {
                 System.out.println(ex);
             }
         } finally {
             try {
-                // Bật lại auto-commit cho các tác vụ khác
+                // Bật lại auto-commit
                 connection.setAutoCommit(true);
             } catch (Exception e) {
                 System.out.println(e);
             }
         }
+
+        return 0; // Trả về 0 nếu có lỗi xảy ra (Servlet sẽ check if orderId > 0)
     }
 }
