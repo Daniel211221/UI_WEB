@@ -10,35 +10,39 @@ import model.Product;
 
 public class CategoryDAO extends DBContext {
 
-    // --- BƯỚC 1: XÓA BỎ CÁC DÒNG GETTER/SETTER/BIẾN topProducts Ở ĐÂY ---
-    // Vì chúng ta đã đưa chúng vào file model/Category.java rồi.
-
     // 1. Lấy Menu kèm 5 sản phẩm hiển thị trang chủ
     public List<Category> getMenuCategories() {
         List<Category> list = new ArrayList<>();
         String sql = "SELECT * FROM Categories WHERE parent_id IS NULL";
-
-        // Cần khởi tạo ProductDAO để dùng hàm lấy 5 sản phẩm
         ProductDAO pdao = new ProductDAO();
 
         try {
             PreparedStatement st = connection.prepareStatement(sql);
             ResultSet rs = st.executeQuery();
             while (rs.next()) {
-                Category c = new Category();
-                int cid = rs.getInt("category_id");
-                c.setCategory_id(cid);
-                c.setCategory_name(rs.getNString("category_name"));
-                c.setDescription(rs.getNString("description"));
+                Category c1 = new Category();
+                int c1Id = rs.getInt("category_id");
+                c1.setCategory_id(c1Id);
+                c1.setCategory_name(rs.getNString("category_name"));
+                c1.setDescription(rs.getNString("description"));
 
-                // Lấy danh mục con (Asus, Dell...)
-                c.setSubCategories(getSubCategoriesByParentId(cid));
+                // BƯỚC 2: Lấy danh mục Cấp 2 (Laptop Gaming, Laptop Văn phòng...)
+                List<Category> listC2 = getSubCategoriesByParentId(c1Id);
 
-                // Lấy 5 sản phẩm tiêu biểu của danh mục này (Laptop Gaming, Văn phòng...)
-                // Dòng này gọi đến setTopProducts() trong file Category.java
-                c.setTopProducts(pdao.getTop20ProductsByCID(cid));
+                // BƯỚC 3: QUAN TRỌNG NHẤT - Lấy Cấp 3 (ASUS, MSI, Dell...) cho từng mục Cấp 2
+                for (Category c2 : listC2) {
+                    // Gọi lại hàm lấy con cho thằng Cấp 2
+                    List<Category> listC3 = getSubCategoriesByParentId(c2.getCategory_id());
+                    c2.setSubCategories(listC3); // Gán danh sách thương hiệu vào Cấp 2
+                }
 
-                list.add(c);
+                // Gán danh sách Cấp 2 (đã có đủ Cấp 3 bên trong) vào Cấp 1
+                c1.setSubCategories(listC2);
+
+                // Giữ nguyên logic lấy sản phẩm cho trang chủ
+                c1.setTopProducts(pdao.getTop20ProductsByCID(c1Id));
+
+                list.add(c1);
             }
         } catch (SQLException e) {
             System.out.println("Lỗi getMenuCategories: " + e);
@@ -46,7 +50,6 @@ public class CategoryDAO extends DBContext {
         return list;
     }
 
-    // 2. Hàm lấy danh mục con
     public List<Category> getSubCategoriesByParentId(int pid) {
         List<Category> list = new ArrayList<>();
         String sql = "SELECT * FROM Categories WHERE parent_id = ?";
@@ -69,7 +72,6 @@ public class CategoryDAO extends DBContext {
 
     // 3. Hàm lọc category theo id
     public Category getCategoryById(int id) {
-        // Lưu ý: category_id và parent_id phải khớp với tên cột trong SQL của bạn
         String sql = "SELECT * FROM Categories WHERE category_id = ?";
         try {
             PreparedStatement st = connection.prepareStatement(sql);
@@ -79,14 +81,7 @@ public class CategoryDAO extends DBContext {
                 Category c = new Category();
                 c.setCategory_id(rs.getInt("category_id"));
                 c.setCategory_name(rs.getNString("category_name"));
-
-                int pId = rs.getInt("parent_id"); // Lấy mã cha
-                c.setParent_id(pId);
-
-                // NẾU CÓ CHA (vd: ASUS có cha là Laptop Gaming) -> LẤY LUÔN THÔNG TIN CHA
-                if (pId > 0) {
-                    c.setParentCategory(getCategoryById(pId));
-                }
+                c.setParent_id(rs.getInt("parent_id"));
                 return c;
             }
         } catch (SQLException e) {
@@ -95,7 +90,6 @@ public class CategoryDAO extends DBContext {
         return null;
     }
 
-    // 4. Lấy tất cả danh mục
     public List<Category> getAll() {
         List<Category> list = new ArrayList<>();
         String sql = "SELECT * FROM Categories";
@@ -115,5 +109,23 @@ public class CategoryDAO extends DBContext {
             System.out.println("Lỗi getAll Categories: " + e.getMessage());
         }
         return list;
+    }
+    public List<Category> getAncestors(int cid) {
+        List<Category> ancestors = new ArrayList<>();
+        int currentId = cid;
+
+        while (currentId > 0) {
+            Category cat = getCategoryById(currentId);
+            if (cat != null) {
+                // Thêm vào vị trí 0 để danh sách có thứ tự từ Cha -> Con
+                ancestors.add(0, cat);
+
+                // Lấy parent_id để tiếp tục vòng lặp tìm cấp cao hơn
+                currentId = cat.getParent_id();
+            } else {
+                break;
+            }
+        }
+        return ancestors;
     }
 }

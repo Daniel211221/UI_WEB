@@ -2,11 +2,13 @@ package dal;
 
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
-import java.sql.SQLException; // THÊM DÒNG NÀY ĐỂ HẾT LỖI ĐỎ
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import model.Product;
 import java.text.DecimalFormat;
+import java.sql.Connection;
+
 
 public class ProductDAO extends DBContext {
 
@@ -60,19 +62,19 @@ public class ProductDAO extends DBContext {
 
     // Hàm lọc theo Danh mục (Hỗ trợ đa cấp Cha-Con)
     public List<Product> getProductsByCID(String cid) {
-        System.out.println("DEBUG: DAO dang nhan vao cateID = " + cid); // Thêm dòng này
         List<Product> list = new ArrayList<>();
-        // SQL lấy sản phẩm của chính ID đó HOẶC các ID con của nó
+        // SQL này sẽ lấy sản phẩm của Category đó, hoặc con của nó, hoặc cháu của nó (3 cấp)
         String sql = "SELECT * FROM Products WHERE category_id = ? " +
-                "OR category_id IN (SELECT category_id FROM Categories WHERE parent_id = ?)";
+                "OR category_id IN (SELECT category_id FROM Categories WHERE parent_id = ?) " +
+                "OR category_id IN (SELECT category_id FROM Categories WHERE parent_id IN " +
+                "(SELECT category_id FROM Categories WHERE parent_id = ?))";
         try {
             if (cid == null || cid.isEmpty()) return getAllProducts();
-
             PreparedStatement st = connection.prepareStatement(sql);
             int id = Integer.parseInt(cid);
             st.setInt(1, id);
             st.setInt(2, id);
-
+            st.setInt(3, id);
             ResultSet rs = st.executeQuery();
             while (rs.next()) {
                 list.add(new Product(
@@ -120,18 +122,23 @@ public class ProductDAO extends DBContext {
 
     public List<Product> getRelatedProducts(int cid, int pid) {
         List<Product> list = new ArrayList<>();
-        // Sửa tên bảng thành Products và tên cột thành product_id, category_id cho khớp DB
-        String sql = "SELECT TOP 4 * FROM Products WHERE category_id = ? AND product_id != ? ORDER BY NEWID()";
+
+        // Câu lệnh SQL linh hoạt:
+        // 1. Ưu tiên cùng category_id
+        // 2. Nếu không đủ, lấy các sản phẩm khác loại trừ sản phẩm hiện tại
+        // 3. Sắp xếp: Ưu tiên loại giống nhau lên trước, sau đó mới đến ngẫu nhiên
+        String sql = "SELECT TOP 4 * FROM Products "
+                + "WHERE product_id != ? "
+                + "ORDER BY CASE WHEN category_id = ? THEN 0 ELSE 1 END, NEWID()";
 
         try {
             PreparedStatement st = connection.prepareStatement(sql);
-            st.setInt(1, cid);
-            st.setInt(2, pid);
+            st.setInt(1, pid); // Loại trừ chính nó
+            st.setInt(2, cid); // Ưu tiên cùng danh mục
 
             ResultSet rs = st.executeQuery();
 
             while (rs.next()) {
-                // SỬA TẠI ĐÂY: Chỉ dùng 6 tham số giống như hàm getAllProducts của bạn
                 list.add(new Product(
                         rs.getInt("product_id"),
                         rs.getNString("product_name"),
@@ -223,4 +230,63 @@ public class ProductDAO extends DBContext {
             System.out.println("Lỗi updateProduct: " + e.getMessage());
         }
     }
+
+    // 1. Lấy sản phẩm theo từng trang (Ví dụ: 10 sản phẩm mỗi trang)
+    public List<Product> getProductsByPage(int index) {
+        List<Product> list = new ArrayList<>();
+        // SQL Server sử dụng OFFSET và FETCH NEXT để phân trang
+        String sql = "SELECT * FROM Products ORDER BY product_id " +
+                "OFFSET ? ROWS FETCH NEXT 10 ROWS ONLY";
+        try {
+            PreparedStatement st = connection.prepareStatement(sql);
+            st.setInt(1, (index - 1) * 10); // Tính toán vị trí bắt đầu lấy dữ liệu
+            ResultSet rs = st.executeQuery();
+            while (rs.next()) {
+                list.add(new Product(
+                        rs.getInt("product_id"),
+                        rs.getNString("product_name"),
+                        rs.getDouble("price"),
+                        rs.getInt("quantity"),
+                        rs.getString("image_url"),
+                        rs.getNString("description"),
+                        rs.getInt("category_id")
+                ));
+            }
+        } catch (SQLException e) {
+            System.out.println("Lỗi getProductsByPage: " + e.getMessage());
+        }
+        return list;
+    }
+
+    // 2. Đếm tổng số lượng sản phẩm để tính tổng số trang
+    public int getTotalProducts() {
+        String sql = "SELECT COUNT(*) FROM Products";
+        try {
+            PreparedStatement st = connection.prepareStatement(sql);
+            ResultSet rs = st.executeQuery();
+            if (rs.next()) {
+                return rs.getInt(1);
+            }
+        } catch (SQLException e) {
+            System.out.println("Lỗi getTotalProducts: " + e.getMessage());
+        }
+        return 0;
+    }
+
+    public List<String> getProductImages(int productId) {
+        List<String> listImages = new ArrayList<>();
+        String query = "SELECT image_url FROM ProductImages WHERE product_id = ? ORDER BY is_main DESC";
+        try {
+            PreparedStatement ps = connection.prepareStatement(query); // Dùng luôn connection kế thừa
+            ps.setInt(1, productId);
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                listImages.add(rs.getString("image_url"));
+            }
+        } catch (SQLException e) {
+            System.out.println("Lỗi getProductImages: " + e.getMessage());
+        }
+        return listImages;
+    }
+
 }

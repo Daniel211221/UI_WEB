@@ -10,7 +10,7 @@ public class DBContext {
     public DBContext() {
         try {
             String user = "sa"; // Tài khoản đăng nhập SQL Server
-            String pass = "123"; // Mật khẩu của tài khoản sa
+            String pass = "299"; // Mật khẩu của tài khoản sa
 
             // Đường dẫn kết nối (URL)
             String url = "jdbc:sqlserver://localhost:1433;databaseName=Technomous_DB;encrypt=false;";

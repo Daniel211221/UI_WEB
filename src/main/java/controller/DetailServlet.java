@@ -5,6 +5,7 @@ import dal.ProductDAO;
 import model.Category;
 import model.Product;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -31,17 +32,25 @@ public class DetailServlet extends HttpServlet {
             Product p = pdao.getProductById(id);
 
             if (p != null) {
-                // 2. Lấy thông tin Category của sản phẩm này (để làm Breadcrumb)
-                // Giả sử Product có hàm getCid() trả về mã danh mục
-                Category currCate = cdao.getCategoryById(p.getCategory_id());
+                // 2. Lấy danh sách ảnh phụ của sản phẩm
+                List<String> productImages = pdao.getProductImages(id);
+                request.setAttribute("productImages", productImages);
 
-                // 3. Lấy danh sách sản phẩm tương tự (cùng Cid, trừ chính nó)
+                // --- PHẦN QUAN TRỌNG: LẤY BREADCRUMB ĐA CẤP ---
+                // Gọi hàm getAncestors để lấy từ Cha cao nhất -> Cấp hiện tại
+                List<Category> breadcrumbList = cdao.getAncestors(p.getCategory_id());
+                request.setAttribute("breadcrumbList", breadcrumbList);
+
+                // 4. Lấy danh sách sản phẩm tương tự
                 List<Product> listRelated = pdao.getRelatedProducts(p.getCategory_id(), id);
 
-                // Đẩy dữ liệu sang JSP
+                // Đẩy các dữ liệu còn lại sang JSP
                 request.setAttribute("detail", p);
-                request.setAttribute("currCate", currCate);
                 request.setAttribute("listRelated", listRelated);
+
+                // Giữ lại currCate nếu các phần khác trong JSP của bạn vẫn đang dùng nó
+                Category currCate = cdao.getCategoryById(p.getCategory_id());
+                request.setAttribute("currCate", currCate);
             }
 
         } catch (NumberFormatException e) {

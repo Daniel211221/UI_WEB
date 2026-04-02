@@ -20,43 +20,60 @@ public class HomeServlet extends HttpServlet {
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
 
-        // 1. Lấy tham số cateID từ URL (khi click vào menu: home?cateID=...)
         String cateID = request.getParameter("cateID");
+        String indexPage = request.getParameter("index");
 
-        ProductDAO dao = new ProductDAO();
-        CategoryDAO cdb = new CategoryDAO();
-
-        List<Product> list;
-        boolean isFiltering = false; // Mặc định là không lọc (Trang chủ Dashboard)
-
-        // 2. Logic lọc: Nếu có cateID thì lọc, không có thì lấy tất cả
         if (cateID == null || cateID.isEmpty()) {
-            list = dao.getAllProducts();
-        } else {
-            list = dao.getProductsByCID(cateID);
-            isFiltering = true;
-
-            // Lấy thông tin danh mục hiện tại để làm Breadcrumb
-            int cId = Integer.parseInt(cateID);
-            Category currCate = cdb.getCategoryById(cId);
-            request.setAttribute("currCate", currCate);
+            request.setAttribute("isPureHome", true);
         }
 
-        // 3. Luôn lấy danh sách Menu để hiển thị ở bên trái
-        List<Category> listC = cdb.getMenuCategories();
+        if (indexPage == null || indexPage.isEmpty()) {
+            indexPage = "1";
+        }
 
-        // LẤY SLIDER CHO TRANG CHỦ
-        SliderDAO sDao = new SliderDAO();
-        List<Slider> listSlider = sDao.getActiveSliders();
-        request.setAttribute("listSlider", listSlider);
+        try {
+            int index = Integer.parseInt(indexPage);
+            ProductDAO dao = new ProductDAO();
+            CategoryDAO cdb = new CategoryDAO();
+            SliderDAO sDao = new SliderDAO();
 
-        // 4. Đẩy dữ liệu sang JSP
-        request.setAttribute("data", list);   // Danh sách sản phẩm (tất cả hoặc đã lọc)
-        request.setAttribute("listC", listC); // Danh sách menu đa cấp
-        request.setAttribute("isFiltering", isFiltering);
+            List<Product> list;
+            boolean isFiltering = false;
 
-        // Debug: In ra Console để kiểm tra xem Servlet có nhận được ID không
-        System.out.println("DEBUG: Dang xem Category ID = " + cateID);
+            if (cateID == null || cateID.isEmpty()) {
+                // XỬ LÝ CHO TRANG CHỦ
+                list = dao.getProductsByPage(index);
+                int total = dao.getTotalProducts();
+                int endPage = (total / 10) + (total % 10 == 0 ? 0 : 1);
+
+                request.setAttribute("endP", endPage);
+                request.setAttribute("tag", index);
+            } else {
+                // XỬ LÝ KHI NGƯỜI DÙNG LỌC THEO DANH MỤC
+                int cId = Integer.parseInt(cateID);
+                list = dao.getProductsByCID(cateID);
+                isFiltering = true;
+
+                // Lấy dữ liệu cho thanh Breadcrumb
+                List<Category> breadcrumbList = cdb.getAncestors(cId);
+                request.setAttribute("breadcrumbList", breadcrumbList);
+
+                // Lấy thông tin danh mục hiện tại đang xem
+                Category currCate = cdb.getCategoryById(cId);
+                request.setAttribute("currCate", currCate);
+            }
+
+            // Dữ liệu bổ trợ cho Slider
+            List<Slider> listSlider = sDao.getActiveSliders();
+
+            // Đẩy dữ liệu ra giao diện (ĐÃ BỎ CÔNG VIỆC LẤY LISTC CHO CATEGORYFILTER)
+            request.setAttribute("data", list);
+            request.setAttribute("listSlider", listSlider);
+            request.setAttribute("isFiltering", isFiltering);
+
+        } catch (NumberFormatException e) {
+            System.err.println("Lỗi định dạng: " + e.getMessage());
+        }
 
         request.getRequestDispatcher("index.jsp").forward(request, response);
     }

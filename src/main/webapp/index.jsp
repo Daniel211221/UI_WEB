@@ -1,6 +1,8 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
+
+
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -15,183 +17,295 @@
 
     <style>
         body { font-family: 'Roboto', sans-serif; background-color: #f4f7f6; margin: 0; padding: 0; }
-        .swiper-slide { height: auto !important; display: flex; justify-content: center; }
-        .swiper-button-next, .swiper-button-prev {
-            color: #ff0000 !important; background: white !important; width: 44px !important; height: 44px !important;
-            border-radius: 50% !important; box-shadow: 0 4px 12px rgba(0,0,0,0.2) !important; z-index: 9999 !important;
-            top: 50% !important; transform: translateY(-50%) !important; display: flex !important; cursor: pointer !important;
+
+        .swiper-container-common {
+            position: relative !important;
+            overflow: hidden !important;
+            padding: 20px 45px !important;
         }
-        .swiper-button-next { right: 5px !important; }
+
+        .swiper-button-next, .swiper-button-prev {
+            width: 40px !important;
+            height: 40px !important;
+            background: white !important;
+            border-radius: 50% !important;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15) !important;
+            color: #d70018 !important;
+            top: 50% !important;
+            transform: translateY(-50%) !important;
+            transition: all 0.3s ease-in-out !important;
+            z-index: 10 !important;
+        }
+
         .swiper-button-prev { left: 5px !important; }
-        .swiper-container-common { position: relative !important; overflow: hidden !important; padding: 20px 55px !important; }
-        .product-card { border: none; border-radius: 12px; transition: all 0.3s ease; background: #fff; height: 100%; display: flex; flex-direction: column; }
+        .swiper-button-next { right: 5px !important; }
+
+        .swiper-button-next:after, .swiper-button-prev:after { display: none !important; }
+
+        .swiper-button-prev::before {
+            font-family: 'bootstrap-icons';
+            content: "\F284"; /* chevron-left */
+            font-size: 18px;
+            font-weight: bold;
+        }
+        .swiper-button-next::before {
+            font-family: 'bootstrap-icons';
+            content: "\F285"; /* chevron-right */
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .swiper-button-next:hover, .swiper-button-prev:hover {
+            background-color: #d70018 !important;
+            color: white !important;
+            transform: translateY(-50%) scale(1.1) !important;
+        }
+        .swiper-slide {
+            height: auto !important;
+            display: flex;
+            justify-content: center;
+            box-sizing: border-box;
+        }
+
+        /* --- PRODUCT CARD STYLES --- */
+        .product-card { border-radius: 12px; transition: all 0.3s ease; background: #fff; height: 100%; border: 1px solid #eee; width: 100%; }
         .product-card:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
-        .product-card img { width: 100%; height: 160px; object-fit: contain; padding: 15px; }
+        .product-card img { width: 100%; height: 180px; object-fit: contain; padding: 15px; transition: 0.3s; }
+        .product-card:hover img { transform: scale(1.05); }
+
         .price { color: #d70018; font-weight: bold; font-size: 1.1rem; }
-        .sidebar-menu { position: relative; z-index: 1050; background: #fff; border: 1px solid #e0e0e0; }
-        .mega-menu { display: none; position: absolute; left: 100%; top: 0; width: 550px; background: white; z-index: 10000; border: 1px solid #ddd; box-shadow: 5px 5px 15px rgba(0,0,0,0.1); padding: 5px; min-height: 100%; box-sizing: border-box; }
-        .category-item:hover .mega-menu { display: block; }
-        .category-item:hover { background-color: #fff1f1; }
-        .category-item:hover > a { color: #d70018 !important; }
         .category-header { border-left: 5px solid #d70018; padding-left: 15px; }
 
-        /* Tùy chỉnh kích thước Slider */
-        .carousel-container {
-            height: 380px !important;
-            padding: 10px;
-            background-color: #fff;
+        /* --- CAROUSEL/SLIDER STYLES --- */
+        .carousel-container { height: 450px !important; background-color: #fff; border-radius: 12px; overflow: hidden; }
+        .carousel-item img { width: 100%; height: 450px !important; object-fit: cover; }
+
+        .all-products-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 20px;
+            padding: 20px 0;
         }
-        .carousel-inner, .carousel-item {
-            height: 100% !important;
-            border-radius: 10px;
-            overflow: hidden;
+
+        @media (max-width: 1024px) {
+            .all-products-grid { grid-template-columns: repeat(3, 1fr); }
         }
-        .carousel-item img {
-            width: 100%;
-            height: 100% !important;
-            object-fit: cover;
+
+        @media (max-width: 768px) {
+            .all-products-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        .section-title {
+            border-left: 5px solid #d70018;
+            padding-left: 15px;
+            margin-top: 40px;
+            margin-bottom: 20px;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            margin-top: 30px;
+            padding-bottom: 20px;
+        }
+        .pagination a {
+            color: #333;
+            padding: 8px 16px;
+            margin: 0 4px;
+            border: 1px solid #ddd;
+            text-decoration: none;
+            border-radius: 4px;
+        }
+        .pagination a.active {
+            background-color: #d70018;
+            color: white;
+            border: 1px solid #d70018;
+        }
+        .pagination a:hover:not(.active) {
             background-color: #f8f9fa;
+        }
+
+        .breadcrumb-item + .breadcrumb-item::before {
+            content: ">" !important;
+            color: #6c757d;
         }
     </style>
 </head>
 <body>
 
 <jsp:include page="header.jsp" />
-<div class="container mt-3">
-    <nav aria-label="breadcrumb">
-        <ol class="breadcrumb bg-transparent p-0 m-0" style="font-size: 0.9rem;">
-            <li class="breadcrumb-item">
-                <a href="home" class="text-decoration-none text-primary">Trang chủ</a>
-            </li>
 
-            <c:if test="${not empty currCate}">
-                <c:if test="${not empty currCate.parentCategory}">
-                    <li class="breadcrumb-item">
-                        <a href="home?cateID=${currCate.parentCategory.category_id}" class="text-decoration-none text-primary">
-                            ${currCate.parentCategory.category_name}
-                        </a>
-                    </li>
-                </c:if>
-
-                <li class="breadcrumb-item active text-dark fw-bold">
-                    ${currCate.category_name}
+<%-- CHỈ HIỂN THỊ BREADCRUMB KHI CÓ THAM SỐ cateID (KHÔNG PHẢI TRANG CHỦ THUẦN TÚY) --%>
+<c:if test="${not empty param.cateID}">
+    <div class="container mt-3">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb bg-transparent p-0" style="font-size: 0.9rem;">
+                <li class="breadcrumb-item">
+                    <a href="home" class="text-decoration-none text-primary">Trang chủ</a>
                 </li>
-            </c:if>
+                <c:if test="${not empty breadcrumbList}">
+                    <c:forEach items="${breadcrumbList}" var="cat" varStatus="status">
+                        <c:choose>
+                            <c:when test="${status.last}">
+                                <li class="breadcrumb-item active text-dark fw-bold" aria-current="page">
+                                    ${cat.category_name}
+                                </li>
+                            </c:when>
+                            <c:otherwise>
+                                <li class="breadcrumb-item">
+                                    <a href="home?cateID=${cat.category_id}" class="text-decoration-none text-primary">
+                                        ${cat.category_name}
+                                    </a>
+                                </li>
+                            </c:otherwise>
+                        </c:choose>
+                    </c:forEach>
+                </c:if>
+            </ol>
+        </nav>
+    </div>
+</c:if>
 
-            <c:if test="${empty currCate && empty detail}">
-                <li class="breadcrumb-item active text-muted">Tất cả sản phẩm</li>
-            </c:if>
-        </ol>
-    </nav>
-</div>
 <div class="container mt-4">
-    <div class="row g-0 shadow-sm rounded overflow-hidden bg-white border">
-        <div class="col-md-3">
-            <div class="sidebar-menu h-100">
-                <div class="p-3 bg-light border-bottom fw-bold text-danger">
-                    <i class="bi bi-list"></i> DANH MỤC SẢN PHẨM
-                </div>
-                <c:forEach items="${listC}" var="c">
-                    <div class="category-item">
-                        <a href="home?cateID=${c.category_id}" class="d-flex justify-content-between p-3 text-dark text-decoration-none fw-medium">
-                            <span>${c.category_name}</span><i class="bi bi-chevron-right text-muted small"></i>
-                        </a>
-                        <div class="mega-menu">
-                            <h6 class="text-danger fw-bold border-bottom pb-2 mb-3">${c.category_name}</h6>
-                            <div class="row">
-                                <c:forEach items="${c.subCategories}" var="sub">
-                                    <div class="col-md-3 mb-3">
-                                        <span class="text-muted small fw-bold text-uppercase d-block border-bottom mb-2">${sub.group_name}</span>
-                                        <a href="home?cateID=${sub.category_id}" class="text-decoration-none text-dark d-block py-1 small">${sub.category_name}</a>
-                                    </div>
-                                </c:forEach>
-                            </div>
-                        </div>
-                    </div>
-                </c:forEach>
-            </div>
-        </div>
-
-        <div class="col-md-9">
+    <div class="row g-0 shadow-sm rounded bg-white border">
+        <div class="col-md-12">
             <c:choose>
+                <%-- TRƯỜNG HỢP: HIỂN THỊ THEO CATEGORY --%>
                 <c:when test="${not empty param.cateID}">
-                    <div class="p-4 bg-white h-100" style="min-height: 500px;">
+                    <div class="p-4 bg-white" style="min-height: 600px;">
                         <div class="category-header mb-4">
-                            <c:choose>
-                                <%-- Nếu là tìm kiếm thì hiện chữ kết quả --%>
-                                <c:when test="${isSearching}">
-                                    <h4 class="fw-bold text-uppercase m-0">
-                                        KẾT QUẢ TÌM KIẾM CHO: <span class="text-danger">"${searchKeyword}"</span>
-                                        <span class="fs-6 text-muted text-lowercase fw-normal">(${data.size()} sản phẩm)</span>
-                                    </h4>
-                                </c:when>
-                                <c:otherwise>
-                                    <h4 class="fw-bold text-uppercase m-0">Danh sách sản phẩm</h4>
-                                </c:otherwise>
-                            </c:choose>
+                            <h4 class="fw-bold text-uppercase m-0">
+                                ${not empty currCate ? currCate.category_name : 'Danh sách sản phẩm'}
+                            </h4>
                         </div>
 
-                            <%-- Thông báo nếu không tìm thấy --%>
-                        <c:if test="${isSearching && empty data}">
-                            <div class="alert alert-warning text-center mt-3">
-                                Rất tiếc, chúng tôi không tìm thấy sản phẩm nào phù hợp với từ khóa <strong>"${searchKeyword}"</strong>. Vui lòng thử lại với từ khóa khác!
-                            </div>
-                        </c:if>
-                        <div class="row g-4">
-                            <c:forEach items="${data}" var="p">
-                                <div class="col-md-4">
-                                    <div class="card product-card shadow-sm p-3 border">
-                                        <img src="${p.image_url}" alt="${p.product_name}">
-                                        <div class="card-body px-0">
-                                            <h6 class="fw-bold small" style="height: 2.5rem; overflow: hidden;">${p.product_name}</h6>
-                                            <p class="price mb-2"><fmt:formatNumber value="${p.price}" pattern="#,###" />đ</p>
-                                            <div class="d-flex gap-1">
-                                                <a href="detail?pid=${p.product_id}" class="btn btn-outline-danger btn-sm flex-grow-1">Chi tiết</a>
-                                                <a href="add-to-cart?id=${p.product_id}" class="btn btn-danger btn-sm"><i class="bi bi-cart-plus"></i></a>
+                        <c:choose>
+                            <c:when test="${not empty data}">
+                                <div class="row g-4">
+                                    <c:forEach items="${data}" var="p">
+                                        <div class="col-lg-3 col-md-4 col-sm-6">
+                                            <div class="card product-card p-2">
+                                                <img src="${p.image_url}" alt="${p.product_name}">
+                                                <div class="card-body px-1 py-2">
+                                                    <h6 class="fw-bold small mb-2" style="height: 2.4rem; overflow: hidden;">${p.product_name}</h6>
+                                                    <p class="price mb-3"><fmt:formatNumber value="${p.price}" pattern="#,###" />đ</p>
+                                                    <div class="d-flex gap-1">
+                                                        <a href="detail?pid=${p.product_id}" class="btn btn-outline-danger btn-sm flex-grow-1">Chi tiết</a>
+                                                        <a href="javascript:void(0);" onclick="addToCartAsync('${p.product_id}')" class="btn btn-danger btn-sm">
+                                                            <i class="bi bi-cart-plus"></i>
+                                                        </a>
+                                                    </div>
+                                                </div>
                                             </div>
                                         </div>
-                                    </div>
+                                    </c:forEach>
                                 </div>
-                            </c:forEach>
-                        </div>
+                            </c:when>
+                            <%-- HIỂN THỊ KHI KHÔNG CÓ SẢN PHẨM --%>
+                            <c:otherwise>
+                                <div class="text-center py-5">
+                                    <img src="https://cdn-icons-png.flaticon.com/512/7486/7486744.png" alt="Trống" style="width: 120px; opacity: 0.5;">
+                                    <h5 class="text-muted mt-3">Hiện chưa có sản phẩm nào trong danh mục này.</h5>
+                                    <a href="home" class="btn btn-danger mt-3">Tiếp tục mua sắm</a>
+                                </div>
+                            </c:otherwise>
+                        </c:choose>
                     </div>
                 </c:when>
-                <c:otherwise>
-                    <div class="carousel-container">
-                        <div id="mainSlider" class="carousel slide" data-bs-ride="carousel" style="height: 100%;">
-                                <%-- Các nút chấm tròn --%>
-                            <div class="carousel-indicators">
-                                <c:forEach items="${listSlider}" var="s" varStatus="loop">
-                                    <button type="button" data-bs-target="#mainSlider" data-bs-slide-to="${loop.index}"
-                                            class="${loop.index == 0 ? 'active' : ''}" aria-label="Slide ${loop.index + 1}"></button>
-                                </c:forEach>
-                            </div>
 
-                                <%-- Nội dung ảnh --%>
-                            <div class="carousel-inner shadow-sm" style="height: 100%;">
+                <%-- TRƯỜNG HỢP: TRANG CHỦ --%>
+                <c:otherwise>
+                    <div class="carousel-container mb-4">
+                        <div id="mainSlider" class="carousel slide carousel-fade" data-bs-ride="carousel">
+                            <div class="carousel-inner">
                                 <c:forEach items="${listSlider}" var="s" varStatus="loop">
-                                    <div class="carousel-item h-100 ${loop.index == 0 ? 'active' : ''}">
+                                    <div class="carousel-item ${loop.index == 0 ? 'active' : ''}">
                                         <img src="${s.image_url}" alt="${s.title}">
                                     </div>
                                 </c:forEach>
-
-                                <c:if test="${empty listSlider}">
-                                    <div class="carousel-item active">
-                                        <img src="https://images.unsplash.com/photo-1593642632823-8f785ba67e45?auto=format&fit=crop&q=80&w=1000" alt="Default Banner">
-                                    </div>
-                                </c:if>
                             </div>
-
-                                <%-- Nút điều hướng --%>
                             <button class="carousel-control-prev" type="button" data-bs-target="#mainSlider" data-bs-slide="prev">
-                                <span class="carousel-control-prev-icon bg-dark rounded-circle" aria-hidden="true"></span>
-                                <span class="visually-hidden">Previous</span>
+                                <span class="carousel-control-prev-icon"></span>
                             </button>
                             <button class="carousel-control-next" type="button" data-bs-target="#mainSlider" data-bs-slide="next">
-                                <span class="carousel-control-next-icon bg-dark rounded-circle" aria-hidden="true"></span>
-                                <span class="visually-hidden">Next</span>
+                                <span class="carousel-control-next-icon"></span>
                             </button>
                         </div>
+                    </div>
+
+                    <div class="p-4 bg-white shadow-sm rounded border mt-4">
+                        <div class="category-header d-flex justify-content-between align-items-center mb-3">
+                            <h4 class="fw-bold text-uppercase m-0">Sản phẩm nổi bật</h4>
+                        </div>
+                        <c:choose>
+                            <c:when test="${not empty data}">
+                                <div class="swiper swiper-container-common">
+                                    <div class="swiper-wrapper">
+                                        <c:forEach items="${data}" var="p">
+                                            <div class="swiper-slide">
+                                                <div class="card product-card p-2">
+                                                    <img src="${p.image_url}" alt="${p.product_name}">
+                                                    <div class="card-body px-1 py-2">
+                                                        <h6 class="fw-bold small mb-2" style="height: 2.4rem; overflow: hidden;">${p.product_name}</h6>
+                                                        <p class="price mb-3"><fmt:formatNumber value="${p.price}" pattern="#,###" />đ</p>
+                                                        <div class="d-flex gap-1">
+                                                            <a href="detail?pid=${p.product_id}" class="btn btn-outline-danger btn-sm flex-grow-1">Chi tiết</a>
+                                                            <a href="javascript:void(0);" onclick="addToCartAsync('${p.product_id}')" class="btn btn-danger btn-sm">
+                                                                <i class="bi bi-cart-plus"></i>
+                                                            </a>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </c:forEach>
+                                    </div>
+                                    <div class="swiper-button-next"></div>
+                                    <div class="swiper-button-prev"></div>
+                                </div>
+                            </c:when>
+                            <c:otherwise>
+                                <p class="text-center text-muted py-3">Đang cập nhật sản phẩm nổi bật...</p>
+                            </c:otherwise>
+                        </c:choose>
+                    </div>
+
+                    <div class="p-4 bg-white shadow-sm rounded border mt-4 mb-5">
+                        <div class="section-title">
+                            <h4 class="fw-bold text-uppercase m-0">Tất cả sản phẩm</h4>
+                        </div>
+                        <c:choose>
+                            <c:when test="${not empty data}">
+                                <div class="all-products-grid">
+                                    <c:forEach items="${data}" var="p">
+                                        <div class="card product-card p-2">
+                                            <img src="${p.image_url}" alt="${p.product_name}">
+                                            <div class="card-body px-1 py-2">
+                                                <h6 class="fw-bold small mb-2" style="height: 2.4rem; overflow: hidden;">${p.product_name}</h6>
+                                                <p class="price mb-3"><fmt:formatNumber value="${p.price}" pattern="#,###" />đ</p>
+                                                <div class="d-flex gap-1">
+                                                    <a href="detail?pid=${p.product_id}" class="btn btn-outline-danger btn-sm flex-grow-1">Chi tiết</a>
+                                                    <a href="javascript:void(0);" onclick="addToCartAsync('${p.product_id}')" class="btn btn-danger btn-sm">
+                                                        <i class="bi bi-cart-plus"></i>
+                                                    </a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </c:forEach>
+                                </div>
+                                <c:if test="${!isFiltering}">
+                                    <div class="pagination">
+                                        <c:forEach begin="1" end="${endP}" var="i">
+                                            <a href="home?index=${i}" class="${tag == i ? 'active' : ''}">${i}</a>
+                                        </c:forEach>
+                                    </div>
+                                </c:if>
+                            </c:when>
+                            <c:otherwise>
+                                <div class="text-center py-4">
+                                    <p class="text-muted">Không tìm thấy sản phẩm nào phù hợp.</p>
+                                </div>
+                            </c:otherwise>
+                        </c:choose>
                     </div>
                 </c:otherwise>
             </c:choose>
@@ -199,79 +313,33 @@
     </div>
 </div>
 
-<c:if test="${empty param.cateID}">
-    <div class="container my-5">
-        <div class="category-header mb-4">
-            <h2 class="fw-bold m-0 text-uppercase">Sản phẩm nổi bật</h2>
-        </div>
-        <div class="row g-4 row-cols-1 row-cols-md-4">
-            <c:forEach items="${data}" var="p" begin="0" end="3">
-                <div class="col">
-                    <div class="card product-card shadow-sm p-3">
-                        <img src="${p.image_url}" alt="${p.product_name}">
-                        <div class="card-body px-0">
-                            <h6 class="fw-bold" style="height: 2.5rem; overflow: hidden;">${p.product_name}</h6>
-                            <p class="price mb-2"><fmt:formatNumber value="${p.price}" pattern="#,###" />đ</p>
-                            <div class="d-flex gap-2">
-                                <a href="detail?pid=${p.product_id}" class="btn btn-outline-danger btn-sm flex-grow-1 fw-bold">Xem chi tiết</a>
-                                <a href="add-to-cart?id=${p.product_id}" class="btn btn-danger btn-sm fw-bold"><i class="bi bi-cart-plus"></i></a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </c:forEach>
-        </div>
-    </div>
-
-    <div class="container mb-5">
-        <c:forEach items="${listC}" var="c">
-            <c:if test="${not empty c.topProducts}">
-                <div class="category-header d-flex justify-content-between align-items-center mb-3 mt-5">
-                    <h3 class="fw-bold m-0 text-dark">${c.category_name}</h3>
-                    <a href="home?cateID=${c.category_id}" class="text-danger text-decoration-none small fw-bold">Xem tất cả ></a>
-                </div>
-                <div class="swiper mySwiper-${c.category_id} swiper-container-common bg-white rounded shadow-sm border">
-                    <div class="swiper-wrapper">
-                        <c:forEach items="${c.topProducts}" var="p">
-                            <div class="swiper-slide">
-                                <div class="card product-card border-0 p-2">
-                                    <img src="${p.image_url}" alt="${p.product_name}">
-                                    <div class="card-body text-center px-1">
-                                        <h6 class="fw-bold small" style="height: 35px; overflow: hidden;">${p.product_name}</h6>
-                                        <p class="text-danger small fw-bold mb-2"><fmt:formatNumber value="${p.price}" pattern="#,###" />đ</p>
-                                        <a href="detail?pid=${p.product_id}" class="btn btn-outline-danger btn-sm w-100">Chi tiết</a>
-                                    </div>
-                                </div>
-                            </div>
-                        </c:forEach>
-                    </div>
-                    <div class="swiper-button-next"></div>
-                    <div class="swiper-button-prev"></div>
-                </div>
-            </c:if>
-        </c:forEach>
-    </div>
-</c:if> <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+
 <script>
     document.addEventListener('DOMContentLoaded', function() {
-        // 1. Kích hoạt Swiper (Cũ của bạn - giữ nguyên)
         document.querySelectorAll('.swiper-container-common').forEach(el => {
             new Swiper(el, {
-                slidesPerView: 5, spaceBetween: 15, loop: false,
-                navigation: { nextEl: el.querySelector('.swiper-button-next'), prevEl: el.querySelector('.swiper-button-prev') }
+                slidesPerView: 5,
+                slidesPerGroup: 1,
+                spaceBetween: 15,
+                loop: true,
+                autoplay: { delay: 4000, disableOnInteraction: false },
+                navigation: {
+                    nextEl: el.querySelector('.swiper-button-next'),
+                    prevEl: el.querySelector('.swiper-button-prev')
+                },
+                breakpoints: {
+                    320: { slidesPerView: 1, slidesPerGroup: 1 },
+                    768: { slidesPerView: 3, slidesPerGroup: 1 },
+                    1024: { slidesPerView: 5, slidesPerGroup: 1 }
+                }
             });
         });
 
-        // 2. ÉP BUỘC SLIDER TRANG CHỦ TỰ ĐỘNG TRƯỢT (THÊM MỚI)
         var myCarouselElement = document.querySelector('#mainSlider');
         if (myCarouselElement) {
-            var carousel = new bootstrap.Carousel(myCarouselElement, {
-                interval: 3000,
-                ride: 'carousel', // Buộc tự động chạy
-                pause: 'hover'    // Tạm dừng trượt khi khách hàng đưa chuột vào ảnh (UX rất tốt)
-            });
+            new bootstrap.Carousel(myCarouselElement, { interval: 3000, ride: 'carousel', pause: 'hover' });
         }
     });
 </script>

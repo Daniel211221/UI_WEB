@@ -133,4 +133,76 @@ public class UserDAO {
             System.out.println("Lỗi cập nhật trạng thái User: " + e.getMessage());
         }
     }
+    public void updateProfile(String fullname, String email, String phone, String address, int user_id) {
+        String query = "UPDATE Users SET fullname = ?, email = ?, phone = ?, address = ? WHERE user_id = ?";
+        try {
+            conn = new DBContext().connection;
+            ps = conn.prepareStatement(query);
+            ps.setString(1, fullname);
+            ps.setString(2, email);
+            ps.setString(3, phone);
+            ps.setString(4, address);
+            ps.setInt(5, user_id);
+            ps.executeUpdate();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    // Kiểm tra email tồn tại
+    public User checkEmailExist(String email) {
+        String query = "SELECT * FROM Users WHERE email = ?";
+        try {
+            conn = new DBContext().connection;
+            ps = conn.prepareStatement(query);
+            ps.setString(1, email);
+            rs = ps.executeQuery();
+            if (rs.next()) {
+                return new User(
+                        rs.getInt("user_id"),
+                        rs.getString("username"),
+                        rs.getString("password"),
+                        rs.getString("fullname"),
+                        rs.getString("email"),
+                        rs.getString("phone"),
+                        rs.getString("address"),
+                        rs.getInt("role_id"),
+                        rs.getInt("status_usr")
+                );
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return null;
+    }
+
+    // --- ĐÃ FIX: Dùng bảng Users, dùng .connection ---
+    public void changePassword(String email, String newPass) {
+        String query = "UPDATE Users SET password = ? WHERE email = ?";
+        try {
+            conn = new DBContext().connection;
+            ps = conn.prepareStatement(query);
+            ps.setString(1, newPass);
+            ps.setString(2, email);
+            ps.executeUpdate();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    public boolean updatePassword(int userId, String newPass) {
+        String query = "UPDATE Users SET password = ? WHERE user_id = ?";
+        try {
+            conn = new DBContext().connection; // Sử dụng biến connection của bạn
+            ps = conn.prepareStatement(query);
+            ps.setString(1, newPass);
+            ps.setInt(2, userId);
+            int row = ps.executeUpdate();
+            return row > 0;
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return false;
+    }
+
 }
