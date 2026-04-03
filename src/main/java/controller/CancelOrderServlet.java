@@ -19,8 +19,6 @@ public class CancelOrderServlet extends HttpServlet {
             throws ServletException, IOException {
 
         HttpSession session = request.getSession();
-
-        // Sửa ở đây: dùng class User của bạn
         User acc = (User) session.getAttribute("acc");
 
         if (acc == null) {
@@ -29,23 +27,29 @@ public class CancelOrderServlet extends HttpServlet {
         }
 
         String orderIdStr = request.getParameter("id");
+        // Lấy lý do từ URL gửi sang
+        String reason = request.getParameter("reason");
+
+        // Nếu lý do bị trống (phòng trường hợp người dùng cố ý xóa trên URL)
+        if (reason == null || reason.trim().isEmpty()) {
+            reason = "Không còn nhu cầu";
+        }
 
         try {
             int orderId = Integer.parseInt(orderIdStr);
             OrderDAO dao = new OrderDAO();
-
-            // Kiểm tra tên hàm trong class User của bạn.
-            // Nếu bạn đặt là getId() thì sửa lại cho đúng nhé.
             int currentUserId = acc.getUser_id();
 
             if (dao.isOrderBelongToUser(orderId, currentUserId)) {
-                dao.updateOrderStatus(orderId, "Đã hủy");
+                // Sử dụng lý do khách hàng đã nhập (hoặc mặc định) để lưu vào DB
+                dao.updateOrderStatusWithReason(orderId, "Đã hủy", reason);
                 response.sendRedirect("account?msg=success");
             } else {
                 response.sendRedirect("account?msg=error");
             }
 
         } catch (Exception e) {
+            e.printStackTrace();
             response.sendRedirect("account?msg=error");
         }
     }

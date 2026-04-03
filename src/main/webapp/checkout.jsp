@@ -12,36 +12,10 @@
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <style>
         :root { --main-blue: #2196F3; }
-        .btn-checkout { background-color: var(--main-blue); color: white; border: none; }
-        .btn-checkout:hover { background-color: #1976D2; color: white; }
         .text-blue { color: var(--main-blue); }
-
-        /* Tối ưu ô lựa chọn thanh toán để click được toàn diện tích */
-        .payment-option {
-            transition: all 0.2s ease;
-            cursor: pointer;
-            padding: 0 !important; /* Xóa padding của div để label phủ kín */
-            overflow: hidden;
-        }
-
-        .payment-option label {
-            display: block;
-            padding: 1rem; /* Tạo khoảng cách bên trong label */
-            width: 100%;
-            cursor: pointer;
-            margin: 0;
-        }
-
-        .payment-option:hover {
-            border-color: var(--main-blue) !important;
-            background-color: #f8f9fa;
-        }
-
-        /* Hiệu ứng khi radio được chọn (Tùy chọn thêm để đẹp hơn) */
-        .payment-option:has(input:checked) {
-            border-color: var(--main-blue) !important;
-            background-color: #e3f2fd;
-        }
+        .btn-checkout { background-color: var(--main-blue); color: white; border: none; padding: 12px; font-weight: bold; width: 100%; border-radius: 8px; }
+        .payment-option { border: 2px solid #eee; border-radius: 8px; padding: 15px; cursor: pointer; margin-bottom: 10px; }
+        .payment-option:has(input:checked) { border-color: var(--main-blue); background-color: #f0f8ff; }
     </style>
 </head>
 <body class="bg-light">
@@ -49,87 +23,76 @@
 <jsp:include page="header.jsp"></jsp:include>
 
 <div class="container mt-5 mb-5">
-    <h2 class="mb-4"><i class="bi bi-credit-card text-blue"></i> Thanh toán đơn hàng</h2>
+    <h2 class="mb-4 text-blue fw-bold"><i class="bi bi-bag-check"></i> Xác nhận đơn hàng</h2>
 
     <c:choose>
-        <c:when test="${empty sessionScope.acc}">
-            <div class="alert alert-warning text-center shadow-sm p-5">
-                <h4><i class="bi bi-exclamation-triangle"></i> Bạn chưa đăng nhập!</h4>
-                <a href="login.jsp" class="btn btn-checkout mt-3 px-4 shadow-sm">Đến trang Đăng nhập</a>
+        <c:when test="${empty checkoutItems}">
+            <div class="alert alert-info p-5 text-center shadow-sm">
+                <h4>Giỏ hàng thanh toán đang trống</h4>
+                <a href="cart" class="btn btn-primary mt-3">Quay lại giỏ hàng</a>
             </div>
         </c:when>
 
         <c:otherwise>
             <div class="row">
                 <div class="col-md-7">
-                    <div class="card shadow-sm p-4 mb-4 border-0">
-                        <h4 class="mb-3 text-blue">Thông tin giao hàng</h4>
-                        <hr>
+                    <div class="card p-4 shadow-sm border-0">
                         <form id="checkoutForm" action="checkout" method="post">
+                            <%-- Giữ danh sách ID sản phẩm --%>
+                            <c:forEach items="${selectedIds}" var="id">
+                                <input type="hidden" name="selectedIds" value="${id}">
+                            </c:forEach>
+
+                            <h4 class="mb-4 text-blue fw-bold">1. Thông tin giao hàng</h4>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="fw-bold">Họ và tên người nhận *</label>
+                                    <%-- FIX LỖI Ở ĐÂY: Thay acc.user thành acc.fullname hoặc acc.username --%>
+                                    <input type="text" class="form-control" name="fullname" id="fullname"
+                                           value="<c:out value='${not empty fullname ? fullname : sessionScope.acc.fullname}'/>" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="fw-bold">Số điện thoại *</label>
+                                    <input type="text" class="form-control" name="phone" id="phone"
+                                           value="<c:out value='${not empty phone ? phone : sessionScope.acc.phone}'/>" required>
+                                </div>
+                            </div>
                             <div class="mb-3">
-                                <label class="form-label fw-bold">Người đặt hàng:</label>
-                                <input type="text" class="form-control bg-light" value="${sessionScope.acc.fullname}" readonly>
+                                <label class="fw-bold">Địa chỉ nhận hàng chi tiết *</label>
+                                <textarea class="form-control" name="address" id="address" rows="3" required><c:out value='${not empty address ? address : sessionScope.acc.address}'/></textarea>
                             </div>
 
-                            <div class="mb-4">
-                                <label class="form-label">Địa chỉ nhận hàng chi tiết *</label>
-                                <textarea class="form-control" name="address" id="address" rows="3"
-                                          placeholder="Số nhà, tên đường, phường/xã..." required>${sessionScope.acc.address}</textarea>
+                            <h4 class="mt-4 mb-3 text-blue fw-bold">2. Phương thức thanh toán</h4>
+                            <div class="payment-option">
+                                <label class="w-100 m-0 cursor-pointer">
+                                    <input type="radio" name="payment_method" value="Tiền mặt" checked> Thanh toán khi nhận hàng (COD)
+                                </label>
                             </div>
-
-                            <h4 class="mb-3 mt-4 text-blue">Phương thức thanh toán</h4>
-                            <hr>
-
-                            <div class="mb-3 border rounded shadow-sm payment-option">
-                                <label for="cod">
-                                    <input class="form-check-input" type="radio" name="payment_method" id="cod" value="Tiền mặt" checked>
-                                    <span class="fw-bold ms-2">
-                                        <i class="bi bi-cash-coin text-success"></i> Thanh toán khi nhận hàng (COD)
-                                    </span>
+                            <div class="payment-option">
+                                <label class="w-100 m-0 cursor-pointer">
+                                    <input type="radio" name="payment_method" value="Chuyển khoản"> Chuyển khoản VietQR
                                 </label>
                             </div>
 
-                            <div class="mb-4 border rounded shadow-sm payment-option">
-                                <label for="banking">
-                                    <input class="form-check-input" type="radio" name="payment_method" id="banking" value="Chuyển khoản">
-                                    <span class="fw-bold ms-2">
-                                        <i class="bi bi-bank text-primary"></i> Chuyển khoản ngân hàng
-                                    </span>
-                                </label>
-                            </div>
-
-                            <button type="button" onclick="handleCheckout()" class="btn btn-checkout btn-lg w-100 fw-bold shadow-sm mt-3">
-                                <i class="bi bi-check-circle"></i> XÁC NHẬN ĐẶT HÀNG
-                            </button>
+                            <button type="button" onclick="handleCheckout()" class="btn btn-checkout mt-4">XÁC NHẬN ĐẶT HÀNG</button>
                         </form>
                     </div>
                 </div>
 
                 <div class="col-md-5">
-                    <div class="card shadow-sm p-4 sticky-top border-0" style="top: 20px;">
-                        <h4 class="mb-3 text-blue">Đơn hàng của bạn</h4>
+                    <div class="card p-4 shadow-sm border-0 sticky-top" style="top: 20px;">
+                        <h4 class="text-blue fw-bold">Tóm tắt đơn hàng</h4>
                         <hr>
-                        <c:set var="cart" value="${sessionScope.cart}" />
-                        <div class="table-responsive">
-                            <table class="table table-borderless">
-                                <tbody>
-                                <c:forEach items="${cart.items}" var="i">
-                                    <tr class="border-bottom">
-                                        <td>
-                                            <strong class="text-dark">${i.product.product_name}</strong><br>
-                                            <small class="text-muted">SL: ${i.quantity}</small>
-                                        </td>
-                                        <td class="text-end fw-bold">
-                                            <fmt:formatNumber value="${i.price * i.quantity}" type="number" />đ
-                                        </td>
-                                    </tr>
-                                </c:forEach>
-                                </tbody>
-                            </table>
-                        </div>
-                        <div class="d-flex justify-content-between mt-3 mb-2">
-                            <span class="fs-5">Tổng tiền:</span>
-                            <span class="fw-bold text-danger fs-3"><fmt:formatNumber value="${cart.totalMoney}" type="number"/>đ</span>
+                        <c:forEach items="${checkoutItems}" var="i">
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>${i.product.product_name} (x${i.quantity})</span>
+                                <span class="fw-bold"><fmt:formatNumber value="${i.price * i.quantity}" type="number"/>đ</span>
+                            </div>
+                        </c:forEach>
+                        <hr>
+                        <div class="d-flex justify-content-between">
+                            <span class="fs-5 fw-bold">Tổng cộng:</span>
+                            <span class="fs-4 fw-bold text-danger"><fmt:formatNumber value="${totalMoneyToPay}" type="number"/>đ</span>
                         </div>
                     </div>
                 </div>
@@ -139,33 +102,36 @@
 </div>
 
 <script>
-function handleCheckout() {
-    const address = document.getElementById('address').value;
+    function handleCheckout() {
+        const name = document.getElementById('fullname').value.trim();
+        const phone = document.getElementById('phone').value.trim();
+        const addr = document.getElementById('address').value.trim();
 
-    if (!address.trim()) {
-        Swal.fire({
-            icon: 'warning',
-            title: 'Thiếu thông tin',
-            text: 'Vui lòng nhập địa chỉ giao hàng!',
-            confirmButtonColor: '#2196F3'
-        });
-        return;
+        if (!name || !phone || !addr) {
+            Swal.fire('Thông báo', 'Vui lòng nhập đầy đủ thông tin giao hàng!', 'warning');
+            return;
+        }
+
+        const method = document.querySelector('input[name="payment_method"]:checked').value;
+        const total = "${totalMoneyToPay}";
+
+        if (method === "Chuyển khoản") {
+            const qrUrl = "https://img.vietqr.io/image/970436-1042191108-qr_only.png?amount=" + total + "&addInfo=THANHTOAN&accountName=DANG%20DINH%20GIA%20BAO";
+            Swal.fire({
+                title: 'Quét mã VietQR',
+                html: '<img src="' + qrUrl + '" style="width:250px;"><br><p class="mt-2">Số tiền: <b>' + Number(total).toLocaleString() + 'đ</b></p>',
+                showCancelButton: true,
+                confirmButtonText: 'Tôi đã chuyển khoản'
+            }).then((result) => { if (result.isConfirmed) submitForm(); });
+        } else {
+            submitForm();
+        }
     }
 
-    // Hiển thị thông báo thành công với dấu tích xanh
-    Swal.fire({
-        title: 'Đặt hàng thành công!',
-        text: 'Hệ thống đang xử lý và gửi hóa đơn vào email của bạn.',
-        imageUrl: 'https://cdn-icons-png.flaticon.com/512/5610/5610944.png',
-        imageWidth: 80,
-        imageHeight: 80,
-        showConfirmButton: false,
-        timer: 2500,
-        timerProgressBar: true
-    }).then(() => {
+    function submitForm() {
+        Swal.fire({ title: 'Đang xử lý...', didOpen: () => Swal.showLoading() });
         document.getElementById('checkoutForm').submit();
-    });
-}
+    }
 </script>
 
 </body>

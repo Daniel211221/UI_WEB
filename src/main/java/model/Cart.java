@@ -10,54 +10,52 @@ public class Cart {
         items = new ArrayList<>();
     }
 
-    public Cart(List<Item> items) {
-        this.items = items;
-    }
-
     public List<Item> getItems() {
         return items;
     }
 
-    // 1. Hàm kiểm tra xem món hàng đã có trong giỏ chưa
-    private Item getItemById(int id) {
+    // 1. Tìm món hàng trong giỏ dựa trên Product ID
+    public Item getItemById(int id) {
         for (Item i : items) {
-            if (i.getProduct().getProduct_id() == id) { // Chú ý: getId() hay getProductID() tùy vào class Product của bạn
+            if (i.getProduct().getProduct_id() == id) {
                 return i;
             }
         }
         return null;
     }
 
-    // 2. Hàm lấy tổng số lượng món hàng trong giỏ
-    public int getQuantityById(int id) {
-        return getItemById(id).getQuantity();
-    }
-
-    // 3. THÊM VÀO GIỎ HÀNG
+    // 2. THÊM VÀO GIỎ HÀNG (Dùng khi khách nhấn nút Add)
     public void addItem(Item t) {
-        if (getItemById(t.getProduct().getProduct_id()) != null) {
-            // Nếu hàng đã có trong giỏ -> Chỉ cộng dồn số lượng
-            Item m = getItemById(t.getProduct().getProduct_id());
+        Item m = getItemById(t.getProduct().getProduct_id());
+        if (m != null) {
+            // Đã có -> Cộng dồn số lượng
             m.setQuantity(m.getQuantity() + t.getQuantity());
         } else {
-            // Nếu là hàng mới tinh -> Thêm hẳn vào danh sách
+            // Chưa có -> Thêm mới
             items.add(t);
         }
     }
 
-    // 4. XÓA MÓN HÀNG KHỎI GIỎ
+    // 3. XÓA MÓN HÀNG KHỎI GIỎ
     public void removeItem(int id) {
-        if (getItemById(id) != null) {
-            items.remove(getItemById(id));
+        Item i = getItemById(id);
+        if (i != null) {
+            items.remove(i);
         }
     }
 
-    // 5. TÍNH TỔNG TIỀN THANH TOÁN
+    // 4. TÍNH TỔNG TIỀN (Rất quan trọng để hiển thị thanh toán)
     public double getTotalMoney() {
-        double t = 0;
+        double total = 0;
         for (Item i : items) {
-            t += (i.getQuantity() * i.getPrice());
+            total += (i.getQuantity() * i.getProduct().getPrice());
         }
-        return t;
+        return total;
+    }
+
+    // 5. LÀM TRỐNG GIỎ HÀNG
+    // Gọi hàm này sau khi Checkout thành công để xóa List trong Java
+    public void clearCart() {
+        items.clear();
     }
 }

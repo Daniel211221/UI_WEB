@@ -19,48 +19,43 @@ public class AddToCartServlet extends HttpServlet {
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
 
-        // 1. Lấy ID sản phẩm từ đường dẫn
         String id_raw = request.getParameter("id");
         String action = request.getParameter("action");
 
         try {
             int id = Integer.parseInt(id_raw);
-
-            // 2. Sử dụng Session để lưu trữ giỏ hàng (Cart)
             HttpSession session = request.getSession();
             Cart cart = (Cart) session.getAttribute("cart");
 
-            // Nếu khách chưa có giỏ hàng nào trong phiên làm việc này -> Tạo mới
+            // Lấy thông tin người dùng từ session để có UserID lưu vào SQL
+            model.User account = (model.User) session.getAttribute("acc");
+
             if (cart == null) {
                 cart = new Cart();
             }
 
-            // 3. Gọi DAO để lấy thông tin chi tiết sản long phẩm từ DB
             ProductDAO dao = new ProductDAO();
             Product p = dao.getProductById(id);
 
-            // 4. Nếu sản phẩm tồn tại, tạo một "Item"
             if (p != null) {
-                // Giá lấy trực tiếp từ đối tượng Product
                 Item t = new Item(p, 1, p.getPrice());
                 cart.addItem(t);
+
+                // --- BỔ SUNG QUAN TRỌNG: LƯU VÀO DATABASE ---
+                if (account != null) {
+                    dal.CartDAO cdao = new dal.CartDAO();
+                    // Gọi hàm save để ghi dữ liệu xuống bảng Cart trong SQL Server
+                    cdao.saveCartToDatabase(account.getUser_id(), cart);
+                }
+                // --------------------------------------------
             }
 
-            // 5. Cập nhật lại giỏ hàng vào Session
             session.setAttribute("cart", cart);
-
-            // 6. Tính tổng số lượng món đồ để hiển thị icon giỏ hàng
-            // Lưu ý: cart.getItems().size() là số loại mặt hàng
             session.setAttribute("cartSize", cart.getItems().size());
 
-            // 7. Chuyển hướng người dùng quay lại trang trước đó hoặc trang chủ
-            // Nếu muốn sau khi thêm thì nhảy thẳng vào trang xem giỏ hàng, hãy đổi thành:
-            // response.sendRedirect("cart.jsp");
             if ("buynow".equals(action)) {
-                // Nếu ấn "Mua ngay" -> Chuyển thẳng đến trang giỏ hàng
                 response.sendRedirect("cart.jsp");
             } else {
-                // Nếu chỉ "Thêm vào giỏ" -> Quay lại trang chủ hoặc trang hiện tại
                 response.sendRedirect("home");
             }
 

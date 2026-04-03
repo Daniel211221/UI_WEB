@@ -15,37 +15,35 @@ import java.util.List;
 public class OrderDAO extends DBContext {
 
     // 1. Lưu hóa đơn mới
-    public int addOrder(User user, Cart cart, String address, String paymentMethod) {
+    // 1. Lưu hóa đơn mới (Phiên bản hỗ trợ tích chọn sản phẩm)
+    public int addOrder(User user, List<Item> itemsToBuy, double totalMoney, String address, String paymentMethod) {
         int orderId = 0;
         try {
-            // TẮT AUTO-COMMIT: Để đảm bảo Transaction
-            connection.setAutoCommit(false);
+            connection.setAutoCommit(false); // Bắt đầu Transaction
 
             // ============== BƯỚC 1: INSERT VÀO BẢNG Orders ==============
             String sqlOrder = "INSERT INTO Orders (user_id, order_date, total_money, status_od, shipping_address, payment_method) "
                     + "VALUES (?, GETDATE(), ?, N'Đang chờ xử lý', ?, ?)";
 
-            // Tham số Statement.RETURN_GENERATED_KEYS cực kỳ quan trọng để lấy lại ID vừa tạo
             PreparedStatement stOrder = connection.prepareStatement(sqlOrder, Statement.RETURN_GENERATED_KEYS);
             stOrder.setInt(1, user.getUser_id());
-            stOrder.setDouble(2, cart.getTotalMoney());
-            stOrder.setNString(3, address); // Dùng setNString để lưu tiếng Việt có dấu
+            stOrder.setDouble(2, totalMoney); // Sử dụng tổng tiền của các món ĐƯỢC CHỌN
+            stOrder.setNString(3, address);
             stOrder.setNString(4, paymentMethod);
 
             stOrder.executeUpdate();
 
-            // Lấy order_id vừa được SQL tự động sinh ra
             ResultSet rs = stOrder.getGeneratedKeys();
             if (rs.next()) {
-                orderId = rs.getInt(1); // Gán ID lấy được vào biến orderId
+                orderId = rs.getInt(1);
 
                 // ============== BƯỚC 2: INSERT VÀO BẢNG OrderDetails ==============
                 String sqlDetail = "INSERT INTO OrderDetails (order_id, product_id, price, quantity) VALUES (?, ?, ?, ?)";
                 PreparedStatement stDetail = connection.prepareStatement(sqlDetail);
 
-                // Duyệt qua từng món đồ trong giỏ và lưu vào DB
-                for (Item i : cart.getItems()) {
-                    stDetail.setInt(1, orderId); // Dùng orderId ở đây
+                // CHỈ DUYỆT QUA DANH SÁCH MÓN ĐƯỢC CHỌN
+                for (Item i : itemsToBuy) {
+                    stDetail.setInt(1, orderId);
                     stDetail.setInt(2, i.getProduct().getProduct_id());
                     stDetail.setDouble(3, i.getPrice());
                     stDetail.setInt(4, i.getQuantity());
@@ -53,16 +51,14 @@ public class OrderDAO extends DBContext {
                 }
             }
 
-            // MỌI THỨ THÀNH CÔNG -> Xác nhận lưu vĩnh viễn vào DB
-            connection.commit();
-
-            return orderId; // Trả về mã đơn hàng cho Servlet
+            connection.commit(); // Thành công thì lưu
+            return orderId;
 
         } catch (Exception e) {
-            try { if (connection != null) connection.rollback(); } catch (Exception ex) { System.err.println(ex); }
+            try { if (connection != null) connection.rollback(); } catch (Exception ex) { }
             e.printStackTrace();
         } finally {
-            try { if (connection != null) connection.setAutoCommit(true); } catch (Exception e) { System.err.println(e); }
+            try { if (connection != null) connection.setAutoCommit(true); } catch (Exception e) { }
         }
         return 0;
     }
@@ -142,4 +138,94 @@ public class OrderDAO extends DBContext {
             ps.executeUpdate();
         } catch (Exception e) { e.printStackTrace(); }
     }
+
+    public void updateStatusAndTracking(int orderId, String status, String tracking) {
+        String query = "UPDATE Orders SET status_od = ?, tracking_number = ? WHERE order_id = ?";
+        try (Connection conn = new DBContext().connection;
+             PreparedStatement ps = conn.prepareStatement(query)) {
+            ps.setString(1, status);
+            ps.setString(2, tracking);
+            ps.setInt(3, orderId);
+            ps.executeUpdate();
+        } catch (Exception e) { e.printStackTrace(); }
+    }
+
+    // 4. Lấy TẤT CẢ đơn hàng (Dành cho Admin)
+    public List<Order> getAllOrders() {
+        List<Order> list = new ArrayList<>();
+        String sql = "SELECT order_id, user_id, order_date, total_money, status_od, "
+                + "shipping_address, payment_method, tracking_number, cancel_reason " // Thêm cột này
+                + "FROM Orders ORDER BY order_id ASC";
+        try {
+            PreparedStatement ps = connection.prepareStatement(sql);
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                Order o = new Order();
+                o.setOrder_id(rs.getInt("order_id"));
+                o.setUser_id(rs.getInt("user_id"));
+                o.setOrder_date(rs.getDate("order_date"));
+                o.setTotal_money(rs.getDouble("total_money"));
+                o.setStatus_od(rs.getString("status_od"));
+                o.setShipping_address(rs.getNString("shipping_address"));
+                o.setPayment_method(rs.getNString("payment_method"));
+                o.setTracking_number(rs.getString("tracking_number"));
+                o.setCancel_reason(rs.getNString("cancel_reason")); // Lấy lý do hủy từ DB
+                list.add(o);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return list;
+    }
+
+    public void updateOrderStatusWithReason(int order_id, String status_od, String reason) {
+        String query = "UPDATE Orders SET status_od = ?, cancel_reason = ? WHERE order_id = ?";
+        try (PreparedStatement ps = connection.prepareStatement(query)) {
+            ps.setString(1, status_od);
+            ps.setNString(2, reason); // Sử dụng setNString để lưu tiếng Việt có dấu
+            ps.setInt(3, order_id);
+            ps.executeUpdate();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+    public Order getOrderWithCustomerById(int orderId) {
+        // JOIN Orders với Users để lấy đầy đủ thông tin
+        String sql = "SELECT o.*, u.fullname, u.email, u.phone " +
+                "FROM Orders o JOIN Users u ON o.user_id = u.user_id " +
+                "WHERE o.order_id = ?";
+        try {
+            PreparedStatement ps = connection.prepareStatement(sql);
+            ps.setInt(1, orderId);
+            ResultSet rs = ps.executeQuery();
+            if (rs.next()) {
+                Order o = new Order();
+                o.setOrder_id(rs.getInt("order_id"));
+                o.setOrder_date(rs.getTimestamp("order_date"));
+                o.setTotal_money(rs.getDouble("total_money"));
+                o.setStatus_od(rs.getString("status_od"));
+                o.setShipping_address(rs.getNString("shipping_address"));
+                o.setPayment_method(rs.getNString("payment_method"));
+                o.setTracking_number(rs.getString("tracking_number"));
+                o.setCancel_reason(rs.getNString("cancel_reason"));
+                o.setUser_id(rs.getInt("user_id"));
+
+                // Tạo đối tượng User và gán thông tin khách hàng
+                User u = new User();
+                u.setUser_id(rs.getInt("user_id"));
+                u.setFullname(rs.getNString("fullname")); // Khớp với trường fullname bạn gửi
+                u.setEmail(rs.getString("email"));
+                u.setPhone(rs.getString("phone"));
+
+                // Đưa đối tượng User vào trong Order
+                o.setUser(u);
+
+                return o;
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return null;
+    }
+
 }

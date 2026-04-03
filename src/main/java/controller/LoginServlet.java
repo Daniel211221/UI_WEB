@@ -37,8 +37,16 @@ public class LoginServlet extends HttpServlet {
             HttpSession session = request.getSession();
             session.setAttribute("acc", account);
 
+            // --- PHẦN BỔ SUNG: Nạp lại giỏ hàng từ SQL ---
+            dal.CartDAO cdao = new dal.CartDAO();
+            model.Cart cart = cdao.getCartFromSql(account.getUser_id());
+
+            // Đưa giỏ hàng vào Session để các trang JSP khác hiển thị được
+            session.setAttribute("cart", cart);
+            session.setAttribute("cartSize", cart.getItems().size());
+            // --------------------------------------------
+
             session.setAttribute("successMsg", "Đăng nhập thành công! Chào mừng " + account.getUsername());
-            // Chuyển hướng về trang chủ
             response.sendRedirect("home");
         }
     }
