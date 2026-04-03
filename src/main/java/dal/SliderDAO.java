@@ -51,4 +51,44 @@ public class SliderDAO extends DBContext {
         }
         return list;
     }
+
+
+    // 1. Xóa Slider khỏi database
+    public void deleteSlider(int id) {
+        String sql = "DELETE FROM Sliders WHERE slider_id = ?";
+        try {
+            PreparedStatement st = connection.prepareStatement(sql);
+            st.setInt(1, id);
+            st.executeUpdate();
+        } catch (SQLException e) {
+            System.out.println(e);
+        }
+    }
+
+    // 2. Thay đổi trạng thái (Ẩn <=> Hiện)
+    public void updateSliderStatus(int id, int status) {
+        String sql = "UPDATE Sliders SET status_slider = ? WHERE slider_id = ?";
+        try {
+            PreparedStatement st = connection.prepareStatement(sql);
+            st.setInt(1, status);
+            st.setInt(2, id);
+            st.executeUpdate();
+        } catch (SQLException e) {
+            System.out.println(e);
+        }
+    }
+
+    // 3. Thêm mới Slider
+    public void addSlider(String title, String imageUrl, int status) {
+        String sql = "INSERT INTO Sliders (title, image_url, status_slider) VALUES (?, ?, ?)";
+        try {
+            PreparedStatement st = connection.prepareStatement(sql);
+            st.setString(1, title);
+            st.setString(2, imageUrl);
+            st.setInt(3, status);
+            st.executeUpdate();
+        } catch (SQLException e) {
+            System.out.println(e);
+        }
+    }
 }

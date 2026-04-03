@@ -29,6 +29,9 @@
             .modal-content { border: none; border-radius: 12px; overflow: hidden; }
             .modal-header { border-bottom: none; }
             .modal-footer { border-top: none; }
+
+            /* Hiệu ứng loading cho nút bấm */
+            .btn-loading { pointer-events: none; opacity: 0.7; }
         </style>
     </head>
     <body>
@@ -41,6 +44,19 @@
                 <h4 class="fw-bold"><i class="bi bi-cart-check me-2"></i> Danh sách đơn hàng hệ thống</h4>
                 <div class="text-muted">Tổng số: <strong>${listOrders.size()}</strong></div>
             </div>
+
+            <c:if test="${not empty message}">
+                <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+                    <i class="bi bi-check-circle-fill me-2"></i> ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            </c:if>
+            <c:if test="${not empty error}">
+                <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i> ${error}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            </c:if>
 
             <div class="card shadow-sm border-0">
                 <div class="card-body p-0">
@@ -83,7 +99,7 @@
                                         <td>
                                             <c:choose>
                                                 <c:when test="${empty o.tracking_number && status != 'Đã hủy' && status != 'Đã giao'}">
-                                                    <form action="update-order" method="post" class="d-flex gap-1 px-2 justify-content-center">
+                                                    <form action="admin-orders" method="post" class="d-flex gap-1 px-2 justify-content-center shipping-form">
                                                         <input type="hidden" name="orderId" value="${o.order_id}">
                                                         <input type="text" name="trackingNum" class="form-control form-control-sm" style="width: 120px;" required placeholder="Mã vận đơn">
                                                         <button type="submit" class="btn btn-sm btn-dark">Giao</button>
@@ -137,27 +153,30 @@
 
         <script>
             let selectedOrderId = null;
-            let cancelModal = null; // Khai báo biến trước
+            let cancelModal = null;
 
-            // Đợi trang tải xong hoàn toàn mới khởi tạo Modal
             document.addEventListener("DOMContentLoaded", function() {
                 const modalElement = document.getElementById('adminCancelModal');
                 if (modalElement) {
                     cancelModal = new bootstrap.Modal(modalElement);
                 }
+
+                // HIỆU ỨNG CHỜ KHI GỬI MAIL (Quan trọng)
+                const shippingForms = document.querySelectorAll('.shipping-form');
+                shippingForms.forEach(form => {
+                    form.addEventListener('submit', function(e) {
+                        const btn = this.querySelector('button[type="submit"]');
+                        btn.classList.add('btn-loading');
+                        btn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>';
+                    });
+                });
             });
 
             function handleCancel(orderId) {
                 selectedOrderId = orderId;
                 document.getElementById('adminOrderIdDisplay').innerText = "#" + orderId;
                 document.getElementById('adminCancelReason').value = "";
-
-                // Kiểm tra nếu modal đã được khởi tạo thành công mới gọi .show()
-                if (cancelModal) {
-                    cancelModal.show();
-                } else {
-                    console.error("Bootstrap Modal chưa được khởi tạo!");
-                }
+                if (cancelModal) cancelModal.show();
             }
 
             function submitAdminCancel() {

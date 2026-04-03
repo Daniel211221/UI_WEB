@@ -236,10 +236,10 @@ public class ProductDAO extends DBContext {
         List<Product> list = new ArrayList<>();
         // SQL Server sử dụng OFFSET và FETCH NEXT để phân trang
         String sql = "SELECT * FROM Products ORDER BY product_id " +
-                "OFFSET ? ROWS FETCH NEXT 10 ROWS ONLY";
+                "OFFSET ? ROWS FETCH NEXT 20 ROWS ONLY";
         try {
             PreparedStatement st = connection.prepareStatement(sql);
-            st.setInt(1, (index - 1) * 10); // Tính toán vị trí bắt đầu lấy dữ liệu
+            st.setInt(1, (index - 1) * 20); // Tính toán vị trí bắt đầu lấy dữ liệu
             ResultSet rs = st.executeQuery();
             while (rs.next()) {
                 list.add(new Product(
@@ -287,6 +287,36 @@ public class ProductDAO extends DBContext {
             System.out.println("Lỗi getProductImages: " + e.getMessage());
         }
         return listImages;
+    }
+
+    public List<Product> getTop10Featured() {
+        List<Product> list = new ArrayList<>();
+        // Sử dụng LEFT JOIN để ngay cả khi chưa có lượt bán vẫn hiện sản phẩm ngẫu nhiên
+        String sql = "SELECT TOP 10 p.*, ISNULL(SUM(od.quantity), 0) AS total_sold " +
+                "FROM Products p " +
+                "LEFT JOIN OrderDetails od ON p.product_id = od.product_id " +
+                "GROUP BY p.product_id, p.product_name, p.image_url, p.price, p.description, p.category_id, p.quantity " +
+                "ORDER BY total_sold DESC, NEWID()";
+        try {
+            PreparedStatement st = connection.prepareStatement(sql);
+            ResultSet rs = st.executeQuery();
+            while (rs.next()) {
+                Product p = new Product();
+                // Gán dữ liệu dựa trên các thuộc tính bạn đã cung cấp
+                p.setProduct_id(rs.getInt("product_id"));
+                p.setProduct_name(rs.getString("product_name"));
+                p.setPrice(rs.getDouble("price"));
+                p.setQuantity(rs.getInt("quantity"));
+                p.setImage_url(rs.getString("image_url"));
+                p.setDescription(rs.getString("description"));
+                p.setCategory_id(rs.getInt("category_id"));
+
+                list.add(p);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace(); // Quan trọng: Xem lỗi SQL ở Console nếu có
+        }
+        return list;
     }
 
 }

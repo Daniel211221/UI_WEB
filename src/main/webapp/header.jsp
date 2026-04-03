@@ -54,7 +54,7 @@
     .mega-menu {
         display: none;
         position: absolute;
-        top: -1px !important;
+        top: 0px !important;
         left: 100%;
         width: 240px;
         height: 330px;
@@ -70,7 +70,7 @@
     .sub-mega-menu {
         display: none;
         position: absolute;
-        top: -1px !important;
+        top: 0px !important;
         left: 100%;
         width: 400px;
         height: 330px;

@@ -128,4 +128,52 @@ public class CategoryDAO extends DBContext {
         }
         return ancestors;
     }
+
+
+
+    // Thêm mới danh mục
+    public void insert(Category c) {
+        String sql = "INSERT INTO Categories (category_id, category_name, description, parent_id, group_name) VALUES (?, ?, ?, ?, ?)";
+        try {
+            PreparedStatement st = connection.prepareStatement(sql);
+            st.setInt(1, c.getCategory_id());
+            st.setNString(2, c.getCategory_name());
+            st.setNString(3, c.getDescription());
+            if (c.getParent_id() == 0) st.setNull(4, java.sql.Types.INTEGER);
+            else st.setInt(4, c.getParent_id());
+            st.setNString(5, c.getGroup_name());
+            st.executeUpdate();
+        } catch (SQLException e) {
+            System.out.println("Lỗi insert Category: " + e);
+        }
+    }
+
+    // Cập nhật danh mục
+    public void update(Category c) {
+        String sql = "UPDATE Categories SET category_name=?, description=?, parent_id=?, group_name=? WHERE category_id=?";
+        try {
+            PreparedStatement st = connection.prepareStatement(sql);
+            st.setNString(1, c.getCategory_name());
+            st.setNString(2, c.getDescription());
+            if (c.getParent_id() == 0) st.setNull(3, java.sql.Types.INTEGER);
+            else st.setInt(3, c.getParent_id());
+            st.setNString(4, c.getGroup_name());
+            st.setInt(5, c.getCategory_id());
+            st.executeUpdate();
+        } catch (SQLException e) {
+            System.out.println("Lỗi update Category: " + e);
+        }
+    }
+
+    // Xóa danh mục
+    public void delete(int id) {
+        String sql = "DELETE FROM Categories WHERE category_id = ?";
+        try {
+            PreparedStatement st = connection.prepareStatement(sql);
+            st.setInt(1, id);
+            st.executeUpdate();
+        } catch (SQLException e) {
+            System.out.println("Lỗi delete Category: " + e);
+        }
+    }
 }

@@ -23,10 +23,7 @@ public class HomeServlet extends HttpServlet {
         String cateID = request.getParameter("cateID");
         String indexPage = request.getParameter("index");
 
-        if (cateID == null || cateID.isEmpty()) {
-            request.setAttribute("isPureHome", true);
-        }
-
+        // Mặc định trang đầu tiên là 1
         if (indexPage == null || indexPage.isEmpty()) {
             indexPage = "1";
         }
@@ -39,37 +36,44 @@ public class HomeServlet extends HttpServlet {
 
             List<Product> list;
             boolean isFiltering = false;
+            boolean showFeatured = false; // Biến cờ kiểm soát hiển thị SP nổi bật
 
             if (cateID == null || cateID.isEmpty()) {
-                // XỬ LÝ CHO TRANG CHỦ
+                // --- XỬ LÝ CHO TRANG CHỦ ---
                 list = dao.getProductsByPage(index);
                 int total = dao.getTotalProducts();
-                int endPage = (total / 10) + (total % 10 == 0 ? 0 : 1);
+                int endPage = (total / 20) + (total % 20 == 0 ? 0 : 1);
 
                 request.setAttribute("endP", endPage);
                 request.setAttribute("tag", index);
+
+                // LOGIC MỚI: Chỉ hiển thị SP nổi bật ở trang đầu tiên của trang chủ
+                if (index == 1) {
+                    List<Product> listFeatured = dao.getTop10Featured(); // Hàm đã viết ở bước trước
+                    request.setAttribute("listFeatured", listFeatured);
+                    showFeatured = true;
+                }
             } else {
-                // XỬ LÝ KHI NGƯỜI DÙNG LỌC THEO DANH MỤC
+                // --- XỬ LÝ KHI LỌC THEO DANH MỤC ---
                 int cId = Integer.parseInt(cateID);
                 list = dao.getProductsByCID(cateID);
                 isFiltering = true;
+                showFeatured = false; // Khi lọc danh mục thì ẩn SP nổi bật
 
-                // Lấy dữ liệu cho thanh Breadcrumb
                 List<Category> breadcrumbList = cdb.getAncestors(cId);
                 request.setAttribute("breadcrumbList", breadcrumbList);
 
-                // Lấy thông tin danh mục hiện tại đang xem
                 Category currCate = cdb.getCategoryById(cId);
                 request.setAttribute("currCate", currCate);
             }
 
-            // Dữ liệu bổ trợ cho Slider
             List<Slider> listSlider = sDao.getActiveSliders();
 
-            // Đẩy dữ liệu ra giao diện (ĐÃ BỎ CÔNG VIỆC LẤY LISTC CHO CATEGORYFILTER)
-            request.setAttribute("data", list);
+            // Đẩy dữ liệu ra giao diện
+            request.setAttribute("data", list);           // Danh sách SP phân trang/theo loại
             request.setAttribute("listSlider", listSlider);
             request.setAttribute("isFiltering", isFiltering);
+            request.setAttribute("showFeatured", showFeatured); // Gửi biến cờ sang JSP
 
         } catch (NumberFormatException e) {
             System.err.println("Lỗi định dạng: " + e.getMessage());
