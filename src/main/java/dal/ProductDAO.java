@@ -9,7 +9,6 @@ import model.Product;
 import java.text.DecimalFormat;
 import java.sql.Connection;
 
-
 public class ProductDAO extends DBContext {
 
     // Lấy tất cả sản phẩm
@@ -27,10 +26,11 @@ public class ProductDAO extends DBContext {
                         rs.getInt("quantity"),
                         rs.getString("image_url"),
                         rs.getNString("description"),
-                        rs.getInt("category_id")
+                        rs.getInt("category_id"),
+                        rs.getInt("discount_percent") // Thêm cột giảm giá
                 ));
             }
-        } catch (SQLException e) { // Đổi Exception thành SQLException cho chuyên nghiệp
+        } catch (SQLException e) {
             System.out.println("Lỗi getAllProducts: " + e.getMessage());
         }
         return list;
@@ -51,7 +51,8 @@ public class ProductDAO extends DBContext {
                         rs.getInt("quantity"),
                         rs.getString("image_url"),
                         rs.getNString("description"),
-                        rs.getInt("category_id")
+                        rs.getInt("category_id"),
+                        rs.getInt("discount_percent") // Thêm cột giảm giá
                 );
             }
         } catch (SQLException e) {
@@ -63,7 +64,6 @@ public class ProductDAO extends DBContext {
     // Hàm lọc theo Danh mục (Hỗ trợ đa cấp Cha-Con)
     public List<Product> getProductsByCID(String cid) {
         List<Product> list = new ArrayList<>();
-        // SQL này sẽ lấy sản phẩm của Category đó, hoặc con của nó, hoặc cháu của nó (3 cấp)
         String sql = "SELECT * FROM Products WHERE category_id = ? " +
                 "OR category_id IN (SELECT category_id FROM Categories WHERE parent_id = ?) " +
                 "OR category_id IN (SELECT category_id FROM Categories WHERE parent_id IN " +
@@ -84,7 +84,8 @@ public class ProductDAO extends DBContext {
                         rs.getInt("quantity"),
                         rs.getString("image_url"),
                         rs.getNString("description"),
-                        rs.getInt("category_id")
+                        rs.getInt("category_id"),
+                        rs.getInt("discount_percent") // Thêm cột giảm giá
                 ));
             }
         } catch (SQLException | NumberFormatException e) {
@@ -95,7 +96,6 @@ public class ProductDAO extends DBContext {
 
     public List<Product> getTop20ProductsByCID(int cid) {
         List<Product> list = new ArrayList<>();
-        // SQL: Lấy TOP 5 sản phẩm của danh mục cha HOẶC của các danh mục con
         String sql = "SELECT TOP 20 * FROM Products WHERE category_id = ? " +
                 "OR category_id IN (SELECT category_id FROM Categories WHERE parent_id = ?)";
         try {
@@ -111,7 +111,8 @@ public class ProductDAO extends DBContext {
                         rs.getInt("quantity"),
                         rs.getString("image_url"),
                         rs.getNString("description"),
-                        rs.getInt("category_id")
+                        rs.getInt("category_id"),
+                        rs.getInt("discount_percent") // Thêm cột giảm giá
                 ));
             }
         } catch (SQLException e) {
@@ -122,19 +123,14 @@ public class ProductDAO extends DBContext {
 
     public List<Product> getRelatedProducts(int cid, int pid) {
         List<Product> list = new ArrayList<>();
-
-        // Câu lệnh SQL linh hoạt:
-        // 1. Ưu tiên cùng category_id
-        // 2. Nếu không đủ, lấy các sản phẩm khác loại trừ sản phẩm hiện tại
-        // 3. Sắp xếp: Ưu tiên loại giống nhau lên trước, sau đó mới đến ngẫu nhiên
         String sql = "SELECT TOP 4 * FROM Products "
                 + "WHERE product_id != ? "
                 + "ORDER BY CASE WHEN category_id = ? THEN 0 ELSE 1 END, NEWID()";
 
         try {
             PreparedStatement st = connection.prepareStatement(sql);
-            st.setInt(1, pid); // Loại trừ chính nó
-            st.setInt(2, cid); // Ưu tiên cùng danh mục
+            st.setInt(1, pid);
+            st.setInt(2, cid);
 
             ResultSet rs = st.executeQuery();
 
@@ -146,7 +142,8 @@ public class ProductDAO extends DBContext {
                         rs.getInt("quantity"),
                         rs.getString("image_url"),
                         rs.getNString("description"),
-                        rs.getInt("category_id")
+                        rs.getInt("category_id"),
+                        rs.getInt("discount_percent")
                 ));
             }
         } catch (SQLException e) {
@@ -161,18 +158,17 @@ public class ProductDAO extends DBContext {
         try {
             PreparedStatement st = connection.prepareStatement(sql);
             st.setInt(1, id);
-            st.executeUpdate(); // Chạy lệnh xóa
+            st.executeUpdate();
         } catch (SQLException e) {
             System.out.println("Lỗi deleteProduct: " + e.getMessage());
         }
     }
 
-    // Hàm thêm sản phẩm (Dành cho Admin)
-    public void insertProduct(String name, double price, int quantity, String image, String description, int categoryId) {
-        String sql = "INSERT INTO Products (product_name, price, quantity, image_url, description, category_id) "
-                + "VALUES (?, ?, ?, ?, ?, ?)";
+    // Hàm thêm sản phẩm (Đã thêm discount_percent)
+    public void insertProduct(String name, double price, int quantity, String image, String description, int categoryId, int discountPercent) {
+        String sql = "INSERT INTO Products (product_name, price, quantity, image_url, description, category_id, discount_percent) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?)";
         try {
-            // Dùng connection thừa kế từ DBContext (giống hàm Delete)
             java.sql.PreparedStatement st = connection.prepareStatement(sql);
             st.setNString(1, name);
             st.setDouble(2, price);
@@ -180,8 +176,9 @@ public class ProductDAO extends DBContext {
             st.setString(4, image);
             st.setNString(5, description);
             st.setInt(6, categoryId);
+            st.setInt(7, discountPercent);
 
-            st.executeUpdate(); // Thực thi lệnh Thêm
+            st.executeUpdate();
         } catch (java.sql.SQLException e) {
             System.out.println("Lỗi insertProduct: " + e.getMessage());
         }
@@ -203,7 +200,8 @@ public class ProductDAO extends DBContext {
                         rs.getInt("quantity"),
                         rs.getString("image_url"),
                         rs.getNString("description"),
-                        rs.getInt("category_id")
+                        rs.getInt("category_id"),
+                        rs.getInt("discount_percent")
                 ));
             }
         } catch (SQLException e) {
@@ -211,9 +209,10 @@ public class ProductDAO extends DBContext {
         }
         return list;
     }
-    // Cập nhật thông tin sản phẩm (Dành cho Admin)
-    public void updateProduct(int id, String name, double price, int quantity, String image, String description, int categoryId) {
-        String sql = "UPDATE Products SET product_name=?, price=?, quantity=?, image_url=?, description=?, category_id=? "
+
+    // Cập nhật thông tin sản phẩm (Đã thêm discount_percent)
+    public void updateProduct(int id, String name, double price, int quantity, String image, String description, int categoryId, int discountPercent) {
+        String sql = "UPDATE Products SET product_name=?, price=?, quantity=?, image_url=?, description=?, category_id=?, discount_percent=? "
                 + "WHERE product_id=?";
         try {
             java.sql.PreparedStatement st = connection.prepareStatement(sql);
@@ -223,7 +222,8 @@ public class ProductDAO extends DBContext {
             st.setString(4, image);
             st.setNString(5, description);
             st.setInt(6, categoryId);
-            st.setInt(7, id); // ID nằm ở cuối cùng vì nó ứng với dấu chấm hỏi của WHERE
+            st.setInt(7, discountPercent);
+            st.setInt(8, id);
 
             st.executeUpdate();
         } catch (java.sql.SQLException e) {
@@ -231,15 +231,14 @@ public class ProductDAO extends DBContext {
         }
     }
 
-    // 1. Lấy sản phẩm theo từng trang (Ví dụ: 10 sản phẩm mỗi trang)
+    // 1. Lấy sản phẩm theo từng trang
     public List<Product> getProductsByPage(int index) {
         List<Product> list = new ArrayList<>();
-        // SQL Server sử dụng OFFSET và FETCH NEXT để phân trang
         String sql = "SELECT * FROM Products ORDER BY product_id " +
                 "OFFSET ? ROWS FETCH NEXT 20 ROWS ONLY";
         try {
             PreparedStatement st = connection.prepareStatement(sql);
-            st.setInt(1, (index - 1) * 20); // Tính toán vị trí bắt đầu lấy dữ liệu
+            st.setInt(1, (index - 1) * 20);
             ResultSet rs = st.executeQuery();
             while (rs.next()) {
                 list.add(new Product(
@@ -249,7 +248,8 @@ public class ProductDAO extends DBContext {
                         rs.getInt("quantity"),
                         rs.getString("image_url"),
                         rs.getNString("description"),
-                        rs.getInt("category_id")
+                        rs.getInt("category_id"),
+                        rs.getInt("discount_percent") // Thêm cột giảm giá
                 ));
             }
         } catch (SQLException e) {
@@ -277,7 +277,7 @@ public class ProductDAO extends DBContext {
         List<String> listImages = new ArrayList<>();
         String query = "SELECT image_url FROM ProductImages WHERE product_id = ? ORDER BY is_main DESC";
         try {
-            PreparedStatement ps = connection.prepareStatement(query); // Dùng luôn connection kế thừa
+            PreparedStatement ps = connection.prepareStatement(query);
             ps.setInt(1, productId);
             ResultSet rs = ps.executeQuery();
             while (rs.next()) {
@@ -291,18 +291,16 @@ public class ProductDAO extends DBContext {
 
     public List<Product> getTop10Featured() {
         List<Product> list = new ArrayList<>();
-        // Sử dụng LEFT JOIN để ngay cả khi chưa có lượt bán vẫn hiện sản phẩm ngẫu nhiên
         String sql = "SELECT TOP 10 p.*, ISNULL(SUM(od.quantity), 0) AS total_sold " +
                 "FROM Products p " +
                 "LEFT JOIN OrderDetails od ON p.product_id = od.product_id " +
-                "GROUP BY p.product_id, p.product_name, p.image_url, p.price, p.description, p.category_id, p.quantity " +
+                "GROUP BY p.product_id, p.product_name, p.image_url, p.price, p.description, p.category_id, p.quantity, p.discount_percent " +
                 "ORDER BY total_sold DESC, NEWID()";
         try {
             PreparedStatement st = connection.prepareStatement(sql);
             ResultSet rs = st.executeQuery();
             while (rs.next()) {
                 Product p = new Product();
-                // Gán dữ liệu dựa trên các thuộc tính bạn đã cung cấp
                 p.setProduct_id(rs.getInt("product_id"));
                 p.setProduct_name(rs.getString("product_name"));
                 p.setPrice(rs.getDouble("price"));
@@ -310,13 +308,28 @@ public class ProductDAO extends DBContext {
                 p.setImage_url(rs.getString("image_url"));
                 p.setDescription(rs.getString("description"));
                 p.setCategory_id(rs.getInt("category_id"));
+                p.setDiscount_percent(rs.getInt("discount_percent")); // Thêm cột giảm giá
 
                 list.add(p);
             }
         } catch (SQLException e) {
-            e.printStackTrace(); // Quan trọng: Xem lỗi SQL ở Console nếu có
+            e.printStackTrace();
         }
         return list;
     }
 
+    // Đếm tổng số lượng sản phẩm trong hệ thống
+    public int countTotalProducts() {
+        String sql = "SELECT COUNT(*) FROM Products";
+        try {
+            PreparedStatement st = connection.prepareStatement(sql);
+            ResultSet rs = st.executeQuery();
+            if (rs.next()) {
+                return rs.getInt(1);
+            }
+        } catch (SQLException e) {
+            System.out.println("Lỗi countTotalProducts: " + e.getMessage());
+        }
+        return 0;
+    }
 }

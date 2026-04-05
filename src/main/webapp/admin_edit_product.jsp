@@ -1,5 +1,6 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -10,7 +11,7 @@
 </head>
 <body class="bg-light">
 
-<div class="container mt-5">
+<div class="container mt-5 mb-5">
   <div class="row justify-content-center">
     <div class="col-md-8">
       <div class="card shadow-sm border-0">
@@ -26,19 +27,33 @@
 
             <div class="mb-3">
               <label class="form-label fw-bold">Tên sản phẩm (*)</label>
-              <%-- Dùng value="${p.tên_biến}" để điền sẵn dữ liệu --%>
               <input type="text" name="name" class="form-control" value="${p.product_name}" required>
             </div>
 
             <div class="row">
-              <div class="col-md-6 mb-3">
-                <label class="form-label fw-bold">Giá bán (VNĐ) (*)</label>
-                <input type="number" name="price" class="form-control"
-                       value="${p.price.longValue()}" required>
+              <div class="col-md-4 mb-3">
+                <label class="form-label fw-bold">Giá gốc (VNĐ) (*)</label>
+                <input type="number" id="price" name="price" class="form-control"
+                       value="${p.price.longValue()}" required oninput="calculateDiscount()">
               </div>
-              <div class="col-md-6 mb-3">
+
+              <div class="col-md-4 mb-3">
+                <label class="form-label fw-bold text-danger">Giảm giá (%)</label>
+                <input type="number" id="discount" name="discount" class="form-control"
+                       value="${p.discount_percent}" min="0" max="100" required oninput="calculateDiscount()">
+              </div>
+
+              <div class="col-md-4 mb-3">
                 <label class="form-label fw-bold">Số lượng kho (*)</label>
                 <input type="number" name="quantity" class="form-control" value="${p.quantity}" required>
+              </div>
+            </div>
+
+            <%-- HIỂN THỊ GIÁ SAU GIẢM (CHỈ XEM) --%>
+            <div class="mb-3">
+              <div class="alert alert-info py-2 shadow-sm">
+                <i class="bi bi-calculator me-2"></i>
+                Giá bán thực tế: <span id="finalPrice" class="fw-bold text-danger">0</span> VNĐ
               </div>
             </div>
 
@@ -46,7 +61,6 @@
               <label class="form-label fw-bold">Danh mục (*)</label>
               <select name="category" class="form-select" required>
                 <c:forEach items="${listC}" var="c">
-                  <%-- Thêm logic kiểm tra: Nếu ID danh mục khớp với ID danh mục của SP thì thêm chữ 'selected' --%>
                   <option value="${c.category_id}" ${c.category_id == p.category_id ? 'selected' : ''}>
                       ${c.category_name}
                   </option>
@@ -56,9 +70,9 @@
 
             <div class="mb-3">
               <label class="form-label fw-bold">Hình ảnh sản phẩm</label>
-              <div class="mb-2">
-                <span>Ảnh hiện tại: </span>
-                <img src="${p.image_url}" alt="Ảnh cũ" style="height: 60px; border-radius: 5px;">
+              <div class="mb-2 border p-2 d-inline-block rounded bg-white">
+                <span class="d-block mb-1 small text-muted">Ảnh hiện tại:</span>
+                <img src="${p.image_url}" alt="Ảnh cũ" style="height: 80px; border-radius: 5px;">
               </div>
               <input type="file" name="image" class="form-control" accept="image/*">
               <small class="text-muted">Bỏ trống nếu không muốn thay đổi ảnh</small>
@@ -66,13 +80,12 @@
 
             <div class="mb-4">
               <label class="form-label fw-bold">Mô tả sản phẩm</label>
-              <%-- Textarea không dùng value, mà đặt nội dung ở giữa cặp thẻ --%>
               <textarea name="description" class="form-control" rows="4">${p.description}</textarea>
             </div>
 
-            <div class="d-flex justify-content-between">
-              <a href="admin-products" class="btn btn-secondary"><i class="bi bi-arrow-left"></i> Hủy bỏ</a>
-              <button type="submit" class="btn btn-primary fw-bold"><i class="bi bi-check-circle me-1"></i> Cập Nhật</button>
+            <div class="d-flex justify-content-between pt-3 border-top">
+              <a href="admin-products" class="btn btn-secondary px-4"><i class="bi bi-arrow-left"></i> Hủy bỏ</a>
+              <button type="submit" class="btn btn-primary px-4 fw-bold shadow"><i class="bi bi-check-circle me-1"></i> Cập Nhật</button>
             </div>
 
           </form>
@@ -82,6 +95,21 @@
     </div>
   </div>
 </div>
+
+<script>
+  // Hàm tính toán giá sau giảm tự động khi Admin nhập số
+  function calculateDiscount() {
+    const price = document.getElementById('price').value || 0;
+    const discount = document.getElementById('discount').value || 0;
+    const finalPrice = price * (1 - (discount / 100));
+
+    // Định dạng số có dấu phẩy
+    document.getElementById('finalPrice').innerText = new Intl.NumberFormat('vi-VN').format(Math.round(finalPrice));
+  }
+
+  // Gọi hàm luôn khi trang vừa load để hiện giá mặc định
+  window.onload = calculateDiscount;
+</script>
 
 </body>
 </html>

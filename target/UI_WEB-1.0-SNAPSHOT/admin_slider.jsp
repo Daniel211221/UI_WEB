@@ -8,93 +8,149 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
     <style>
-        body { min-height: 100vh; background-color: #f8f9fa; }
-        .sidebar { min-height: 100vh; background-color: #212529; color: white; }
-        .sidebar a { color: #adb5bd; text-decoration: none; padding: 12px 20px; display: block; border-radius: 5px; margin-bottom: 5px; }
-        .sidebar a:hover, .sidebar a.active { background-color: #0d6efd; color: white; }
-        .main-content { padding: 20px; }
-        .slider-img { width: 250px; height: 100px; object-fit: cover; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        body { min-height: 100vh; background-color: #f8f9fa; margin: 0; }
+
+        /* FIX LỖI HIỂN THỊ: Đẩy nội dung sang phải để không bị Sidebar đè */
+        .main-content {
+            margin-left: 250px; /* Khoảng cách này phải bằng chiều rộng Sidebar của bạn */
+            padding: 30px;
+            min-height: 100vh;
+            transition: all 0.3s;
+        }
+
+        /* Tối ưu ảnh Slider giống như trong database */
+        .slider-img {
+            width: 280px;
+            height: 110px;
+            object-fit: cover;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            border: 2px solid #fff;
+        }
+
+        .card { border: none; border-radius: 15px; }
+
+        .page-header {
+            background: white;
+            padding: 20px 30px;
+            margin: -30px -30px 30px -30px; /* Tràn viền header */
+            border-bottom: 1px solid #dee2e6;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        /* Responsive cho màn hình nhỏ */
+        @media (max-width: 992px) {
+            .main-content { margin-left: 0; padding: 15px; }
+        }
     </style>
 </head>
 <body>
 
-<div class="container-fluid">
-    <div class="row">
+    <%-- SIDEBAR NHÚNG VÀO --%>
+    <jsp:include page="/admin_layout/sidebar.jsp">
+        <jsp:param name="active" value="slider" />
+    </jsp:include>
 
-        <%-- SIDEBAR --%>
-        <div class="col-md-2 sidebar p-3">
-            <h4 class="text-center text-white mb-4 fw-bold">TECHNOMOUS</h4>
-            <hr class="text-secondary">
-            <a href="admin"><i class="bi bi-speedometer2 me-2"></i> Tổng quan</a>
-            <a href="admin-orders"><i class="bi bi-cart-check me-2"></i> Quản lý đơn hàng</a>
-            <a href="admin-products"><i class="bi bi-box-seam me-2"></i> Quản lý sản phẩm</a>
-            <a href="admin-users"><i class="bi bi-people me-2"></i> Khách hàng & Phân quyền</a>
-            <a href="admin-slider" class="active"><i class="bi bi-images me-2"></i> Quản lý Slider</a>
-            <hr class="text-secondary mt-5">
-            <a href="home" class="text-warning"><i class="bi bi-house-door me-2"></i> Về trang mua hàng</a>
+    <%-- NỘI DUNG CHÍNH: Không dùng row/col-md-10 ở đây nếu Sidebar dùng position:fixed --%>
+    <div class="main-content">
+
+        <div class="page-header d-flex justify-content-between align-items-center">
+            <h4 class="m-0 fw-bold text-dark">
+                <i class="bi bi-images text-primary me-2"></i>Quản lý Slider (Banner)
+            </h4>
+            <a href="add-slider" class="btn btn-success fw-bold shadow-sm">
+                <i class="bi bi-plus-circle me-1"></i> Thêm Slider Mới
+            </a>
         </div>
 
-        <%-- NỘI DUNG CHÍNH --%>
-        <div class="col-md-10 main-content">
-            <div class="d-flex justify-content-between align-items-center mb-4 bg-white p-3 rounded shadow-sm">
-                <h4 class="m-0 text-dark"><i class="bi bi-images text-primary"></i> Quản lý Slider (Banner)</h4>
-                <%-- Nút thêm Slider mới (Sẽ code sau nếu cần) --%>
-                <a href="#" class="btn btn-success fw-bold">
-                    <i class="bi bi-plus-circle"></i> Thêm Slider Mới
-                </a>
+        <%-- Hiển thị thông báo thành công/thất bại từ Servlet --%>
+        <c:if test="${not empty sessionScope.message}">
+            <div class="alert alert-success alert-dismissible fade show mb-3 shadow-sm border-0" role="alert" style="border-radius: 10px;">
+                <i class="bi bi-check-circle-fill me-2"></i> ${sessionScope.message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
             </div>
-
-            <div class="card shadow-sm border-0">
-                <div class="card-body">
-                    <table class="table table-hover align-middle text-center">
+            <%-- Xóa thông báo sau khi hiển thị xong --%>
+            <c:remove var="message" scope="session" />
+        </c:if>
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle text-center mb-0">
                         <thead class="table-dark">
-                        <tr>
-                            <th>ID</th>
-                            <th>Hình Ảnh Banner</th>
-                            <th>Tiêu đề</th>
-                            <th>Trạng thái</th>
-                            <th>Hành động</th>
-                        </tr>
+                            <tr>
+                                <th style="width: 80px;">ID</th>
+                                <th style="width: 320px;">Hình Ảnh Banner</th>
+                                <th class="text-start">Tiêu đề quảng cáo</th>
+                                <th>Trạng thái</th>
+                                <th style="width: 180px;">Hành động</th>
+                            </tr>
                         </thead>
                         <tbody>
-                        <c:forEach items="${listS}" var="s">
-                            <tr>
-                                <td class="fw-bold">${s.slider_id}</td>
-                                <td>
-                                    <img src="${s.image_url}" alt="${s.title}" class="slider-img">
-                                </td>
-                                <td class="fw-bold text-secondary">${s.title}</td>
-                                <td>
-                                    <c:choose>
-                                        <c:when test="${s.status_slider == 1}">
-                                            <span class="badge bg-success px-3 py-2"><i class="bi bi-eye"></i> Đang hiện</span>
-                                        </c:when>
-                                        <c:otherwise>
-                                            <span class="badge bg-secondary px-3 py-2"><i class="bi bi-eye-slash"></i> Đang ẩn</span>
-                                        </c:otherwise>
-                                    </c:choose>
-                                </td>
-                                <td>
-                                    <a href="#" class="btn btn-sm btn-outline-primary">
-                                        <i class="bi bi-pencil-square"></i> Sửa
-                                    </a>
-                                    <a href="#" class="btn btn-sm btn-outline-danger">
-                                        <i class="bi bi-trash"></i> Xóa
-                                    </a>
-                                </td>
-                            </tr>
-                        </c:forEach>
+                            <c:forEach items="${listS}" var="s">
+                                <tr>
+                                    <td class="fw-bold text-muted">#${s.slider_id}</td>
+                                    <td>
+                                        <img src="${s.image_url}" alt="${s.title}" class="slider-img">
+                                    </td>
+                                    <td class="text-start">
+                                        <div class="fw-bold text-secondary">${s.title}</div>
+                                    </td>
+                                    <td>
+                                        <c:choose>
+                                            <c:when test="${s.status_slider == 1}">
+                                                <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2">
+                                                    <i class="bi bi-check-circle-fill me-1"></i> Đang hiện
+                                                </span>
+                                            </c:when>
+                                            <c:otherwise>
+                                                <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle px-3 py-2">
+                                                    <i class="bi bi-eye-slash-fill me-1"></i> Đang ẩn
+                                                </span>
+                                            </c:otherwise>
+                                        </c:choose>
+                                    </td>
+                                    <td>
+                                        <div class="btn-group">
+                                            <c:choose>
+                                                <c:when test="${s.status_slider == 1}">
+                                                    <a href="toggle-slider?id=${s.slider_id}&status=0" class="btn btn-sm btn-outline-warning px-3" title="Ẩn Slider">
+                                                        <i class="bi bi-eye-slash"></i> Ẩn
+                                                    </a>
+                                                </c:when>
+                                                <c:otherwise>
+                                                    <a href="toggle-slider?id=${s.slider_id}&status=1" class="btn btn-sm btn-outline-success px-3" title="Hiện Slider">
+                                                        <i class="bi bi-eye"></i> Hiện
+                                                    </a>
+                                                </c:otherwise>
+                                            </c:choose>
+
+                                            <a href="delete-slider?id=${s.slider_id}"
+                                               class="btn btn-sm btn-outline-danger px-3"
+                                               onclick="return confirm('Bạn có chắc chắn muốn XÓA VĨNH VIỄN slider này khỏi Database?');">
+                                                <i class="bi bi-trash"></i> Xóa
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </c:forEach>
                         </tbody>
                     </table>
-
-                    <c:if test="${empty listS}">
-                        <div class="alert alert-warning text-center mt-3">Chưa có Slider nào trong hệ thống!</div>
-                    </c:if>
                 </div>
+
+                <c:if test="${empty listS}">
+                    <div class="py-5 text-center">
+                        <i class="bi bi-image-fill text-muted opacity-25" style="font-size: 4rem;"></i>
+                        <p class="text-muted mt-2">Chưa có Slider nào được tải lên.</p>
+                    </div>
+                </c:if>
             </div>
         </div>
 
+        <div class="mt-4 text-center text-muted small">
+            © 2026 Technomous Admin - Quản lý giao diện linh hoạt
+        </div>
     </div>
-</div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

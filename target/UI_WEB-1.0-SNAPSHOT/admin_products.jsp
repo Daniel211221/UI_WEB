@@ -4,102 +4,149 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8">
-  <title>Quản lý Sản phẩm - Admin</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
-  <style>
-    /* CSS dùng chung cho Sidebar Admin */
-    body { min-height: 100vh; background-color: #f8f9fa; }
-    .sidebar { min-height: 100vh; background-color: #212529; color: white; }
-    .sidebar a { color: #adb5bd; text-decoration: none; padding: 12px 20px; display: block; border-radius: 5px; margin-bottom: 5px; }
-    .sidebar a:hover, .sidebar a.active { background-color: #0d6efd; color: white; }
-    .main-content { padding: 20px; }
-  </style>
+    <meta charset="UTF-8">
+    <title>Quản lý Sản phẩm - Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        body { min-height: 100vh; background-color: #f8f9fa; margin: 0; }
+
+        .main-content {
+            margin-left: 250px;
+            padding: 30px;
+            min-height: 100vh;
+        }
+
+        .product-img {
+            width: 50px;
+            height: 50px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 1px solid #dee2e6;
+        }
+
+        .card { border: none; border-radius: 12px; }
+
+        .page-header {
+            background: white;
+            padding: 20px 30px;
+            margin: -30px -30px 30px -30px;
+            border-bottom: 1px solid #dee2e6;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        .table thead { background-color: #212529; color: white; }
+    </style>
 </head>
 <body>
 
-<div class="container-fluid">
-  <div class="row">
+<jsp:include page="/admin_layout/sidebar.jsp">
+    <jsp:param name="active" value="products" />
+</jsp:include>
 
-    <%-- SIDEBAR (Menu trái) --%>
-    <div class="col-md-2 sidebar p-3">
-      <h4 class="text-center text-white mb-4 fw-bold">TECHNOMOUS</h4>
-      <hr class="text-secondary">
-      <a href="admin"><i class="bi bi-speedometer2 me-2"></i> Tổng quan</a>
-      <a href="admin-orders"><i class="bi bi-cart-check me-2"></i> Quản lý đơn hàng</a>
-      <a href="admin-products" class="active"><i class="bi bi-box-seam me-2"></i> Quản lý sản phẩm</a>
-      <a href="admin-users"><i class="bi bi-people me-2"></i> Khách hàng & Phân quyền</a>
-      <a href="admin-slider"><i class="bi bi-images me-2"></i> Quản lý Slider</a>
-      <hr class="text-secondary mt-5">
-      <a href="home" class="text-warning"><i class="bi bi-house-door me-2"></i> Về trang mua hàng</a>
-    </div>
+<div class="main-content">
 
-    <%-- NỘI DUNG CHÍNH --%>
-    <div class="col-md-10 main-content">
-      <div class="d-flex justify-content-between align-items-center mb-4 bg-white p-3 rounded shadow-sm">
-        <h4 class="m-0 text-dark"><i class="bi bi-laptop text-primary"></i> Quản lý Sản phẩm</h4>
+    <div class="page-header d-flex justify-content-between align-items-center">
+        <h4 class="m-0 fw-bold text-dark">
+            <i class="bi bi-box-seam me-2 text-primary"></i>Quản lý Sản phẩm
+        </h4>
 
-        <%-- Form tìm kiếm sản phẩm --%>
-        <form action="admin-products" method="get" class="d-flex w-50">
-          <div class="input-group">
-            <input type="text" name="search" value="${txtS}" class="form-control" placeholder="Nhập tên sản phẩm cần tìm...">
-            <button class="btn btn-primary" type="submit">
-              <i class="bi bi-search"></i> Tìm kiếm
-            </button>
-          </div>
-        </form>
+        <div class="d-flex gap-3 align-items-center w-50 justify-content-end">
+            <form action="admin-products" method="get" class="flex-grow-1" style="max-width: 400px;">
+                <div class="input-group">
+                    <input type="text" name="search" value="${txtS}" class="form-control" placeholder="Nhập tên sản phẩm cần tìm...">
+                    <button class="btn btn-primary" type="submit">
+                        <i class="bi bi-search"></i> Tìm kiếm
+                    </button>
+                </div>
+            </form>
 
-        <%-- Nút thêm sản phẩm mới --%>
-        <a href="add-product" class="btn btn-success fw-bold">
-          <i class="bi bi-plus-circle"></i> Thêm Sản Phẩm Mới
-        </a>
-      </div>
-
-      <div class="card shadow-sm">
-        <div class="card-body">
-          <table class="table table-hover align-middle">
-            <thead class="table-dark">
-            <tr>
-              <th>ID</th>
-              <th>Hình ảnh</th>
-              <th>Tên sản phẩm</th>
-              <th>Giá</th>
-              <th>Kho</th>
-              <th>Hành động</th>
-            </tr>
-            </thead>
-            <tbody>
-            <c:forEach items="${listP}" var="p">
-              <tr>
-                <td>${p.product_id}</td>
-                <td>
-                  <img src="${p.image_url}" alt="${p.product_name}" style="width: 60px; height: 60px; object-fit: cover; border-radius: 5px;">
-                </td>
-                <td class="fw-bold text-primary">${p.product_name}</td>
-                <td class="text-danger fw-bold">
-                  <fmt:formatNumber value="${p.price}" type="number" groupingUsed="true" />đ
-                </td>
-                <td>${p.quantity}</td>
-                <td>
-                  <a href="edit-product?id=${p.product_id}" class="btn btn-sm btn-outline-primary">
-                    <i class="bi bi-pencil-square"></i> Sửa
-                  </a>
-                  <a href="delete-product?id=${p.product_id}"
-                     class="btn btn-sm btn-outline-danger"
-                     onclick="return confirm('Bạn có chắc chắn muốn XÓA vĩnh viễn sản phẩm này không?');">
-                    <i class="bi bi-trash"></i> Xóa
-                  </a>
-                </td>
-              </tr>
-            </c:forEach>
-            </tbody>
-          </table>
+            <a href="add-product" class="btn btn-success fw-bold text-nowrap">
+                <i class="bi bi-plus-lg me-1"></i> Thêm Sản Phẩm Mới
+            </a>
         </div>
-      </div>
     </div>
 
-  </div>
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle text-center mb-0">
+                    <thead class="table-dark">
+                    <tr>
+                        <th style="width: 80px;">ID</th>
+                        <th style="width: 100px;">Hình ảnh</th>
+                        <th class="text-start">Tên sản phẩm</th>
+                        <th>Giá gốc</th>
+                        <th>Giảm giá</th>
+                        <th>Giá thực tế</th>
+
+                        <th>Kho</th>
+                        <th style="width: 180px;">Hành động</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <c:forEach items="${listP}" var="p">
+                        <tr>
+                            <td class="text-muted fw-bold">#${p.product_id}</td>
+                            <td>
+                                <img src="${p.image_url}" alt="${p.product_name}" class="product-img">
+                            </td>
+                            <td class="text-start">
+                                <div class="fw-bold text-primary">${p.product_name}</div>
+                            </td>
+
+                                <%-- GIÁ GỐC --%>
+                            <td class="${p.discount_percent > 0 ? 'text-decoration-line-through text-muted small' : 'text-dark fw-bold'}">
+                                <fmt:formatNumber value="${p.price}" type="number" groupingUsed="true" />đ
+                            </td>
+
+                                <%-- PHẦN TRĂM GIẢM GIÁ --%>
+                            <td>
+                                <c:choose>
+                                    <c:when test="${p.discount_percent > 0}">
+                                        <span class="badge bg-danger rounded-pill px-2 py-1">-${p.discount_percent}%</span>
+                                    </c:when>
+                                    <c:otherwise>
+                                        <span class="text-muted">-</span>
+                                    </c:otherwise>
+                                </c:choose>
+                            </td>
+
+                                <%-- GIÁ ĐÃ GIẢM: Giá * (1 - discount/100) --%>
+                            <td class="text-danger fw-bold">
+                                <fmt:formatNumber value="${p.price - (p.price * p.discount_percent / 100)}" type="number" groupingUsed="true" />đ
+                            </td>
+
+                            <td>
+                                    <span class="badge ${p.quantity > 10 ? 'bg-light text-dark border' : 'bg-danger-subtle text-danger'}">
+                                            ${p.quantity}
+                                    </span>
+                            </td>
+                            <td>
+                                <div class="btn-group">
+                                    <a href="edit-product?id=${p.product_id}" class="btn btn-sm btn-outline-primary px-3">
+                                        <i class="bi bi-pencil-square"></i> Sửa
+                                    </a>
+                                    <a href="delete-product?id=${p.product_id}"
+                                       class="btn btn-sm btn-outline-danger px-3"
+                                       onclick="return confirm('Bạn có chắc chắn muốn XÓA vĩnh viễn sản phẩm này không?');">
+                                        <i class="bi bi-trash"></i> Xóa
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    </c:forEach>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-4 text-center text-muted small">
+        © 2026 Technomous Admin - Hệ thống quản lý bán hàng
+    </div>
 </div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

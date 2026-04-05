@@ -4,7 +4,7 @@ import model.Cart;
 import model.Item;
 import model.User;
 import model.Order;
-import model.OrderDetail; // QUAN TRỌNG: Phải có dòng này để hết lỗi đỏ OrderDetail
+import model.OrderDetail;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -228,4 +228,85 @@ public class OrderDAO extends DBContext {
         return null;
     }
 
+    // PHẦN 5: CÁC HÀM THỐNG KÊ DÀNH CHO ADMIN DASHBOARD
+    // 5.1. Tính tổng doanh thu (Chỉ tính những đơn 'Đã giao')
+    public double getTotalRevenue() {
+        String sql = "SELECT SUM(total_money) FROM Orders WHERE status_od = N'Đã giao'";
+        try {
+            PreparedStatement ps = connection.prepareStatement(sql);
+            ResultSet rs = ps.executeQuery();
+            if (rs.next()) return rs.getDouble(1);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return 0;
+    }
+
+    // 5.2. Đếm số lượng đơn hàng mới (Trạng thái 'Đang chờ xử lý')
+    public int countNewOrders() {
+        String sql = "SELECT COUNT(*) FROM Orders WHERE status_od = N'Đang chờ xử lý'";
+        try {
+            PreparedStatement ps = connection.prepareStatement(sql);
+            ResultSet rs = ps.executeQuery();
+            if (rs.next()) return rs.getInt(1);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return 0;
+    }
+
+    // 5.3. Lấy 5 đơn hàng mới nhất để hiển thị ra bảng Dashboard
+    public List<Order> getRecentOrders() {
+        List<Order> list = new ArrayList<>();
+        // Lấy 5 đơn hàng, sắp xếp theo order_id giảm dần (mới nhất lên đầu)
+        String sql = "SELECT TOP 5 order_id, user_id, order_date, total_money, status_od, "
+                + "shipping_address, payment_method, tracking_number, cancel_reason "
+                + "FROM Orders ORDER BY order_id DESC";
+        try {
+            PreparedStatement ps = connection.prepareStatement(sql);
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                Order o = new Order();
+                o.setOrder_id(rs.getInt("order_id"));
+                o.setUser_id(rs.getInt("user_id"));
+                o.setOrder_date(rs.getDate("order_date")); // hoặc getTimestamp tùy bạn cấu hình
+                o.setTotal_money(rs.getDouble("total_money"));
+                o.setStatus_od(rs.getString("status_od"));
+                o.setShipping_address(rs.getNString("shipping_address"));
+                o.setPayment_method(rs.getNString("payment_method"));
+                o.setTracking_number(rs.getString("tracking_number"));
+                o.setCancel_reason(rs.getNString("cancel_reason"));
+
+                list.add(o);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return list;
+    }
+
+    // 5.4. Lấy mảng doanh thu 12 tháng của năm hiện tại
+    public double[] getMonthlyRevenue() {
+        // Tạo mảng 12 phần tử đại diện cho 12 tháng (mặc định các tháng sẽ là 0)
+        double[] arr = new double[12];
+
+        // SQL Server: Tính tổng tiền theo tháng của năm hiện tại
+        String sql = "SELECT MONTH(order_date) AS Month, SUM(total_money) AS Revenue " +
+                "FROM Orders " +
+                "WHERE YEAR(order_date) = YEAR(GETDATE()) AND status_od = N'Đã giao' " +
+                "GROUP BY MONTH(order_date)";
+        try {
+            PreparedStatement ps = connection.prepareStatement(sql);
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                int month = rs.getInt("Month"); // Lấy số tháng (1 - 12)
+                double revenue = rs.getDouble("Revenue"); // Lấy tổng tiền
+                // Gán vào mảng (Tháng 1 tương ứng với index 0, Tháng 12 là index 11)
+                arr[month - 1] = revenue;
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return arr;
+    }
 }

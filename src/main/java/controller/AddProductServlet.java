@@ -44,19 +44,21 @@ public class AddProductServlet extends HttpServlet {
         String quantityRaw = request.getParameter("quantity");
         String description = request.getParameter("description");
         String categoryIdRaw = request.getParameter("category");
+        String discountRaw = request.getParameter("discount");
 
         try {
             double price = Double.parseDouble(priceRaw);
             int quantity = Integer.parseInt(quantityRaw);
             int categoryId = Integer.parseInt(categoryIdRaw);
+            int discount = (discountRaw != null && !discountRaw.isEmpty()) ? Integer.parseInt(discountRaw) : 0;
 
             // --- ĐOẠN XỬ LÝ UPLOAD FILE ẢNH ---
             Part part = request.getPart("image"); // Lấy file từ Form
 
-            // Lấy tên gốc của file (vd: macbook.jpg)
+            // Lấy tên gốc của file
             String fileName = Paths.get(part.getSubmittedFileName()).getFileName().toString();
 
-            // Thư mục lưu ảnh trên Server (Tạo một thư mục 'images' trong Web Pages)
+            // Thư mục lưu ảnh trên Server
             String realPath = request.getServletContext().getRealPath("/images");
 
             // Nếu thư mục chưa tồn tại thì tự động tạo mới
@@ -74,7 +76,7 @@ public class AddProductServlet extends HttpServlet {
 
             ProductDAO pDao = new ProductDAO();
             // Lưu vào DB với đường dẫn ảnh mới
-            pDao.insertProduct(name, price, quantity, imagePathToDB, description, categoryId);
+            pDao.insertProduct(name, price, quantity, imagePathToDB, description, categoryId, discount);
 
         } catch (Exception e) {
             System.out.println("Lỗi Add Product: " + e.getMessage());

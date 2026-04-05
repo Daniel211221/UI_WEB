@@ -62,6 +62,7 @@ public class EditProductServlet extends HttpServlet {
             int quantity = Integer.parseInt(request.getParameter("quantity"));
             int categoryId = Integer.parseInt(request.getParameter("category"));
             String description = request.getParameter("description");
+            int discount = Integer.parseInt(request.getParameter("discount"));
 
             // Lấy đường dẫn ảnh cũ từ thẻ input ẩn
             String imagePathToDB = request.getParameter("oldImage");
@@ -82,7 +83,7 @@ public class EditProductServlet extends HttpServlet {
 
             // Cập nhật vào DB
             ProductDAO pDao = new ProductDAO();
-            pDao.updateProduct(id, name, price, quantity, imagePathToDB, description, categoryId);
+            pDao.updateProduct(id, name, price, quantity, imagePathToDB, description, categoryId, discount);
 
         } catch (Exception e) {
             System.out.println("Lỗi Edit Product: " + e.getMessage());

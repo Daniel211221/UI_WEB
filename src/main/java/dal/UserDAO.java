@@ -83,13 +83,13 @@ public class UserDAO {
 
             int check = ps.executeUpdate(); // Trả về số dòng được chèn vào
             if(check > 0) {
-                System.out.println("✅ Đã chèn thành công 1 user vào DB!");
+                System.out.println("Đã chèn thành công 1 user vào DB!");
             } else {
-                System.out.println("❌ Lệnh chạy nhưng không có dòng nào được chèn.");
+                System.out.println("Lệnh chạy nhưng không có dòng nào được chèn.");
             }
 
         } catch (Exception e) {
-            System.out.println("🔥 LỖI SQL: " + e.getMessage());
+            System.out.println("LỖI SQL: " + e.getMessage());
             e.printStackTrace();
         }
     }
@@ -205,4 +205,24 @@ public class UserDAO {
         return false;
     }
 
+    // Đếm số lượng User có role_id = 0 (Chỉ đếm khách hàng, bỏ qua Admin)
+    public int countTotalUsers() {
+        String query = "SELECT COUNT(*) FROM Users WHERE role_id = 0";
+        try {
+            conn = new DBContext().connection;
+            ps = conn.prepareStatement(query);
+            rs = ps.executeQuery();
+            if (rs.next()) {
+                return rs.getInt(1);
+            }
+        } catch (Exception e) {
+            System.out.println("Lỗi countTotalUsers: " + e.getMessage());
+        } finally {
+            // Đóng kết nối để giải phóng tài nguyên (Good practice)
+            try { if (rs != null) rs.close(); } catch (Exception e) {}
+            try { if (ps != null) ps.close(); } catch (Exception e) {}
+            try { if (conn != null) conn.close(); } catch (Exception e) {}
+        }
+        return 0;
+    }
 }
