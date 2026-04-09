@@ -4,10 +4,12 @@ import dal.CategoryDAO;
 import dal.ProductDAO;
 import model.Category;
 import model.Product;
+import java.io.File; // Thêm import này
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Collection;
 import java.util.List;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.MultipartConfig;
@@ -19,40 +21,37 @@ import jakarta.servlet.http.Part;
 
 @WebServlet(name = "EditProductServlet", urlPatterns = {"/edit-product"})
 @MultipartConfig(
-        fileSizeThreshold = 1024 * 1024 * 2,
-        maxFileSize = 1024 * 1024 * 10,
-        maxRequestSize = 1024 * 1024 * 50
+        fileSizeThreshold = 1024 * 1024 * 2, // 2MB
+        maxFileSize = 1024 * 1024 * 10,      // 10MB
+        maxRequestSize = 1024 * 1024 * 50    // 50MB
 )
 public class EditProductServlet extends HttpServlet {
 
-    // Nạp dữ liệu cũ lên Form
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-
         String idRaw = request.getParameter("id");
         try {
             int id = Integer.parseInt(idRaw);
+            ProductDAO pDao = new ProductDAO();
 
-            // Lấy thông tin sản phẩm cần sửa
-            Product p = new ProductDAO().getProductById(id);
-            // Lấy danh sách danh mục để đổ vào Dropdown
-            List<Category> listC = new CategoryDAO().getAll();
+            Product p = pDao.getProductById(id);
+            List<Category> listC = new CategoryDAO().getAllHierarchical();
+            List<String> extraImages = pDao.getExtraImages(id);
 
             request.setAttribute("p", p);
             request.setAttribute("listC", listC);
-            request.getRequestDispatcher("admin_edit_product.jsp").forward(request, response);
+            request.setAttribute("extraImages", extraImages);
 
+            request.getRequestDispatcher("admin_edit_product.jsp").forward(request, response);
         } catch (Exception e) {
             response.sendRedirect("admin-products");
         }
     }
 
-    // Nhận dữ liệu mới và Lưu vào DB
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-
         request.setCharacterEncoding("UTF-8");
 
         try {
@@ -64,29 +63,62 @@ public class EditProductServlet extends HttpServlet {
             String description = request.getParameter("description");
             int discount = Integer.parseInt(request.getParameter("discount"));
 
-            // Lấy đường dẫn ảnh cũ từ thẻ input ẩn
-            String imagePathToDB = request.getParameter("oldImage");
-
-            // Kiểm tra xem Admin có chọn ảnh mới không
-            Part part = request.getPart("image");
-            String fileName = Paths.get(part.getSubmittedFileName()).getFileName().toString();
-
-            if (fileName != null && !fileName.isEmpty()) {
-                // Nếu có chọn ảnh mới -> Lưu ảnh mới và cập nhật đường dẫn
-                String realPath = request.getServletContext().getRealPath("/images");
-                Path path = Paths.get(realPath);
-                if (!Files.exists(path)) Files.createDirectories(path);
-                part.write(realPath + "/" + fileName);
-                imagePathToDB = "images/" + fileName;
-            }
-            // Nếu không chọn ảnh mới -> imagePathToDB vẫn giữ giá trị của oldImage
-
-            // Cập nhật vào DB
             ProductDAO pDao = new ProductDAO();
+
+            String realPath = request.getServletContext().getRealPath("/images/products");
+            Path path = Paths.get(realPath);
+            if (!Files.exists(path)) Files.createDirectories(path);
+
+            // --- 1. XỬ LÝ ẢNH CHÍNH ---
+            String imagePathToDB = request.getParameter("oldImage"); // Mặc định dùng ảnh cũ
+            Part mainPart = request.getPart("image");
+            String mainFileName = Paths.get(mainPart.getSubmittedFileName()).getFileName().toString();
+
+            if (mainFileName != null && !mainFileName.isEmpty()) {
+                // Kiểm tra file đã tồn tại trong thư mục chưa
+                File checkFile = new File(realPath + File.separator + mainFileName);
+                if (!checkFile.exists()) {
+                    // Nếu chưa có thì mới tải lên
+                    mainPart.write(realPath + File.separator + mainFileName);
+                }
+                // Cập nhật đường dẫn mới vào DB (Dù file có sẵn hay vừa tải lên)
+                imagePathToDB = "images/products/" + mainFileName;
+            }
+
+            // Cập nhật thông tin vào bảng Products
             pDao.updateProduct(id, name, price, quantity, imagePathToDB, description, categoryId, discount);
 
+            // Luôn đồng bộ vào bảng ProductImages (is_main = 1)
+            pDao.updateMainImage(id, imagePathToDB);
+
+            // --- 2. XÓA ẢNH PHỤ CŨ (Nếu Admin chọn xóa) ---
+            String[] deletedImages = request.getParameterValues("deleteExtraImages");
+            if (deletedImages != null) {
+                for (String imgUrl : deletedImages) {
+                    pDao.deleteExtraImage(id, imgUrl);
+                }
+            }
+
+            // --- 3. THÊM ẢNH PHỤ MỚI ---
+            Collection<Part> parts = request.getParts();
+            for (Part part : parts) {
+                if ("extraImages".equals(part.getName()) && part.getSize() > 0) {
+                    String extraFileName = Paths.get(part.getSubmittedFileName()).getFileName().toString();
+                    if (!extraFileName.isEmpty()) {
+                        File checkExtraFile = new File(realPath + File.separator + extraFileName);
+                        if (!checkExtraFile.exists()) {
+                            // Chỉ ghi file nếu file phụ này chưa có trong tệp
+                            part.write(realPath + File.separator + extraFileName);
+                        }
+                        // Lưu vào DB
+                        pDao.insertProductImage(id, "images/products/" + extraFileName, 0);
+                    }
+                }
+            }
+
         } catch (Exception e) {
-            System.out.println("Lỗi Edit Product: " + e.getMessage());
+            System.out.println("Lỗi doPost EditProduct: " + e.getMessage());
+            e.printStackTrace();
         }
 
         response.sendRedirect("admin-products");

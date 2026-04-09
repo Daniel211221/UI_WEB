@@ -3,6 +3,8 @@ package controller;
 import dal.CategoryDAO;
 import dal.ProductDAO;
 import model.Category;
+
+import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -27,10 +29,18 @@ public class AddProductServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        CategoryDAO cDao = new CategoryDAO();
-        List<Category> listC = cDao.getAll();
-        request.setAttribute("listC", listC);
-        request.getRequestDispatcher("admin_add_product.jsp").forward(request, response);
+        response.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
+        response.setHeader("Pragma", "no-cache");
+        response.setDateHeader("Expires", 0);
+        try {
+            CategoryDAO cDao = new CategoryDAO();
+            List<Category> listC = cDao.getAllHierarchical();
+            request.setAttribute("listC", listC);
+            request.getRequestDispatcher("admin_add_product.jsp").forward(request, response);
+        } catch (Exception e) {
+            e.printStackTrace(); // In lỗi ra console để debug
+            response.sendRedirect("admin-products?error=cannot-load-category");
+        }
     }
 
     @Override
@@ -52,31 +62,52 @@ public class AddProductServlet extends HttpServlet {
             int categoryId = Integer.parseInt(categoryIdRaw);
             int discount = (discountRaw != null && !discountRaw.isEmpty()) ? Integer.parseInt(discountRaw) : 0;
 
-            // --- ĐOẠN XỬ LÝ UPLOAD FILE ẢNH ---
-            Part part = request.getPart("image"); // Lấy file từ Form
-
-            // Lấy tên gốc của file
-            String fileName = Paths.get(part.getSubmittedFileName()).getFileName().toString();
-
-            // Thư mục lưu ảnh trên Server
-            String realPath = request.getServletContext().getRealPath("/images");
-
-            // Nếu thư mục chưa tồn tại thì tự động tạo mới
+            String realPath = request.getServletContext().getRealPath("/images/products/");
             Path path = Paths.get(realPath);
             if (!Files.exists(path)) {
                 Files.createDirectories(path);
             }
 
-            // Lưu file vào máy chủ
-            part.write(realPath + "/" + fileName);
+            // --- 1. XỬ LÝ ẢNH CHÍNH ---
+            Part mainPart = request.getPart("mainImage");
+            String mainFileName = Paths.get(mainPart.getSubmittedFileName()).getFileName().toString();
 
-            // Đường dẫn để lưu vào Database
-            String imagePathToDB = "images/" + fileName;
-            // -----------------------------------
+            // Tạo đối tượng File để kiểm tra sự tồn tại trong thư mục vật lý
+            File checkMainFile = new File(realPath + File.separator + mainFileName);
+            String mainImagePathToDB = "images/products/" + mainFileName;
 
+            // KIỂM TRA: Nếu file chưa tồn tại thì mới ghi vào thư mục
+            if (!checkMainFile.exists()) {
+                mainPart.write(realPath + File.separator + mainFileName);
+            }
+            // Nếu file đã tồn tại, ta bỏ qua việc ghi file và chỉ dùng tên đó để lưu vào DB
+
+            // --- 2. LƯU SẢN PHẨM VÀO DB VÀ LẤY ID ---
             ProductDAO pDao = new ProductDAO();
-            // Lưu vào DB với đường dẫn ảnh mới
-            pDao.insertProduct(name, price, quantity, imagePathToDB, description, categoryId, discount);
+            int newProductId = pDao.insertProductReturnId(name, price, quantity, mainImagePathToDB, description, categoryId, discount);
+
+            if (newProductId > 0) {
+                // Lưu ảnh chính vào bảng ProductImages với is_main = 1
+                pDao.insertProductImage(newProductId, mainImagePathToDB, 1);
+
+                // --- 3. XỬ LÝ DANH SÁCH ẢNH PHỤ ---
+                for (Part part : request.getParts()) {
+                    if (part.getName().equals("extraImages") && part.getSize() > 0) {
+                        String extraFileName = Paths.get(part.getSubmittedFileName()).getFileName().toString();
+
+                        File checkExtraFile = new File(realPath + File.separator + extraFileName);
+                        String extraImagePathToDB = "images/products/" + extraFileName;
+
+                        // KIỂM TRA: Nếu file phụ chưa có thì mới tải lên
+                        if (!checkExtraFile.exists()) {
+                            part.write(realPath + File.separator + extraFileName);
+                        }
+
+                        // Lưu đường dẫn ảnh phụ vào DB
+                        pDao.insertProductImage(newProductId, extraImagePathToDB, 0);
+                    }
+                }
+            }
 
         } catch (Exception e) {
             System.out.println("Lỗi Add Product: " + e.getMessage());

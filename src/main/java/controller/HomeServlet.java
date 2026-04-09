@@ -41,7 +41,7 @@ public class HomeServlet extends HttpServlet {
             if (cateID == null || cateID.isEmpty()) {
                 // --- XỬ LÝ CHO TRANG CHỦ ---
                 list = dao.getProductsByPage(index);
-                int total = dao.getTotalProducts();
+                int total = dao.countTotalProducts();
                 int endPage = (total / 20) + (total % 20 == 0 ? 0 : 1);
 
                 request.setAttribute("endP", endPage);

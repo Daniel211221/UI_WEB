@@ -6,19 +6,17 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import model.Category;
-import model.Product;
 
 public class CategoryDAO extends DBContext {
 
-    // 1. Lấy Menu kèm 5 sản phẩm hiển thị trang chủ
+    // 1. Lấy Menu đa cấp (3 cấp) kèm sản phẩm hiển thị trang chủ
     public List<Category> getMenuCategories() {
         List<Category> list = new ArrayList<>();
-        String sql = "SELECT * FROM Categories WHERE parent_id IS NULL";
+        String sql = "SELECT * FROM Categories WHERE parent_id IS NULL OR parent_id = 0";
         ProductDAO pdao = new ProductDAO();
 
-        try {
-            PreparedStatement st = connection.prepareStatement(sql);
-            ResultSet rs = st.executeQuery();
+        try (PreparedStatement st = connection.prepareStatement(sql);
+             ResultSet rs = st.executeQuery()) {
             while (rs.next()) {
                 Category c1 = new Category();
                 int c1Id = rs.getInt("category_id");
@@ -26,63 +24,60 @@ public class CategoryDAO extends DBContext {
                 c1.setCategory_name(rs.getNString("category_name"));
                 c1.setDescription(rs.getNString("description"));
 
-                // BƯỚC 2: Lấy danh mục Cấp 2 (Laptop Gaming, Laptop Văn phòng...)
+                // Lấy Cấp 2
                 List<Category> listC2 = getSubCategoriesByParentId(c1Id);
-
-                // BƯỚC 3: QUAN TRỌNG NHẤT - Lấy Cấp 3 (ASUS, MSI, Dell...) cho từng mục Cấp 2
                 for (Category c2 : listC2) {
-                    // Gọi lại hàm lấy con cho thằng Cấp 2
+                    // Lấy Cấp 3 cho từng thằng Cấp 2
                     List<Category> listC3 = getSubCategoriesByParentId(c2.getCategory_id());
-                    c2.setSubCategories(listC3); // Gán danh sách thương hiệu vào Cấp 2
+                    c2.setSubCategories(listC3);
                 }
-
-                // Gán danh sách Cấp 2 (đã có đủ Cấp 3 bên trong) vào Cấp 1
                 c1.setSubCategories(listC2);
-
-                // Giữ nguyên logic lấy sản phẩm cho trang chủ
                 c1.setTopProducts(pdao.getTop20ProductsByCID(c1Id));
-
                 list.add(c1);
             }
         } catch (SQLException e) {
-            System.out.println("Lỗi getMenuCategories: " + e);
+            System.out.println("Lỗi getMenuCategories: " + e.getMessage());
         }
         return list;
     }
 
+    // 2. Lấy danh sách danh mục con dựa trên ID cha
     public List<Category> getSubCategoriesByParentId(int pid) {
         List<Category> list = new ArrayList<>();
         String sql = "SELECT * FROM Categories WHERE parent_id = ?";
-        try {
-            PreparedStatement st = connection.prepareStatement(sql);
+        try (PreparedStatement st = connection.prepareStatement(sql)) {
             st.setInt(1, pid);
-            ResultSet rs = st.executeQuery();
-            while (rs.next()) {
-                Category s = new Category();
-                s.setCategory_id(rs.getInt("category_id"));
-                s.setCategory_name(rs.getNString("category_name"));
-                s.setGroup_name(rs.getNString("group_name"));
-                list.add(s);
+            try (ResultSet rs = st.executeQuery()) {
+                while (rs.next()) {
+                    Category s = new Category();
+                    s.setCategory_id(rs.getInt("category_id"));
+                    s.setCategory_name(rs.getNString("category_name"));
+                    s.setGroup_name(rs.getNString("group_name"));
+                    s.setParent_id(rs.getInt("parent_id"));
+                    list.add(s);
+                }
             }
         } catch (SQLException e) {
-            System.out.println("Lỗi getSubCategories: " + e);
+            System.out.println("Lỗi getSubCategories: " + e.getMessage());
         }
         return list;
     }
 
-    // 3. Hàm lọc category theo id
+    // 3. Lấy thông tin một danh mục theo ID
     public Category getCategoryById(int id) {
         String sql = "SELECT * FROM Categories WHERE category_id = ?";
-        try {
-            PreparedStatement st = connection.prepareStatement(sql);
+        try (PreparedStatement st = connection.prepareStatement(sql)) {
             st.setInt(1, id);
-            ResultSet rs = st.executeQuery();
-            if (rs.next()) {
-                Category c = new Category();
-                c.setCategory_id(rs.getInt("category_id"));
-                c.setCategory_name(rs.getNString("category_name"));
-                c.setParent_id(rs.getInt("parent_id"));
-                return c;
+            try (ResultSet rs = st.executeQuery()) {
+                if (rs.next()) {
+                    Category c = new Category();
+                    c.setCategory_id(rs.getInt("category_id"));
+                    c.setCategory_name(rs.getNString("category_name"));
+                    c.setParent_id(rs.getInt("parent_id"));
+                    c.setDescription(rs.getNString("description"));
+                    c.setGroup_name(rs.getNString("group_name"));
+                    return c;
+                }
             }
         } catch (SQLException e) {
             System.out.println("Lỗi getCategoryById: " + e.getMessage());
@@ -90,12 +85,12 @@ public class CategoryDAO extends DBContext {
         return null;
     }
 
+    // 4. Lấy toàn bộ danh mục (phẳng)
     public List<Category> getAll() {
         List<Category> list = new ArrayList<>();
         String sql = "SELECT * FROM Categories";
-        try {
-            PreparedStatement st = connection.prepareStatement(sql);
-            ResultSet rs = st.executeQuery();
+        try (PreparedStatement st = connection.prepareStatement(sql);
+             ResultSet rs = st.executeQuery()) {
             while (rs.next()) {
                 Category c = new Category();
                 c.setCategory_id(rs.getInt("category_id"));
@@ -110,17 +105,15 @@ public class CategoryDAO extends DBContext {
         }
         return list;
     }
+
+    // 5. Lấy danh sách tổ tiên (Breadcrumb)
     public List<Category> getAncestors(int cid) {
         List<Category> ancestors = new ArrayList<>();
         int currentId = cid;
-
         while (currentId > 0) {
             Category cat = getCategoryById(currentId);
             if (cat != null) {
-                // Thêm vào vị trí 0 để danh sách có thứ tự từ Cha -> Con
                 ancestors.add(0, cat);
-
-                // Lấy parent_id để tiếp tục vòng lặp tìm cấp cao hơn
                 currentId = cat.getParent_id();
             } else {
                 break;
@@ -129,51 +122,81 @@ public class CategoryDAO extends DBContext {
         return ancestors;
     }
 
-
-
-    // Thêm mới danh mục
+    // 6. Thêm mới danh mục
     public void insert(Category c) {
-        String sql = "INSERT INTO Categories (category_id, category_name, description, parent_id, group_name) VALUES (?, ?, ?, ?, ?)";
-        try {
-            PreparedStatement st = connection.prepareStatement(sql);
-            st.setInt(1, c.getCategory_id());
-            st.setNString(2, c.getCategory_name());
-            st.setNString(3, c.getDescription());
-            if (c.getParent_id() == 0) st.setNull(4, java.sql.Types.INTEGER);
-            else st.setInt(4, c.getParent_id());
-            st.setNString(5, c.getGroup_name());
+        String sql = "INSERT INTO Categories (category_name, description, parent_id, group_name) VALUES (?, ?, ?, ?)";
+        try (PreparedStatement st = connection.prepareStatement(sql)) {
+            st.setNString(1, c.getCategory_name());
+            st.setNString(2, c.getDescription());
+            if (c.getParent_id() <= 0) st.setNull(3, java.sql.Types.INTEGER);
+            else st.setInt(3, c.getParent_id());
+            st.setNString(4, c.getGroup_name());
             st.executeUpdate();
         } catch (SQLException e) {
-            System.out.println("Lỗi insert Category: " + e);
+            System.out.println("Lỗi insert Category: " + e.getMessage());
         }
     }
 
-    // Cập nhật danh mục
+    // 7. Cập nhật danh mục
     public void update(Category c) {
         String sql = "UPDATE Categories SET category_name=?, description=?, parent_id=?, group_name=? WHERE category_id=?";
-        try {
-            PreparedStatement st = connection.prepareStatement(sql);
+        try (PreparedStatement st = connection.prepareStatement(sql)) {
             st.setNString(1, c.getCategory_name());
             st.setNString(2, c.getDescription());
-            if (c.getParent_id() == 0) st.setNull(3, java.sql.Types.INTEGER);
+            if (c.getParent_id() <= 0) st.setNull(3, java.sql.Types.INTEGER);
             else st.setInt(3, c.getParent_id());
             st.setNString(4, c.getGroup_name());
             st.setInt(5, c.getCategory_id());
             st.executeUpdate();
         } catch (SQLException e) {
-            System.out.println("Lỗi update Category: " + e);
+            System.out.println("Lỗi update Category: " + e.getMessage());
         }
     }
 
-    // Xóa danh mục
+    // 8. Xóa danh mục
     public void delete(int id) {
         String sql = "DELETE FROM Categories WHERE category_id = ?";
-        try {
-            PreparedStatement st = connection.prepareStatement(sql);
+        try (PreparedStatement st = connection.prepareStatement(sql)) {
             st.setInt(1, id);
             st.executeUpdate();
         } catch (SQLException e) {
-            System.out.println("Lỗi delete Category: " + e);
+            System.out.println("Lỗi delete Category: " + e.getMessage());
         }
+    }
+
+    // 9. Lấy danh mục phân cấp kèm tiền tố "--" cho Admin (Sử dụng CTE)
+    public List<Category> getAllHierarchical() {
+        List<Category> list = new ArrayList<>();
+        String sql = "WITH CategoryTree AS (" +
+                "    SELECT category_id, category_name, parent_id, 0 AS level, " +
+                "    CAST(category_name AS NVARCHAR(MAX)) AS sort_path " +
+                "    FROM Categories WHERE parent_id IS NULL OR parent_id = 0 " +
+                "    UNION ALL " +
+                "    SELECT c.category_id, c.category_name, c.parent_id, ct.level + 1, " +
+                "    ct.sort_path + ' > ' + CAST(c.category_name AS NVARCHAR(MAX)) " +
+                "    FROM Categories c " +
+                "    INNER JOIN CategoryTree ct ON c.parent_id = ct.category_id " +
+                ") " +
+                "SELECT * FROM CategoryTree ORDER BY sort_path";
+
+        try (PreparedStatement st = connection.prepareStatement(sql);
+             ResultSet rs = st.executeQuery()) {
+            while (rs.next()) {
+                int level = rs.getInt("level");
+                String originalName = rs.getNString("category_name");
+                StringBuilder prefix = new StringBuilder();
+                for (int i = 0; i < level; i++) {
+                    prefix.append("-- ");
+                }
+                Category c = new Category();
+                c.setCategory_id(rs.getInt("category_id"));
+                c.setCategory_name(prefix.toString() + originalName);
+                c.setParent_id(rs.getInt("parent_id"));
+                list.add(c);
+            }
+        } catch (SQLException e) {
+            System.out.println("Lỗi getAllHierarchical: " + e.getMessage());
+        }
+        return list;
     }
 }

@@ -129,7 +129,17 @@
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark py-2">
     <div class="container">
         <a class="navbar-brand fw-bold d-flex align-items-center" href="${pageContext.request.contextPath}/home">
-            <img src="${pageContext.request.contextPath}/images/logo.png" alt="Logo" style="height: 50px; width: auto; border-radius: 8px;" class="me-2">
+            <img src="${pageContext.request.contextPath}/images/logo-1.png"
+                 alt="Technomous Logo"
+                 style="
+                    height: 46px;
+                    width: auto;
+                    transform: scale(1.3);
+                    transform-origin: left center;
+                    border-radius: 4px;
+                    background-color: #fff;
+                 "
+                 class="me-2">
         </a>
 
         <div class="header-category-dropdown me-3">

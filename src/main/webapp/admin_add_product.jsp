@@ -58,16 +58,29 @@
               <select name="category" class="form-select" required>
                 <option value="" disabled selected>-- Chọn danh mục --</option>
                 <c:forEach items="${listC}" var="c">
+                  <%-- Tên c.category_name lúc này đã là "-- Tên Con" hoặc "---- Tên Cháu" --%>
                   <option value="${c.category_id}">${c.category_name}</option>
                 </c:forEach>
               </select>
             </div>
 
             <div class="mb-3">
-              <label class="form-label fw-bold">Hình ảnh sản phẩm (*)</label>
-              <%-- Đổi từ text sang file để khớp với Servlet --%>
-              <input type="file" name="image" class="form-control" accept="image/*" required>
-              <small class="text-muted">Chọn file ảnh từ máy tính (.jpg, .png, .webp)</small>
+              <label class="form-label fw-bold">Hình ảnh chính sản phẩm (*)</label>
+              <input type="file" name="mainImage" class="form-control" accept="image/*" required>
+              <small class="text-muted">Ảnh này sẽ hiển thị làm đại diện (thumbnail).</small>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-bold">Các hình ảnh phụ (Không bắt buộc)</label>
+                <input type="file" id="extraImages" name="extraImages" class="form-control" accept="image/*" multiple onchange="displaySelectedFiles()">
+                <small class="text-muted">Bạn có thể chọn nhiều ảnh cùng lúc (giữ phím Ctrl hoặc quét chuột).</small>
+
+                <div id="fileList" class="mt-2 p-3 border rounded-3 bg-white shadow-sm" style="display: none;">
+                    <div class="fw-bold mb-2 text-success border-bottom pb-2">
+                        <i class="bi bi-file-earmark-check me-2"></i>Chi tiết danh sách tệp đính kèm:
+                    </div>
+                    <ul id="fileNameList" class="list-unstyled mb-0 ms-2"></ul>
+                </div>
             </div>
 
             <div class="mb-4">
@@ -96,6 +109,35 @@
 
     // Format hiển thị tiền tệ VN
     document.getElementById('finalPrice').innerText = new Intl.NumberFormat('vi-VN').format(Math.round(finalPrice));
+  }
+
+  function displaySelectedFiles() {
+      const input = document.getElementById('extraImages');
+      const fileListDiv = document.getElementById('fileList');
+      const fileNameList = document.getElementById('fileNameList');
+
+      fileNameList.innerHTML = '';
+
+      if (input.files.length > 0) {
+          fileListDiv.style.display = 'block';
+
+          Array.from(input.files).forEach((file) => {
+              const li = document.createElement('li');
+              li.className = "mb-2 py-2 px-3 bg-light rounded-2 d-flex justify-content-between align-items-center border";
+
+              li.innerHTML = `
+                  <div class="text-truncate me-3">
+                      <i class="bi bi-file-earmark-code text-primary me-2"></i>
+                      <span class="font-monospace small">C:\\fakepath\\${file.name}</span>
+                  </div>
+                  <span class="badge rounded-pill bg-info text-dark">
+                      ${(file.size / 1024).toFixed(1)} KB
+                  </span>`;
+              fileNameList.appendChild(li);
+          });
+      } else {
+          fileListDiv.style.display = 'none';
+      }
   }
 </script>
 
