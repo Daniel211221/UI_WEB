@@ -309,4 +309,35 @@ public class OrderDAO extends DBContext {
         }
         return arr;
     }
+
+    // 5.5. Lấy mảng doanh thu theo từng ngày trong tháng hiện tại
+    public double[] getDailyRevenueInMonth() {
+        // Lấy số ngày của tháng hiện tại
+        java.time.YearMonth yearMonthObject = java.time.YearMonth.now();
+        int daysInMonth = yearMonthObject.lengthOfMonth();
+
+        // Tạo mảng với số phần tử bằng số ngày trong tháng
+        double[] arr = new double[daysInMonth];
+
+        // Tính tổng tiền theo từng ngày của tháng/năm hiện tại
+        String sql = "SELECT DAY(order_date) AS Day, SUM(total_money) AS Revenue " +
+                "FROM Orders " +
+                "WHERE YEAR(order_date) = YEAR(GETDATE()) " +
+                "  AND MONTH(order_date) = MONTH(GETDATE()) " +
+                "  AND status_od = N'Đã giao' " +
+                "GROUP BY DAY(order_date)";
+        try {
+            PreparedStatement ps = connection.prepareStatement(sql);
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                int day = rs.getInt("Day"); // Lấy ngày (1 - 31)
+                double revenue = rs.getDouble("Revenue");
+                // Gán vào mảng (Ngày 1 tương ứng với index 0)
+                arr[day - 1] = revenue;
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return arr;
+    }
 }

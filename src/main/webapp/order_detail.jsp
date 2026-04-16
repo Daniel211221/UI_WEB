@@ -41,7 +41,7 @@
                                         <tr>
                                             <td>
                                                 <div class="d-flex align-items-center">
-                                                    <img src="${d.image_url}" class="product-img me-3">
+                                                    <img src="${pageContext.request.contextPath}/${d.image_url}" class="product-img me-3">
                                                     <div>
                                                         <div class="fw-bold">${d.product_name}</div>
                                                         <small class="text-muted">Mã SP: #${d.product_id}</small>

@@ -10,7 +10,6 @@ import java.text.DecimalFormat;
 import java.sql.Connection;
 
 public class ProductDAO extends DBContext {
-
     // Lấy tất cả sản phẩm
     public List<Product> getAllProducts() {
         List<Product> list = new ArrayList<>();

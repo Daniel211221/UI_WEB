@@ -90,7 +90,7 @@
                                 <tr>
                                     <td class="fw-bold text-muted">#${s.slider_id}</td>
                                     <td>
-                                        <img src="${s.image_url}" alt="${s.title}" class="slider-img">
+                                        <img src="${pageContext.request.contextPath}/${s.image_url}" alt="${s.title}" class="slider-img">
                                     </td>
                                     <td class="text-start">
                                         <div class="fw-bold text-secondary">${s.title}</div>

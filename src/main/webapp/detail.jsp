@@ -42,7 +42,7 @@
 </head>
 <body>
 
-    <jsp:include page="header.jsp" />
+    <jsp:include page="layout/header.jsp" />
 
     <div class="container mt-3">
         <nav aria-label="breadcrumb">
@@ -150,7 +150,6 @@
     </div>
 
 <script>
-    /* LƯU Ý: Hàm addToCartAsync ĐÃ BỊ XÓA vì đã có trong header.jsp để tránh xung đột */
 
     // Các script zoom/lightbox giữ nguyên như cũ
     let imageList = [];

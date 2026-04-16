@@ -16,7 +16,7 @@
     </style>
 </head>
 <body class="bg-light">
-    <jsp:include page="header.jsp"></jsp:include>
+    <jsp:include page="layout/header.jsp"></jsp:include>
 
     <div class="container mt-5">
         <div class="row">

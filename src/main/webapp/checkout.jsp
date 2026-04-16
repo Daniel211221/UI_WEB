@@ -20,7 +20,7 @@
 </head>
 <body class="bg-light">
 
-<jsp:include page="header.jsp"></jsp:include>
+<jsp:include page="layout/header.jsp"></jsp:include>
 
 <div class="container mt-5 mb-5">
     <h2 class="mb-4 text-blue fw-bold"><i class="bi bi-bag-check"></i> Xác nhận đơn hàng</h2>

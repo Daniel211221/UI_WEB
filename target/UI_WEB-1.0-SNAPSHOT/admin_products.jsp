@@ -89,7 +89,7 @@
                         <tr>
                             <td class="text-muted fw-bold">#${p.product_id}</td>
                             <td>
-                                <img src="${p.image_url}" alt="${p.product_name}" class="product-img">
+                                <img src="${pageContext.request.contextPath}/${p.image_url}" alt="${p.product_name}" class="product-img">
                             </td>
                             <td class="text-start">
                                 <div class="fw-bold text-primary">${p.product_name}</div>

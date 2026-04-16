@@ -158,7 +158,7 @@
 </head>
 <body>
 
-<jsp:include page="header.jsp" />
+<jsp:include page="layout/header.jsp" />
 
 <div class="container mt-3">
     <div class="row g-0 shadow-sm rounded bg-white border">
@@ -173,7 +173,7 @@
                             <c:forEach items="${data}" var="p">
                                 <div class="col-lg-3 col-md-4 col-sm-6">
                                     <div class="card product-card p-2">
-                                        <img src="${p.image_url}" alt="${p.product_name}">
+                                        <img src="${pageContext.request.contextPath}/${p.image_url}" alt="${p.product_name}">
                                         <div class="card-body px-1 py-2">
                                             <h6 class="fw-bold small mb-2" style="height: 2.4rem; font-size: 0.85rem; overflow: hidden;">${p.product_name}</h6>
                                             <p class="price mb-2"><fmt:formatNumber value="${p.price}" pattern="#,###" />đ</p>
@@ -194,7 +194,7 @@
                         <div class="swiper-wrapper">
                             <c:forEach items="${listSlider}" var="s">
                                 <c:if test="${s.status_slider == 1}">
-                                    <div class="swiper-slide"><img src="${s.image_url}" alt="${s.title}"></div>
+                                    <div class="swiper-slide"><img src="${pageContext.request.contextPath}/${s.image_url}" alt="${s.title}"></div>
                                 </c:if>
                             </c:forEach>
                         </div>
@@ -213,7 +213,7 @@
                                     <c:forEach items="${listFeatured}" var="p">
                                         <div class="swiper-slide">
                                             <div class="card product-card p-2">
-                                                <img src="${p.image_url}" alt="${p.product_name}">
+                                                <img src="${pageContext.request.contextPath}/${p.image_url}" alt="${p.product_name}">
                                                 <div class="card-body px-1 py-2">
                                                     <h6 class="fw-bold small mb-2" style="height: 2.4rem; font-size: 0.85rem; overflow: hidden;">${p.product_name}</h6>
                                                     <p class="price mb-2"><fmt:formatNumber value="${p.price}" pattern="#,###" />đ</p>
@@ -239,7 +239,7 @@
                         <div class="all-products-grid">
                             <c:forEach items="${data}" var="p">
                                 <div class="card product-card p-2">
-                                    <img src="${p.image_url}" alt="${p.product_name}">
+                                    <img src="${pageContext.request.contextPath}/${p.image_url}" alt="${p.product_name}">
                                     <div class="card-body px-1 py-2">
                                         <h6 class="fw-bold small mb-2" style="height: 2.4rem; font-size: 0.85rem; overflow: hidden;">${p.product_name}</h6>
                                         <p class="price mb-2"><fmt:formatNumber value="${p.price}" pattern="#,###" />đ</p>
@@ -289,5 +289,8 @@
         }
     });
 </script>
+
+<jsp:include page="layout/footer.jsp" />
+
 </body>
 </html>
