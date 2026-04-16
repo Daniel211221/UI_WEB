@@ -167,36 +167,49 @@ public class CategoryDAO extends DBContext {
     // 9. Lấy danh mục phân cấp kèm tiền tố "--" cho Admin (Sử dụng CTE)
     public List<Category> getAllHierarchical() {
         List<Category> list = new ArrayList<>();
-        String sql = "WITH CategoryTree AS (" +
+
+        String sql = "WITH CategoryTree AS ( " +
                 "    SELECT category_id, category_name, parent_id, 0 AS level, " +
-                "    CAST(category_name AS NVARCHAR(MAX)) AS sort_path " +
-                "    FROM Categories WHERE parent_id IS NULL OR parent_id = 0 " +
+                "           CAST(category_name AS NVARCHAR(255)) AS sort_path " +
+                "    FROM Categories " +
+                "    WHERE parent_id IS NULL OR parent_id = 0 " +
+
                 "    UNION ALL " +
+
                 "    SELECT c.category_id, c.category_name, c.parent_id, ct.level + 1, " +
-                "    ct.sort_path + ' > ' + CAST(c.category_name AS NVARCHAR(MAX)) " +
+                "           CAST(ct.sort_path + ' > ' + c.category_name AS NVARCHAR(255)) " +
                 "    FROM Categories c " +
                 "    INNER JOIN CategoryTree ct ON c.parent_id = ct.category_id " +
                 ") " +
-                "SELECT * FROM CategoryTree ORDER BY sort_path";
+                "SELECT * FROM CategoryTree " +
+                "ORDER BY sort_path " +
+                "OPTION (MAXRECURSION 100)";
 
         try (PreparedStatement st = connection.prepareStatement(sql);
              ResultSet rs = st.executeQuery()) {
+
             while (rs.next()) {
                 int level = rs.getInt("level");
                 String originalName = rs.getNString("category_name");
+
                 StringBuilder prefix = new StringBuilder();
                 for (int i = 0; i < level; i++) {
                     prefix.append("-- ");
                 }
+
                 Category c = new Category();
                 c.setCategory_id(rs.getInt("category_id"));
                 c.setCategory_name(prefix.toString() + originalName);
                 c.setParent_id(rs.getInt("parent_id"));
+
                 list.add(c);
             }
+
         } catch (SQLException e) {
-            System.out.println("Lỗi getAllHierarchical: " + e.getMessage());
+            e.printStackTrace();
+            throw new RuntimeException(e);
         }
+
         return list;
     }
 }

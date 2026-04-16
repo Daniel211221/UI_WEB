@@ -17,7 +17,7 @@
 </head>
 <body class="bg-light">
 
-<jsp:include page="header.jsp" />
+<jsp:include page="layout/header.jsp" />
 
 <div class="container mt-5 mb-5">
     <h2 class="mb-4"><i class="bi bi-cart3"></i> Giỏ hàng của bạn</h2>

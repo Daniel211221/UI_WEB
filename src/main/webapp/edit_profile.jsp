@@ -32,7 +32,7 @@
 </head>
 <body>
 
-    <jsp:include page="header.jsp" />
+    <jsp:include page="layout/header.jsp" />
 
     <div class="container mt-5 mb-5">
         <div class="row justify-content-center">

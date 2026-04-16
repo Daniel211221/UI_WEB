@@ -55,8 +55,7 @@
 </head>
 <body>
 <a href="home" class="back-to-home d-flex align-items-center">
-    <img src="images/logo.png" alt="Technomous Logo" style="height: 70px; width: 130px; border-radius: 15px; " class="me-2">
-    <span class="fw-bold text-dark d-none d-md-inline">Technomous</span>
+    <img src="images/logo-1.png" alt="Technomous Logo" style="height: 70px; width: auto; border-radius: 15px; " class="me-2">
 </a>
 
 <div class="container d-flex justify-content-center align-items-center" style="min-height: 100vh;">

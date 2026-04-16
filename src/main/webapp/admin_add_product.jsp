@@ -103,12 +103,13 @@
 
 <script>
   function calculateDiscount() {
-    const price = document.getElementById('price').value || 0;
-    const discount = document.getElementById('discount').value || 0;
+    const price = parseFloat(document.getElementById('price').value) || 0;
+    const discount = parseFloat(document.getElementById('discount').value) || 0;
+
     const finalPrice = price * (1 - (discount / 100));
 
-    // Format hiển thị tiền tệ VN
-    document.getElementById('finalPrice').innerText = new Intl.NumberFormat('vi-VN').format(Math.round(finalPrice));
+    document.getElementById('finalPrice').innerText =
+        new Intl.NumberFormat('vi-VN').format(Math.round(finalPrice));
   }
 
   function displaySelectedFiles() {

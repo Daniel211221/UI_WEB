@@ -42,7 +42,7 @@
 </head>
 <body>
 
-    <jsp:include page="header.jsp" />
+    <jsp:include page="layout/header.jsp" />
 
     <div class="container mt-3">
         <nav aria-label="breadcrumb">

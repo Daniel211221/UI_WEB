@@ -41,7 +41,6 @@
                         <table class="table table-hover mb-0">
                             <thead>
                                 <tr>
-                                    <th class="ps-4">Mã ID</th>
                                     <th>Tên danh mục</th>
                                     <th>ID Cha</th>
                                     <th>Nhóm hiển thị</th>
@@ -51,7 +50,6 @@
                             <tbody>
                                 <c:forEach items="${listC}" var="c">
                                     <tr>
-                                        <td class="ps-4 text-muted small">${c.category_id}</td>
                                         <td>
                                             <c:choose>
                                                 <%-- Cấp 1: Laptop, Điện thoại... --%>
@@ -108,10 +106,7 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <div class="mb-3">
-                        <label class="form-label small fw-bold">Mã danh mục (ID)</label>
-                        <input type="number" name="id" id="catId" class="form-control" required placeholder="Ví dụ: 61">
-                    </div>
+                    <input type="hidden" name="id" id="catId">
                     <div class="mb-3">
                         <label class="form-label small fw-bold">Tên danh mục</label>
                         <input type="text" name="name" id="catName" class="form-control" required placeholder="Nhập tên danh mục...">
@@ -161,15 +156,15 @@
         function prepareAdd() {
             document.getElementById('modalTitle').innerText = "Thêm danh mục mới";
             document.getElementById('modalMode').value = "add";
-            document.getElementById('catId').readOnly = false;
+
             document.getElementById('catId').value = "";
             document.getElementById('catName').value = "";
             document.getElementById('catParent').value = "0";
             document.getElementById('catGroup').value = "";
             document.getElementById('catDesc').value = "";
+
             myModal.show();
         }
-
         function prepareEdit(id, name, parent, group, desc) {
             document.getElementById('modalTitle').innerText = "Cập nhật danh mục #" + id;
             document.getElementById('modalMode').value = "edit";

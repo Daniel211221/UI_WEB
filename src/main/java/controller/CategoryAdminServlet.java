@@ -23,7 +23,11 @@ public class CategoryAdminServlet extends HttpServlet {
         if ("delete".equals(action)) {
             try {
                 int id = Integer.parseInt(request.getParameter("id"));
-                dao.delete(id); // Bạn đã thêm hàm này vào DAO rồi chứ?
+                dao.delete(id);
+
+                // 🔥 thêm dòng này
+                request.getSession().removeAttribute("listC");
+
                 response.sendRedirect("category?msg=success");
             } catch (Exception e) {
                 response.sendRedirect("category?msg=error");
@@ -40,31 +44,43 @@ public class CategoryAdminServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+
         request.setCharacterEncoding("UTF-8");
         CategoryDAO dao = new CategoryDAO();
 
         try {
-            // Lấy dữ liệu từ Form Modal
-            int id = Integer.parseInt(request.getParameter("id"));
+            String mode = request.getParameter("mode");
+
             String name = request.getParameter("name");
             String desc = request.getParameter("description");
             int parentId = Integer.parseInt(request.getParameter("parentId"));
             String group = request.getParameter("groupName");
-            String mode = request.getParameter("mode"); // "add" hoặc "edit"
 
             Category c = new Category();
-            c.setCategory_id(id);
+
+            // ✅ Chỉ set ID khi EDIT
+            if ("edit".equals(mode)) {
+                int id = Integer.parseInt(request.getParameter("id"));
+                c.setCategory_id(id);
+            }
+
             c.setCategory_name(name);
             c.setDescription(desc);
             c.setParent_id(parentId);
             c.setGroup_name(group);
 
+            // ✅ insert / update
             if ("edit".equals(mode)) {
-                dao.update(c); // Gọi hàm update trong DAO
+                dao.update(c);
             } else {
-                dao.insert(c); // Gọi hàm insert trong DAO
+                dao.insert(c);
             }
+
+            // 🔥 QUAN TRỌNG: refresh menu
+            request.getSession().removeAttribute("listC");
+
             response.sendRedirect("category?msg=done");
+
         } catch (Exception e) {
             e.printStackTrace();
             response.sendRedirect("category?msg=fail");

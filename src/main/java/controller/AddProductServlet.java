@@ -33,13 +33,22 @@ public class AddProductServlet extends HttpServlet {
         response.setHeader("Pragma", "no-cache");
         response.setDateHeader("Expires", 0);
         try {
+            System.out.println(">>> START doGet");
+
             CategoryDAO cDao = new CategoryDAO();
             List<Category> listC = cDao.getAllHierarchical();
+
+            System.out.println(">>> Loaded categories: " + listC.size());
+
             request.setAttribute("listC", listC);
+
             request.getRequestDispatcher("admin_add_product.jsp").forward(request, response);
+
         } catch (Exception e) {
-            e.printStackTrace(); // In lỗi ra console để debug
-            response.sendRedirect("admin-products?error=cannot-load-category");
+            e.printStackTrace();
+
+            response.setContentType("text/plain");
+            response.getWriter().println("ERROR: " + e.getMessage());
         }
     }
 

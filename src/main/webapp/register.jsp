@@ -30,12 +30,13 @@
             padding: 30px;
             box-shadow: 0px 0px 20px rgba(0,0,0,0.2);
         }
-        /* CSS cho icon mắt */
+
+        /* CSS cho icon mắt đã được sửa */
         .password-toggle-icon {
             position: absolute;
-            right: 15px;
-            top: 50%;
-            transform: translateY(-50%);
+            right: 29px;
+            top: 0;
+            height: 38px;
             cursor: pointer;
             color: #6c757d;
             font-size: 1.1rem;
@@ -48,18 +49,23 @@
 </head>
 <body>
 <a href="home" class="back-to-home d-flex align-items-center">
-    <img src="images/logo.png" alt="Technomous Logo" style="height: 70px; width: 130px; border-radius: 15px; " class="me-2">
-    <span class="fw-bold text-dark d-none d-md-inline">Technomous</span>
+    <img src="images/logo-1.png" alt="Technomous Logo" style="height: 70px; width: 130px; border-radius: 15px; " class="me-2">
 </a>
 <div class="container d-flex justify-content-center">
     <div class="register-container w-100">
         <h3 class="text-center mb-4 fw-bold">ĐĂNG KÝ TÀI KHOẢN</h3>
 
+        <c:if test="${not empty errorUser}">
+            <div class="alert alert-danger text-center py-2 fw-bold">
+                ${errorUser}
+            </div>
+        </c:if>
+
         <c:if test="${not empty message}">
             <div class="alert alert-success text-center py-2">${message}</div>
         </c:if>
 
-        <form action="register" method="post">
+        <form action="register" method="post" novalidate class="needs-validation">
             <div class="mb-3">
                 <label class="form-label">Họ và tên</label>
                 <input type="text" class="form-control" name="fullname" value="${fullname}" placeholder="VD: Nguyễn Văn A" required>
@@ -67,9 +73,25 @@
 
             <div class="mb-3">
                 <label class="form-label">Email (để nhận hóa đơn)</label>
-                <input type="email" class="form-control ${not empty errorUser ? 'is-invalid' : ''}" name="email" value="${email}" placeholder="Nhập địa chỉ email..." required>
+                <input type="email" class="form-control"
+                       name="email" value="${email}" placeholder="Nhập địa chỉ email..." required>
+                <div class="invalid-feedback fw-bold">
+                    Email của bạn chưa đúng định dạng (ví dụ: example@gmail.com)
+                </div>
             </div>
 
+            <div class="mb-3">
+                <label class="form-label">Tên đăng nhập</label>
+                <input type="text" class="form-control"
+                       name="username"
+                       value="${username}"
+                       placeholder="Nhập username..."
+                       pattern="^[a-zA-Z0-9_]{4,}$"
+                       required>
+                <div class="invalid-feedback fw-bold">
+                    Username ≥ 4 ký tự, chỉ gồm chữ, số hoặc dấu _
+                </div>
+            </div>
             <div class="mb-3">
                 <label class="form-label">Số điện thoại</label>
                 <input type="text"
@@ -82,9 +104,10 @@
                        pattern="\d{10}"
                        oninput="this.value = this.value.replace(/[^0-9]/g, '');"
                        required>
-                <c:if test="${not empty errorPhone}">
-                    <div class="invalid-feedback fw-bold">${errorPhone}</div>
-                </c:if>
+
+                <div class="invalid-feedback fw-bold">
+                    ${not empty errorPhone ? errorPhone : 'Số điện thoại phải đủ 10 chữ số'}
+                </div>
             </div>
 
             <div class="mb-3">
@@ -92,13 +115,6 @@
                 <input type="text" class="form-control" name="address" value="${address}" placeholder="Nhập địa chỉ của bạn..." required>
             </div>
 
-            <div class="mb-3">
-                <label class="form-label">Tên đăng nhập</label>
-                <input type="text" class="form-control ${not empty errorUser ? 'is-invalid' : ''}" name="username" value="${username}" placeholder="Nhập username..." required>
-                <c:if test="${not empty errorUser}">
-                    <div class="invalid-feedback fw-bold">${errorUser}</div>
-                </c:if>
-            </div>
 
             <%-- Mật khẩu --%>
             <div class="mb-3">
@@ -107,10 +123,14 @@
                     <input type="password" id="password"
                            class="form-control ${not empty errorPass ? 'is-invalid' : ''}"
                            name="password"
-                           placeholder="Nhập mật khẩu..."
+                           placeholder="MK 8 kí tự phải có kí tự đặc biệt"
                            pattern="^(?=.*[0-9])(?=.*[!@#$%^&*])[a-zA-Z0-9!@#$%^&*]{8,}$"
                            style="padding-right: 45px;"
                            required>
+
+                    <div class="invalid-feedback fw-bold">
+                        Mật khẩu phải ≥ 8 ký tự, có ít nhất 1 số và 1 ký tự đặc biệt (!@#$%^&*)
+                    </div>
                     <div class="password-toggle-icon" onclick="togglePass('password', 'toggleIcon1')">
                         <i class="bi bi-eye-slash" id="toggleIcon1"></i>
                     </div>
@@ -127,12 +147,17 @@
                            placeholder="Nhập lại mật khẩu..."
                            style="padding-right: 45px;"
                            required>
-                    <div class="password-toggle-icon" onclick="togglePass('confirm_password', 'toggleIcon2')">
-                        <i class="bi bi-eye-slash" id="toggleIcon2"></i>
-                    </div>
+
                     <c:if test="${not empty errorPass}">
                         <div class="invalid-feedback fw-bold d-block">${errorPass}</div>
                     </c:if>
+
+                    <div class="invalid-feedback fw-bold">
+                        Mật khẩu xác nhận không khớp
+                    </div>
+                    <div class="password-toggle-icon" onclick="togglePass('confirm_password', 'toggleIcon2')">
+                        <i class="bi bi-eye-slash" id="toggleIcon2"></i>
+                    </div>
                 </div>
             </div>
 
@@ -160,6 +185,87 @@
             toggleIcon.classList.replace("bi-eye", "bi-eye-slash");
         }
     }
+    // Kích hoạt Bootstrap validation UI
+    (() => {
+        'use strict';
+        const forms = document.querySelectorAll('.needs-validation');
+
+        Array.from(forms).forEach(form => {
+            form.addEventListener('submit', event => {
+                if (!form.checkValidity()) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+                form.classList.add('was-validated');
+            }, false);
+        });
+    })();
+    // EMAIL
+    const emailInput = document.querySelector('input[name="email"]');
+    emailInput.addEventListener("invalid", function () {
+        this.setCustomValidity("Email của bạn chưa đúng định dạng (ví dụ: example@gmail.com)");
+    });
+    emailInput.addEventListener("input", function () {
+        this.setCustomValidity("");
+    });
+
+    // USERNAME
+    const usernameInput = document.querySelector('input[name="username"]');
+    usernameInput.addEventListener("invalid", function () {
+        if (this.value.trim() === "") {
+            this.setCustomValidity("Tên đăng nhập không được để trống");
+        } else {
+            this.setCustomValidity("Username ≥ 4 ký tự, chỉ gồm chữ, số hoặc dấu _");
+            }
+    });
+    usernameInput.addEventListener("input", function () {
+        this.setCustomValidity("");
+    });
+
+    // PHONE
+    const phoneInput = document.querySelector('input[name="phone"]');
+    phoneInput.addEventListener("invalid", function () {
+        this.setCustomValidity("Số điện thoại phải đủ 10 chữ số");
+    });
+    phoneInput.addEventListener("input", function () {
+        this.setCustomValidity("");
+    });
+
+    // PASSWORD
+    const passwordInput = document.getElementById("password");
+    passwordInput.addEventListener("invalid", function () {
+        this.setCustomValidity("Mật khẩu phải ≥ 8 ký tự, có ít nhất 1 số và 1 ký tự đặc biệt");
+    });
+    passwordInput.addEventListener("input", function () {
+        this.setCustomValidity("");
+        confirmPasswordInput.dispatchEvent(new Event('input'));
+    });
+
+    // CONFIRM PASSWORD
+    const confirmPasswordInput = document.getElementById("confirm_password");
+    confirmPasswordInput.addEventListener("invalid", function () {
+        if (this.value === "") {
+            this.setCustomValidity("Vui lòng nhập lại mật khẩu");
+        } else if (this.value !== passwordInput.value) {
+            this.setCustomValidity("Mật khẩu xác nhận không khớp");
+        }
+    });
+    confirmPasswordInput.addEventListener("input", function () {
+        if (this.value !== passwordInput.value) {
+            this.setCustomValidity("Mật khẩu xác nhận không khớp");
+        } else {
+            this.setCustomValidity("");
+        }
+    });
+
+
+    document.querySelector("form").addEventListener("submit", function () {
+        document.querySelectorAll("input").forEach(input => {
+            if (input.type === "text" || input.type === "email") {
+                input.value = input.value.trim();
+            }
+        });
+    });
 </script>
 </body>
 </html>

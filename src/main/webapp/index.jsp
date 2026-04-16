@@ -158,8 +158,37 @@
 </head>
 <body>
 
-<jsp:include page="header.jsp" />
-
+<jsp:include page="layout/header.jsp" />
+<%-- CHỈ HIỂN THỊ BREADCRUMB KHI CÓ THAM SỐ cateID (KHÔNG PHẢI TRANG CHỦ THUẦN TÚY) --%>
+<c:if test="${not empty param.cateID}">
+    <div class="container mt-3">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb bg-transparent p-0" style="font-size: 0.9rem;">
+                <li class="breadcrumb-item">
+                    <a href="home" class="text-decoration-none text-primary">Trang chủ</a>
+                </li>
+                <c:if test="${not empty breadcrumbList}">
+                    <c:forEach items="${breadcrumbList}" var="cat" varStatus="status">
+                        <c:choose>
+                            <c:when test="${status.last}">
+                                <li class="breadcrumb-item active text-dark fw-bold" aria-current="page">
+                                    ${cat.category_name}
+                                </li>
+                            </c:when>
+                            <c:otherwise>
+                                <li class="breadcrumb-item">
+                                    <a href="home?cateID=${cat.category_id}" class="text-decoration-none text-primary">
+                                        ${cat.category_name}
+                                    </a>
+                                </li>
+                            </c:otherwise>
+                        </c:choose>
+                    </c:forEach>
+                </c:if>
+            </ol>
+        </nav>
+    </div>
+</c:if>
 <div class="container mt-3">
     <div class="row g-0 shadow-sm rounded bg-white border">
         <div class="col-md-12">
