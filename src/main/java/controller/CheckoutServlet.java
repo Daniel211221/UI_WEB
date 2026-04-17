@@ -45,7 +45,9 @@ public class CheckoutServlet extends HttpServlet {
                     Item item = cart.getItemById(id);
                     if (item != null) {
                         checkoutItems.add(item);
-                        totalMoneyToPay += (item.getPrice() * item.getQuantity());
+                        double discount = item.getProduct().getDiscount_percent();
+                        double salePrice = item.getPrice() * (1 - discount / 100);
+                        totalMoneyToPay += (salePrice * item.getQuantity());
                     }
                 } catch (Exception e) { /* Bỏ qua ID lỗi */ }
             }
@@ -57,7 +59,7 @@ public class CheckoutServlet extends HttpServlet {
         String address = request.getParameter("address");
         String paymentMethod = request.getParameter("payment_method");
 
-        // Đẩy dữ liệu sang JSP để đề phòng lỗi load lại trang
+        // Đẩy dữ liệu sang JSP
         request.setAttribute("checkoutItems", checkoutItems);
         request.setAttribute("totalMoneyToPay", totalMoneyToPay);
         request.setAttribute("selectedIds", selectedIds);
@@ -69,40 +71,49 @@ public class CheckoutServlet extends HttpServlet {
         if (address == null || address.trim().isEmpty()) {
             request.getRequestDispatcher("checkout.jsp").forward(request, response);
         } else {
-            // Lưu DB
             OrderDAO dao = new OrderDAO();
             CartDAO cdao = new CartDAO();
 
             int orderId = dao.addOrder(account, checkoutItems, totalMoneyToPay, address, paymentMethod);
 
             if (orderId > 0) {
-                // Xóa món đã mua khỏi giỏ hàng
+                // --- BƯỚC QUAN TRỌNG: SAO CHÉP DỮ LIỆU ---
+                final List<Item> emailItems = new ArrayList<>();
+                for (Item i : checkoutItems) {
+                    double sPrice = i.getPrice() * (1 - i.getProduct().getDiscount_percent() / 100.0);
+                    emailItems.add(new Item(i.getProduct(), i.getQuantity(), sPrice));
+                }
+
+                // --- XÓA MÓN ĐÃ MUA KHỎI GIỎ HÀNG ---
                 for (Item i : checkoutItems) {
                     cdao.removeItemFromSql(account.getUser_id(), i.getProduct().getProduct_id());
                     cart.removeItem(i.getProduct().getProduct_id());
                 }
 
-                // =========================================================
-                // ĐÃ KHÔI PHỤC CHỨC NĂNG GỬI EMAIL CHẠY NGẦM
-                // =========================================================
+                // --- GỬI EMAIL CHẠY NGẦM ---
                 final int finalOrderId = orderId;
-                final List<Item> finalItems = new ArrayList<>(checkoutItems);
                 final String finalAddr = address;
                 final String finalPay = paymentMethod;
+                final double finalTotal = totalMoneyToPay; // Gán tổng tiền vào biến final
 
                 new Thread(() -> {
                     try {
                         Cart tempCart = new Cart();
-                        for (Item i : finalItems) {
-                            tempCart.addItem(i); // Đưa hàng vào giỏ tạm để tính tổng tiền cho mail
+                        for (Item saleItem : emailItems) {
+                            tempCart.addItem(saleItem);
                         }
-                        // Gọi utils gửi mail
-                        EmailUtils.sendOrderEmail(account, tempCart, finalOrderId, finalAddr, finalPay);
+
+                        System.out.println(">>> Bat dau gui mail den: " + account.getEmail());
+
+                        // CẬP NHẬT: Truyền thêm tham số finalTotal (Cách 2)
+                        EmailUtils.sendOrderEmail(account, tempCart, finalOrderId, finalAddr, finalPay, finalTotal);
+
+                        System.out.println(">>> Gui mail thanh cong cho Don hang #" + finalOrderId);
                     } catch (Exception e) {
+                        System.err.println(">>> LOI GUI MAIL: " + e.getMessage());
                         e.printStackTrace();
                     }
                 }).start();
-                // =========================================================
 
                 // Cập nhật lại session giỏ hàng
                 session.setAttribute("cart", cart);

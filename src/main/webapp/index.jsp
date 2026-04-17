@@ -17,169 +17,154 @@
     <style>
         body { font-family: 'Roboto', sans-serif; background-color: #f4f7f6; margin: 0; padding: 0; }
 
-        /* --- CẤU HÌNH SLIDER CHÍNH (NHỎ GỌN HƠN) --- */
+        /* --- SLIDER CHÍNH --- */
         .mainSwiper {
             width: 100%;
-            max-width: 900px; /* Giảm từ 1200px xuống 900px */
+            max-width: 900px;
             margin: 15px auto;
-            aspect-ratio: 3.5 / 1; /* Tỉ lệ dẹt hơn giúp tiết kiệm diện tích */
+            aspect-ratio: 3.5 / 1;
             border-radius: 10px;
             overflow: hidden;
             background: #fff;
             position: relative;
         }
-
-        .mainSwiper .swiper-slide img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-
-        /* Nút mũi tên Slider chính */
-        .mainSwiper .swiper-button-next,
-        .mainSwiper .swiper-button-prev {
+        .mainSwiper .swiper-slide img { width: 100%; height: 100%; object-fit: cover; }
+        .mainSwiper .swiper-button-next, .mainSwiper .swiper-button-prev {
             background: rgba(255, 255, 255, 0.6) !important;
-            width: 35px !important;
-            height: 35px !important;
-            border-radius: 50% !important;
-            color: #d70018 !important;
-            opacity: 1 !important;
-            transition: background 0.3s ease, color 0.3s ease !important;
+            width: 35px !important; height: 35px !important;
+            border-radius: 50% !important; color: #d70018 !important;
         }
 
-        .mainSwiper .swiper-button-next:after,
-        .mainSwiper .swiper-button-prev:after {
-            font-size: 18px !important;
-            font-weight: bold !important;
-        }
-        .mainSwiper .swiper-button-next:hover,
-        .mainSwiper .swiper-button-prev:hover {
-            background: #d70018 !important;
-            color: #ffffff !important;
-        }
-
-
-        /* --- GIẢM SIZE CHỮ TIÊU ĐỀ MỤC --- */
-        .category-header h4, .section-title h4 {
-            font-size: 1.1rem !important; /* Giảm kích thước chữ tiêu đề */
-            letter-spacing: 0.5px;
-        }
-
+        /* --- TIÊU ĐỀ MỤC --- */
+        .category-header h4, .section-title h4 { font-size: 1.1rem !important; letter-spacing: 0.5px; }
         .category-header { border-left: 4px solid #d70018; padding-left: 12px; }
         .section-title { border-left: 4px solid #d70018; padding-left: 12px; margin-top: 30px; margin-bottom: 15px; }
 
-        /* --- SẢN PHẨM NỔI BẬT & CHUNG --- */
-        .swiper-container-common {
-            position: relative !important;
-            overflow: hidden !important;
-            padding: 15px 40px !important; /* Giảm padding */
+        /* --- SWIPER CHUNG --- */
+        .swiper-container-common { position: relative !important; overflow: hidden !important; padding: 15px 40px !important; }
+        .swiper-container-common .swiper-button-next, .swiper-container-common .swiper-button-prev {
+            width: 30px !important; height: 30px !important;
+            background: white !important; border-radius: 50% !important;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1) !important; color: #d70018 !important;
         }
 
-        .swiper-container-common .swiper-button-next,
-        .swiper-container-common .swiper-button-prev {
-            width: 30px !important;
-            height: 30px !important;
-            background: white !important;
-            border-radius: 50% !important;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.1) !important;
-            color: #d70018 !important;
-            transition: all 0.3s ease !important; /* Thêm transition để đổi màu mượt */
-        }
+      /* --- PRODUCT CARD (BẢN TỐI ƯU KHÔNG GIAN) --- */
+      .product-card {
+          border-radius: 8px;
+          transition: all 0.3s ease;
+          background: #fff;
+          border: 1px solid #eee;
+          height: 100%;
+          display: flex;
+          flex-direction: column;
+      }
 
-        .swiper-container-common .swiper-button-next:after,
-        .swiper-container-common .swiper-button-prev:after {
-            font-size: 12px !important;
-            font-weight: bold;
-        }
 
-        .swiper-container-common .swiper-button-next:hover,
-        .swiper-container-common .swiper-button-prev:hover {
-            background: #d70018 !important;
-            color: white !important;
-        }
+      .product-card img {
+          height: 140px; /* Giảm từ 160px xuống 140px */
+          object-fit: contain;
+          padding: 5px;
+          width: 100%;
+      }
 
-        /* --- PRODUCT CARD STYLES (NHỎ GỌN) --- */
-        .product-card { border-radius: 8px; transition: all 0.3s ease; background: #fff; border: 1px solid #eee; }
-        .product-card img { height: 160px; object-fit: contain; padding: 10px; }
-        .price { color: #d70018; font-weight: bold; font-size: 1rem; }
+      .product-card .card-body {
+          display: flex;
+          flex-direction: column;
+          flex-grow: 1;
+          padding: 6px 6px;
+      }
 
-        .all-products-grid {
-            display: grid;
-            grid-template-columns: repeat(5, 1fr);
-            gap: 15px;
-            padding: 10px 0;
-        }
 
+      .product-card h6 {
+          height: 2rem;
+          font-size: 0.85rem;
+          line-height: 1rem;
+          overflow: hidden;
+          margin-bottom: 2px;
+      }
+
+      .price {
+          color: #d70018;
+          font-weight: bold;
+          font-size: 0.95rem;
+          display: flex;
+          align-items: center;
+          flex-wrap: wrap;
+          min-height: 1.5rem;
+          line-height: 1;
+          margin-bottom: 4px !important;
+      }
+
+      .old-price {
+          text-decoration: line-through;
+          color: #999;
+          font-size: 0.75rem;
+          font-weight: normal;
+          margin-left: 8px;
+          display: inline-block;
+      }
+
+      .sale-badge {
+          position: absolute; top: 5px; left: 5px;
+          background: #ffc107;
+          color: #000; padding: 1px 6px;
+          border-radius: 4px; font-size: 0.7rem; font-weight: bold; z-index: 5;
+      }
+
+
+      .product-card .d-flex.gap-1 {
+          margin-top: 4px;
+          padding-top: 2px;
+      }
+
+
+      .product-card .btn-sm {
+          padding: 4px 8px;
+          font-size: 0.75rem;
+      }
+
+      .all-products-grid {
+          display: grid;
+          grid-template-columns: repeat(5, 1fr);
+          gap: 12px;
+          padding: 10px 0;
+      }
         @media (max-width: 1024px) { .all-products-grid { grid-template-columns: repeat(3, 1fr); } }
         @media (max-width: 768px) {
             .all-products-grid { grid-template-columns: repeat(2, 1fr); }
             .mainSwiper { aspect-ratio: 2.2 / 1; width: 95%; }
         }
 
-        /* --- PHÂN TRANG (CĂN GIỮ & KHUNG VUÔNG) --- */
-        .pagination {
-            display: flex;
-            justify-content: center; /* Đưa ra chính giữa */
-            align-items: center;
-            gap: 8px;                /* Khoảng cách giữa các ô số */
-            margin-top: 30px;
-            padding-bottom: 20px;
-        }
-
+        /* --- PHÂN TRANG --- */
+        .pagination { display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 30px; padding-bottom: 20px; }
         .pagination a {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            width: 35px;             /* Chiều rộng cố định để tạo hình vuông */
-            height: 35px;            /* Chiều cao cố định để tạo hình vuông */
-            color: #333;
-            text-decoration: none;
-            border: 1px solid #ddd;  /* Viền mặc định */
-            border-radius: 4px;      /* Bo góc nhẹ (nếu muốn vuông đét thì chỉnh về 0px) */
-            font-weight: bold;
-            font-size: 0.9rem;
-            transition: all 0.2s ease;
+            display: flex; align-items: center; justify-content: center;
+            width: 35px; height: 35px; color: #333; text-decoration: none;
+            border: 1px solid #ddd; border-radius: 4px; font-weight: bold; transition: all 0.2s ease;
         }
-
-        /* Ô đang chọn (Active) */
-        .pagination a.active {
-            background-color: #d70018; /* Màu đỏ thương hiệu */
-            color: white !important;
-            border-color: #d70018;
-        }
-
-        /* Hiệu ứng khi di chuột qua các ô khác */
-        .pagination a:hover:not(.active) {
-            border-color: #d70018;
-            color: #d70018;
-            background-color: #fff1f2;
-        }
+        .pagination a.active { background-color: #d70018; color: white !important; border-color: #d70018; }
+        .pagination a:hover:not(.active) { border-color: #d70018; color: #d70018; background-color: #fff1f2; }
     </style>
 </head>
 <body>
 
 <jsp:include page="layout/header.jsp" />
-<%-- CHỈ HIỂN THỊ BREADCRUMB KHI CÓ THAM SỐ cateID (KHÔNG PHẢI TRANG CHỦ THUẦN TÚY) --%>
+
+<%-- BREADCRUMB --%>
 <c:if test="${not empty param.cateID}">
     <div class="container mt-3">
         <nav aria-label="breadcrumb">
             <ol class="breadcrumb bg-transparent p-0" style="font-size: 0.9rem;">
-                <li class="breadcrumb-item">
-                    <a href="home" class="text-decoration-none text-primary">Trang chủ</a>
-                </li>
+                <li class="breadcrumb-item"><a href="home" class="text-decoration-none text-primary">Trang chủ</a></li>
                 <c:if test="${not empty breadcrumbList}">
                     <c:forEach items="${breadcrumbList}" var="cat" varStatus="status">
                         <c:choose>
                             <c:when test="${status.last}">
-                                <li class="breadcrumb-item active text-dark fw-bold" aria-current="page">
-                                    ${cat.category_name}
-                                </li>
+                                <li class="breadcrumb-item active text-dark fw-bold">${cat.category_name}</li>
                             </c:when>
                             <c:otherwise>
                                 <li class="breadcrumb-item">
-                                    <a href="home?cateID=${cat.category_id}" class="text-decoration-none text-primary">
-                                        ${cat.category_name}
-                                    </a>
+                                    <a href="home?cateID=${cat.category_id}" class="text-decoration-none text-primary">${cat.category_name}</a>
                                 </li>
                             </c:otherwise>
                         </c:choose>
@@ -189,10 +174,12 @@
         </nav>
     </div>
 </c:if>
+
 <div class="container mt-3">
     <div class="row g-0 shadow-sm rounded bg-white border">
         <div class="col-md-12">
             <c:choose>
+                <%-- TRƯỜNG HỢP 1: XEM THEO DANH MỤC --%>
                 <c:when test="${not empty param.cateID}">
                     <div class="p-3 bg-white" style="min-height: 500px;">
                         <div class="category-header mb-3">
@@ -201,11 +188,23 @@
                         <div class="row g-3">
                             <c:forEach items="${data}" var="p">
                                 <div class="col-lg-3 col-md-4 col-sm-6">
-                                    <div class="card product-card p-2">
+                                    <div class="card product-card p-2 position-relative">
+                                        <c:if test="${p.discount_percent > 0}"><span class="sale-badge">-${p.discount_percent}%</span></c:if>
                                         <img src="${p.image_url}" alt="${p.product_name}">
                                         <div class="card-body px-1 py-2">
-                                            <h6 class="fw-bold small mb-2" style="height: 2.4rem; font-size: 0.85rem; overflow: hidden;">${p.product_name}</h6>
-                                            <p class="price mb-2"><fmt:formatNumber value="${p.price}" pattern="#,###" />đ</p>
+                                            <h6 class="fw-bold small mb-2" style="height: 2.4rem; overflow: hidden;">${p.product_name}</h6>
+                                            <p class="price mb-2">
+                                                <c:choose>
+                                                    <c:when test="${p.discount_percent > 0}">
+                                                        <fmt:formatNumber value="${p.price * (1 - p.discount_percent/100)}" pattern="#,###" />đ
+
+                                                        <span class="old-price ml-1"><fmt:formatNumber value="${p.price}" pattern="#,###" />đ</span>
+                                                    </c:when>
+                                                    <c:otherwise>
+                                                        <fmt:formatNumber value="${p.price}" pattern="#,###" />đ
+                                                    </c:otherwise>
+                                                </c:choose>
+                                            </p>
                                             <div class="d-flex gap-1">
                                                 <a href="detail?pid=${p.product_id}" class="btn btn-outline-danger btn-sm flex-grow-1" style="font-size: 0.75rem;">Chi tiết</a>
                                                 <a href="javascript:void(0);" onclick="addToCartAsync('${p.product_id}')" class="btn btn-danger btn-sm"><i class="bi bi-cart-plus"></i></a>
@@ -215,63 +214,146 @@
                                 </div>
                             </c:forEach>
                         </div>
+
+                        <%-- SỬA LỖI PHÂN TRANG CHO CATEGORY (Đồng bộ với Search nếu có) --%>
+                        <div class="pagination">
+                            <c:forEach begin="1" end="${endP}" var="i">
+                                <c:url var="pagingUrl" value="home">
+                                    <c:param name="index" value="${i}"/>
+                                    <c:param name="cateID" value="${param.cateID}"/>
+                                    <c:if test="${not empty txtSearch}"><c:param name="txt" value="${txtSearch}"/></c:if>
+                                </c:url>
+                                <a href="${pagingUrl}" class="${tag == i ? 'active' : ''}">${i}</a>
+                            </c:forEach>
+                        </div>
                     </div>
                 </c:when>
 
+                <%-- TRƯỜNG HỢP 2: TRANG CHỦ HOẶC TÌM KIẾM --%>
                 <c:otherwise>
-                    <div class="swiper mainSwiper shadow-sm">
-                        <div class="swiper-wrapper">
-                            <c:forEach items="${listSlider}" var="s">
-                                <c:if test="${s.status_slider == 1}">
-                                    <div class="swiper-slide"><img src="${s.image_url}" alt="${s.title}"></div>
-                                </c:if>
-                            </c:forEach>
-                        </div>
-                        <div class="swiper-pagination"></div>
-                        <div class="swiper-button-next"></div>
-                        <div class="swiper-button-prev"></div>
-                    </div>
-
-                    <c:if test="${showFeatured}">
-                        <div class="p-3 bg-white mt-2">
-                            <div class="category-header mb-2">
-                                <h4 class="fw-bold text-uppercase m-0">Sản phẩm nổi bật</h4>
+                    <%-- Chỉ hiện Slider và Khuyến mãi ở Trang 1 và khi không Search --%>
+                    <c:if test="${tag == 1 && empty txtSearch}">
+                        <div class="swiper mainSwiper shadow-sm">
+                            <div class="swiper-wrapper">
+                                <c:forEach items="${listSlider}" var="s">
+                                    <c:if test="${s.status_slider == 1}">
+                                        <div class="swiper-slide"><img src="${s.image_url}" alt="${s.title}"></div>
+                                    </c:if>
+                                </c:forEach>
                             </div>
-                            <div class="swiper swiper-container-common">
-                                <div class="swiper-wrapper">
-                                    <c:forEach items="${listFeatured}" var="p">
-                                        <div class="swiper-slide">
-                                            <div class="card product-card p-2">
-                                                <img src="${p.image_url}" alt="${p.product_name}">
-                                                <div class="card-body px-1 py-2">
-                                                    <h6 class="fw-bold small mb-2" style="height: 2.4rem; font-size: 0.85rem; overflow: hidden;">${p.product_name}</h6>
-                                                    <p class="price mb-2"><fmt:formatNumber value="${p.price}" pattern="#,###" />đ</p>
-                                                    <div class="d-flex gap-1">
-                                                        <a href="detail?pid=${p.product_id}" class="btn btn-outline-danger btn-sm flex-grow-1" style="font-size: 0.75rem;">Chi tiết</a>
-                                                        <a href="javascript:void(0);" onclick="addToCartAsync('${p.product_id}')" class="btn btn-danger btn-sm"><i class="bi bi-cart-plus"></i></a>
+                            <div class="swiper-pagination"></div>
+                            <div class="swiper-button-next"></div>
+                            <div class="swiper-button-prev"></div>
+                        </div>
+
+                        <c:if test="${showFeatured}">
+                            <div class="p-3 bg-white mt-2">
+                                <div class="category-header mb-2"><h4 class="fw-bold text-uppercase m-0">Sản phẩm nổi bật</h4></div>
+                                <div class="swiper swiper-container-common">
+                                    <div class="swiper-wrapper">
+                                        <c:forEach items="${listFeatured}" var="p">
+                                            <div class="swiper-slide">
+                                                <div class="card product-card p-2 position-relative">
+                                                    <c:if test="${p.discount_percent > 0}"><span class="sale-badge">-${p.discount_percent}%</span></c:if>
+                                                    <img src="${p.image_url}" alt="${p.product_name}">
+                                                    <div class="card-body px-1 py-2">
+                                                        <h6 class="fw-bold small mb-2" style="height: 2.4rem; overflow: hidden;">${p.product_name}</h6>
+                                                        <p class="price mb-2">
+                                                            <c:choose>
+                                                                <c:when test="${p.discount_percent > 0}">
+                                                                    <fmt:formatNumber value="${p.price * (1 - p.discount_percent/100)}" pattern="#,###" />đ
+
+                                                                    <span class="old-price ml-1"><fmt:formatNumber value="${p.price}" pattern="#,###" />đ</span>
+                                                                </c:when>
+                                                                <c:otherwise>
+                                                                    <fmt:formatNumber value="${p.price}" pattern="#,###" />đ
+                                                                </c:otherwise>
+                                                            </c:choose>
+                                                        </p>
+                                                        <div class="d-flex gap-1">
+                                                            <a href="detail?pid=${p.product_id}" class="btn btn-outline-danger btn-sm flex-grow-1" style="font-size: 0.75rem;">Chi tiết</a>
+                                                            <a href="javascript:void(0);" onclick="addToCartAsync('${p.product_id}')" class="btn btn-danger btn-sm"><i class="bi bi-cart-plus"></i></a>
+                                                        </div>
                                                     </div>
                                                 </div>
                                             </div>
-                                        </div>
-                                    </c:forEach>
+                                        </c:forEach>
+                                    </div>
+                                    <div class="swiper-button-next"></div><div class="swiper-button-prev"></div>
                                 </div>
-                                <div class="swiper-button-next"></div>
-                                <div class="swiper-button-prev"></div>
                             </div>
-                        </div>
+                        </c:if>
+
+                        <c:if test="${not empty listDiscounted}">
+                            <div class="p-3 bg-white mt-2">
+                                <div class="category-header mb-2">
+                                    <h4 class="fw-bold text-uppercase m-0 text-danger"><i class="bi bi-lightning-fill"></i> Khuyến mãi hot</h4>
+                                </div>
+                                <div class="swiper swiper-container-common">
+                                    <div class="swiper-wrapper">
+                                        <c:forEach items="${listDiscounted}" var="p">
+                                            <div class="swiper-slide">
+                                                <div class="card product-card p-2 position-relative">
+                                                    <span class="sale-badge">-${p.discount_percent}%</span>
+                                                    <img src="${p.image_url}" alt="${p.product_name}">
+                                                    <div class="card-body px-1 py-2">
+                                                        <h6 class="fw-bold small mb-2" style="height: 2.4rem; overflow: hidden;">${p.product_name}</h6>
+                                                        <p class="price mb-2">
+                                                            <c:choose>
+                                                                <c:when test="${p.discount_percent > 0}">
+                                                                    <fmt:formatNumber value="${p.price * (1 - p.discount_percent/100)}" pattern="#,###" />đ
+
+                                                                    <span class="old-price ml-1"><fmt:formatNumber value="${p.price}" pattern="#,###" />đ</span>
+                                                                </c:when>
+                                                                <c:otherwise>
+                                                                    <fmt:formatNumber value="${p.price}" pattern="#,###" />đ
+                                                                </c:otherwise>
+                                                            </c:choose>
+                                                        </p>
+                                                        <div class="d-flex gap-1">
+                                                            <a href="detail?pid=${p.product_id}" class="btn btn-outline-danger btn-sm flex-grow-1" style="font-size: 0.75rem;">Chi tiết</a>
+                                                            <a href="javascript:void(0);" onclick="addToCartAsync('${p.product_id}')" class="btn btn-danger btn-sm"><i class="bi bi-cart-plus"></i></a>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </c:forEach>
+                                    </div>
+                                    <div class="swiper-button-next"></div><div class="swiper-button-prev"></div>
+                                </div>
+                            </div>
+                        </c:if>
                     </c:if>
 
+                    <%-- LUÔN HIỂN THỊ DANH SÁCH SẢN PHẨM CHÍNH --%>
                     <div class="p-3 bg-white mt-2 mb-4">
                         <div class="section-title">
-                            <h4 class="fw-bold text-uppercase m-0">Tất cả sản phẩm</h4>
+                            <h4 class="fw-bold text-uppercase m-0">
+                                <c:choose>
+                                    <c:when test="${not empty txtSearch}">Kết quả tìm kiếm cho: "${txtSearch}"</c:when>
+                                    <c:otherwise>Tất cả sản phẩm</c:otherwise>
+                                </c:choose>
+                            </h4>
                         </div>
                         <div class="all-products-grid">
                             <c:forEach items="${data}" var="p">
-                                <div class="card product-card p-2">
+                                <div class="card product-card p-2 position-relative">
+                                    <c:if test="${p.discount_percent > 0}"><span class="sale-badge">-${p.discount_percent}%</span></c:if>
                                     <img src="${p.image_url}" alt="${p.product_name}">
                                     <div class="card-body px-1 py-2">
-                                        <h6 class="fw-bold small mb-2" style="height: 2.4rem; font-size: 0.85rem; overflow: hidden;">${p.product_name}</h6>
-                                        <p class="price mb-2"><fmt:formatNumber value="${p.price}" pattern="#,###" />đ</p>
+                                        <h6 class="fw-bold small mb-2" style="height: 2.4rem; overflow: hidden;">${p.product_name}</h6>
+                                        <p class="price mb-2">
+                                            <c:choose>
+                                                <c:when test="${p.discount_percent > 0}">
+                                                    <fmt:formatNumber value="${p.price * (1 - p.discount_percent/100)}" pattern="#,###" />đ
+
+                                                    <span class="old-price ml-1"><fmt:formatNumber value="${p.price}" pattern="#,###" />đ</span>
+                                                </c:when>
+                                                <c:otherwise>
+                                                    <fmt:formatNumber value="${p.price}" pattern="#,###" />đ
+                                                </c:otherwise>
+                                            </c:choose>
+                                        </p>
                                         <div class="d-flex gap-1">
                                             <a href="detail?pid=${p.product_id}" class="btn btn-outline-danger btn-sm flex-grow-1" style="font-size: 0.75rem;">Chi tiết</a>
                                             <a href="javascript:void(0);" onclick="addToCartAsync('${p.product_id}')" class="btn btn-danger btn-sm"><i class="bi bi-cart-plus"></i></a>
@@ -280,9 +362,25 @@
                                 </div>
                             </c:forEach>
                         </div>
+
                         <div class="pagination">
                             <c:forEach begin="1" end="${endP}" var="i">
-                                <a href="home?index=${i}" class="${tag == i ? 'active' : ''} text-decoration-none">${i}</a>
+                                <%-- Link luôn trỏ về home --%>
+                                <c:url var="pagingUrl" value="home">
+                                    <c:param name="index" value="${i}"/>
+
+                                    <%-- Nếu đang có từ khóa search, phải gắn nó vào URL phân trang --%>
+                                    <c:if test="${not empty txtSearch}">
+                                        <c:param name="txtSearch" value="${txtSearch}"/>
+                                    </c:if>
+
+                                    <%-- Nếu đang ở category, gắn cateID vào --%>
+                                    <c:if test="${not empty param.cateID}">
+                                        <c:param name="cateID" value="${param.cateID}"/>
+                                    </c:if>
+                                </c:url>
+
+                                <a href="${pagingUrl}" class="${tag == i ? 'active' : ''}">${i}</a>
                             </c:forEach>
                         </div>
                     </div>
@@ -297,7 +395,6 @@
 
 <script>
     document.addEventListener('DOMContentLoaded', function() {
-        // Slider chung
         document.querySelectorAll('.swiper-container-common').forEach(el => {
             new Swiper(el, {
                 slidesPerView: 5, spaceBetween: 15, loop: true,
@@ -307,16 +404,15 @@
             });
         });
 
-        // Main Slider
         if (document.querySelector('.mainSwiper')) {
             new Swiper('.mainSwiper', {
-                loop: true, speed: 800,
-                autoplay: { delay: 3000 },
+                loop: true, speed: 800, autoplay: { delay: 3000 },
                 navigation: { nextEl: '.swiper-button-next', prevEl: '.swiper-button-prev' },
                 pagination: { el: '.swiper-pagination', clickable: true, dynamicBullets: true }
             });
         }
     });
+
 </script>
 </body>
 </html>

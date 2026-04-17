@@ -384,4 +384,100 @@ public class ProductDAO extends DBContext {
         }
     }
 
+
+    // 19. Lấy danh sách sản phẩm đang giảm giá
+    public List<Product> getDiscountedProducts() {
+        List<Product> list = new ArrayList<>();
+        String sql = "SELECT * FROM Products WHERE discount_percent > 0 ORDER BY discount_percent DESC";
+
+        try (PreparedStatement st = connection.prepareStatement(sql);
+             ResultSet rs = st.executeQuery()) {
+
+            while (rs.next()) {
+                list.add(mapProduct(rs));
+            }
+
+        } catch (SQLException e) {
+            System.out.println("Lỗi getDiscountedProducts: " + e.getMessage());
+        }
+        return list;
+    }
+
+    // 20. Tìm kiếm sản phẩm có phân trang
+    public List<Product> searchByNamePaging(String txt, int index) {
+        List<Product> list = new ArrayList<>();
+        String sql = "SELECT * FROM Products WHERE product_name LIKE ? " +
+                "ORDER BY product_id OFFSET ? ROWS FETCH NEXT 20 ROWS ONLY";
+        try (PreparedStatement st = connection.prepareStatement(sql)) {
+            st.setNString(1, "%" + txt + "%");
+            st.setInt(2, (index - 1) * 20);
+            try (ResultSet rs = st.executeQuery()) {
+                while (rs.next()) {
+                    list.add(mapProduct(rs));
+                }
+            }
+        } catch (SQLException e) {
+            System.out.println("Lỗi searchByNamePaging: " + e.getMessage());
+        }
+        return list;
+    }
+
+    // 21. Đếm tổng số sản phẩm tìm thấy (để tính endPage cho Search)
+    public int countSearch(String txt) {
+        String sql = "SELECT COUNT(*) FROM Products WHERE product_name LIKE ?";
+        try (PreparedStatement st = connection.prepareStatement(sql)) {
+            st.setNString(1, "%" + txt + "%");
+            try (ResultSet rs = st.executeQuery()) {
+                if (rs.next()) return rs.getInt(1);
+            }
+        } catch (SQLException e) {
+            System.out.println("Lỗi countSearch: " + e.getMessage());
+        }
+        return 0;
+    }
+
+    // 22. Lọc sản phẩm theo Category có phân trang (Hỗ trợ đa cấp)
+    public List<Product> getProductsByCIDPaging(String cid, int index) {
+        List<Product> list = new ArrayList<>();
+        int id = Integer.parseInt(cid);
+        String sql = "SELECT * FROM Products WHERE category_id = ? " +
+                "OR category_id IN (SELECT category_id FROM Categories WHERE parent_id = ?) " +
+                "OR category_id IN (SELECT category_id FROM Categories WHERE parent_id IN " +
+                "(SELECT category_id FROM Categories WHERE parent_id = ?)) " +
+                "ORDER BY product_id OFFSET ? ROWS FETCH NEXT 20 ROWS ONLY";
+        try (PreparedStatement st = connection.prepareStatement(sql)) {
+            st.setInt(1, id);
+            st.setInt(2, id);
+            st.setInt(3, id);
+            st.setInt(4, (index - 1) * 20);
+            try (ResultSet rs = st.executeQuery()) {
+                while (rs.next()) {
+                    list.add(mapProduct(rs));
+                }
+            }
+        } catch (SQLException e) {
+            System.out.println("Lỗi getProductsByCIDPaging: " + e.getMessage());
+        }
+        return list;
+    }
+
+    // 23. Đếm tổng số sản phẩm thuộc Category (để tính endPage cho Category)
+    public int countTotalByCategory(String cid) {
+        int id = Integer.parseInt(cid);
+        String sql = "SELECT COUNT(*) FROM Products WHERE category_id = ? " +
+                "OR category_id IN (SELECT category_id FROM Categories WHERE parent_id = ?) " +
+                "OR category_id IN (SELECT category_id FROM Categories WHERE parent_id IN " +
+                "(SELECT category_id FROM Categories WHERE parent_id = ?))";
+        try (PreparedStatement st = connection.prepareStatement(sql)) {
+            st.setInt(1, id);
+            st.setInt(2, id);
+            st.setInt(3, id);
+            try (ResultSet rs = st.executeQuery()) {
+                if (rs.next()) return rs.getInt(1);
+            }
+        } catch (SQLException e) {
+            System.out.println("Lỗi countTotalByCategory: " + e.getMessage());
+        }
+        return 0;
+    }
 }

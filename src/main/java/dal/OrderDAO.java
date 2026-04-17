@@ -41,11 +41,18 @@ public class OrderDAO extends DBContext {
                 String sqlDetail = "INSERT INTO OrderDetails (order_id, product_id, price, quantity) VALUES (?, ?, ?, ?)";
                 PreparedStatement stDetail = connection.prepareStatement(sqlDetail);
 
-                // CHỈ DUYỆT QUA DANH SÁCH MÓN ĐƯỢC CHỌN
+
                 for (Item i : itemsToBuy) {
+                    // TÍNH TOÁN GIÁ SAU KHI GIẢM GIÁ
+                    double discount = i.getProduct().getDiscount_percent();
+                    double salePrice = i.getPrice() * (1 - discount / 100);
+
                     stDetail.setInt(1, orderId);
                     stDetail.setInt(2, i.getProduct().getProduct_id());
-                    stDetail.setDouble(3, i.getPrice());
+
+                    // LƯU GIÁ ĐÃ GIẢM (salePrice) THAY VÌ GIÁ GỐC (i.getPrice())
+                    stDetail.setDouble(3, salePrice);
+
                     stDetail.setInt(4, i.getQuantity());
                     stDetail.executeUpdate();
                 }

@@ -86,7 +86,10 @@
                         <c:forEach items="${checkoutItems}" var="i">
                             <div class="d-flex justify-content-between mb-2">
                                 <span>${i.product.product_name} (x${i.quantity})</span>
-                                <span class="fw-bold"><fmt:formatNumber value="${i.price * i.quantity}" type="number"/>đ</span>
+                                <span class="fw-bold">
+                                    <%-- SỬA TẠI ĐÂY: Tính giá đã giảm --%>
+                                    <fmt:formatNumber value="${(i.price * (1 - i.product.discount_percent/100)) * i.quantity}" type="number"/>đ
+                                </span>
                             </div>
                         </c:forEach>
                         <hr>
@@ -113,16 +116,29 @@
         }
 
         const method = document.querySelector('input[name="payment_method"]:checked').value;
-        const total = "${totalMoneyToPay}";
+
+
+        const total = Math.round(parseFloat("${totalMoneyToPay}"));
 
         if (method === "Chuyển khoản") {
-            const qrUrl = "https://img.vietqr.io/image/970436-1042191108-qr_only.png?amount=" + total + "&addInfo=THANHTOAN&accountName=DANG%20DINH%20GIA%20BAO";
+            // VietQR cần tham số amount là con số thuần (không có dấu chấm, không có chữ 'đ')
+            const qrUrl = "https://img.vietqr.io/image/970436-1042191108-qr_only.png?amount="
+                          + total
+                          + "&addInfo=THANHTOAN"
+                          + "&accountName=DANG%20DINH%20GIA%20BAO";
+
             Swal.fire({
                 title: 'Quét mã VietQR',
-                html: '<img src="' + qrUrl + '" style="width:250px;"><br><p class="mt-2">Số tiền: <b>' + Number(total).toLocaleString() + 'đ</b></p>',
+                html: '<img src="' + qrUrl + '" style="width:250px;"><br>'
+                    + '<p class="mt-2">Số tiền cần thanh toán: <b class="text-danger">'
+                    + Number(total).toLocaleString('vi-VN') + 'đ</b></p>', // Hiển thị định dạng tiền Việt cho người dùng dễ nhìn
                 showCancelButton: true,
                 confirmButtonText: 'Tôi đã chuyển khoản'
-            }).then((result) => { if (result.isConfirmed) submitForm(); });
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    submitForm();
+                }
+            });
         } else {
             submitForm();
         }

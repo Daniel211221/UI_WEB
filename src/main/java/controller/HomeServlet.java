@@ -20,10 +20,10 @@ public class HomeServlet extends HttpServlet {
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
 
+        String txtSearch = request.getParameter("txtSearch");
         String cateID = request.getParameter("cateID");
         String indexPage = request.getParameter("index");
 
-        // Mặc định trang đầu tiên là 1
         if (indexPage == null || indexPage.isEmpty()) {
             indexPage = "1";
         }
@@ -32,53 +32,54 @@ public class HomeServlet extends HttpServlet {
             int index = Integer.parseInt(indexPage);
             ProductDAO dao = new ProductDAO();
             CategoryDAO cdb = new CategoryDAO();
-            SliderDAO sDao = new SliderDAO();
 
             List<Product> list;
-            boolean isFiltering = false;
-            boolean showFeatured = false; // Biến cờ kiểm soát hiển thị SP nổi bật
+            int total = 0;
+            int pageSize = 20; // Số sản phẩm trên 1 trang
 
-            if (cateID == null || cateID.isEmpty()) {
-                // --- XỬ LÝ CHO TRANG CHỦ ---
-                list = dao.getProductsByPage(index);
-                int total = dao.countTotalProducts();
-                int endPage = (total / 20) + (total % 20 == 0 ? 0 : 1);
+            // --- PHÂN LUỒNG LOGIC ---
+            if (txtSearch != null && !txtSearch.isEmpty()) {
+                // 1. Xử lý khi người dùng SEARCH
+                list = dao.searchByNamePaging(txtSearch, index);
+                total = dao.countSearch(txtSearch);
 
-                request.setAttribute("endP", endPage);
-                request.setAttribute("tag", index);
+                // QUAN TRỌNG: Đẩy lại txtSearch ra request để JSP biết đang ở chế độ Search
+                request.setAttribute("txtSearch", txtSearch);
+            }
+            else if (cateID != null && !cateID.isEmpty()) {
+                // 2. Trường hợp CATEGORY
+                list = dao.getProductsByCIDPaging(cateID, index); // Bạn cần tạo hàm này trong DAO
+                total = dao.countTotalByCategory(cateID);       // Bạn cần tạo hàm này trong DAO
 
-                // LOGIC MỚI: Chỉ hiển thị SP nổi bật ở trang đầu tiên của trang chủ
-                if (index == 1) {
-                    List<Product> listFeatured = dao.getTop10Featured(); // Hàm đã viết ở bước trước
-                    request.setAttribute("listFeatured", listFeatured);
-                    showFeatured = true;
-                }
-            } else {
-                // --- XỬ LÝ KHI LỌC THEO DANH MỤC ---
                 int cId = Integer.parseInt(cateID);
-                list = dao.getProductsByCID(cateID);
-                isFiltering = true;
-                showFeatured = false; // Khi lọc danh mục thì ẩn SP nổi bật
+                request.setAttribute("breadcrumbList", cdb.getAncestors(cId));
+                request.setAttribute("currCate", cdb.getCategoryById(cId));
+                request.setAttribute("cateID", cateID); // Gửi lại để giữ ID ở link phân trang
+            }
+            else {
+                // 3. Trường hợp TRANG CHỦ (Tất cả)
+                list = dao.getProductsByPage(index);
+                total = dao.countTotalProducts();
 
-                List<Category> breadcrumbList = cdb.getAncestors(cId);
-                request.setAttribute("breadcrumbList", breadcrumbList);
-
-                Category currCate = cdb.getCategoryById(cId);
-                request.setAttribute("currCate", currCate);
+                // Chỉ hiện Slider và SP nổi bật ở trang chủ (trang 1)
+                if (index == 1) {
+                    request.setAttribute("listSlider", new SliderDAO().getActiveSliders());
+                    request.setAttribute("listFeatured", dao.getTop10Featured());
+                    request.setAttribute("listDiscounted", dao.getDiscountedProducts());
+                    request.setAttribute("showFeatured", true);
+                }
             }
 
-            List<Slider> listSlider = sDao.getActiveSliders();
+            // Tính toán phân trang chung
+            int endPage = (total / pageSize) + (total % pageSize == 0 ? 0 : 1);
 
-            // Đẩy dữ liệu ra giao diện
-            request.setAttribute("data", list);           // Danh sách SP phân trang/theo loại
-            request.setAttribute("listSlider", listSlider);
-            request.setAttribute("isFiltering", isFiltering);
-            request.setAttribute("showFeatured", showFeatured); // Gửi biến cờ sang JSP
+            request.setAttribute("data", list);
+            request.setAttribute("endP", endPage);
+            request.setAttribute("tag", index);
 
         } catch (NumberFormatException e) {
-            System.err.println("Lỗi định dạng: " + e.getMessage());
+            e.printStackTrace();
         }
-
         request.getRequestDispatcher("index.jsp").forward(request, response);
     }
 

@@ -193,8 +193,8 @@
         </div>
 
         <div class="flex-grow-1 mx-2">
-            <form action="${pageContext.request.contextPath}/search" method="GET" class="d-flex position-relative">
-                <input type="text" name="txtSearch" value="${param.txtSearch}" class="form-control rounded-pill ps-4 shadow-none" placeholder="Bạn tìm gì hôm nay..." style="height: 40px;">
+            <form action="${pageContext.request.contextPath}/home" method="GET" class="d-flex position-relative">
+                <input type="text" name="txtSearch" value="${txtSearch}"  class="form-control rounded-pill ps-4 shadow-none" placeholder="Bạn tìm gì hôm nay..." style="height: 40px;">
                 <button type="submit" class="btn position-absolute end-0 top-50 translate-middle-y me-2 text-danger border-0">
                     <i class="bi bi-search"></i>
                 </button>

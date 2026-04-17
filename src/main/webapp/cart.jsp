@@ -59,16 +59,30 @@
                                         <td>
                                             <input type="checkbox" name="selectedIds" value="${i.product.product_id}"
                                                    class="form-check-input item-checkbox cart-item-check"
-                                                   data-total="${i.price * i.quantity}" checked>
+                                                   data-total="${(i.price * (1 - i.product.discount_percent/100)) * i.quantity}" checked>
                                         </td>
                                         <td style="width: 35%;">
                                             <div class="d-flex align-items-center">
                                                 <img src="${i.product.image_url}" class="rounded me-3 shadow-sm" style="width: 60px; height: 60px; object-fit: cover;">
-                                                <strong class="text-dark">${i.product.product_name}</strong>
+                                                <div class="d-flex flex-column">
+                                                    <strong class="text-dark">${i.product.product_name}</strong>
+                                                    <c:if test="${i.product.discount_percent > 0}">
+                                                        <span class="badge bg-warning text-dark" style="width: fit-content; font-size: 0.7rem;">-${i.product.discount_percent}%</span>
+                                                    </c:if>
+                                                </div>
                                             </div>
                                         </td>
-                                        <td><fmt:formatNumber value="${i.price}" type="number" />đ</td>
                                         <td>
+                                            <div class="fw-bold text-dark">
+                                                <fmt:formatNumber value="${i.price * (1 - i.product.discount_percent/100)}" type="number" />đ
+                                            </div>
+                                            <c:if test="${i.product.discount_percent > 0}">
+                                                <small class="text-muted text-decoration-line-through">
+                                                    <fmt:formatNumber value="${i.price}" type="number" />đ
+                                                </small>
+                                            </c:if>
+                                        </td>
+                                        <td class="text-center">
                                             <div class="d-flex justify-content-center align-items-center">
                                                 <a href="process-cart?id=${i.product.product_id}&num=-1" class="btn btn-sm btn-outline-secondary px-2">-</a>
                                                 <input type="text" value="${i.quantity}" class="form-control form-control-sm text-center mx-1 fw-bold" style="width: 50px;" readonly>
@@ -76,14 +90,9 @@
                                             </div>
                                         </td>
                                         <td class="fw-bold text-danger">
-                                            <fmt:formatNumber value="${i.price * i.quantity}" type="number" />đ
+                                            <fmt:formatNumber value="${(i.price * (1 - i.product.discount_percent/100)) * i.quantity}" type="number" />đ
                                         </td>
-                                        <td>
-                                            <a href="javascript:void(0)" onclick="deleteItem(${i.product.product_id})" class="btn btn-sm btn-outline-danger border-0">
-                                                <i class="bi bi-trash"></i>
-                                            </a>
-                                        </td>
-                                    </tr>
+                                        </tr>
                                 </c:forEach>
                                 </tbody>
                             </table>

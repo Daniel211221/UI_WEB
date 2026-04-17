@@ -38,6 +38,27 @@
         /* --- SẢN PHẨM TƯƠNG TỰ CARD --- */
         .product-card-hover { transition: all 0.3s ease; }
         .product-card-hover:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.1) !important; border: 1px solid #dc3545 !important; }
+
+        .price-section {
+            display: flex;
+            align-items: baseline;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .new-price-detail {
+            color: #d70018;
+            font-weight: bold;
+            margin-bottom: 0;
+        }
+
+        .old-price-detail {
+            text-decoration: line-through;
+            color: #999;
+            font-size: 1.1rem;
+            font-weight: normal;
+        }
+
     </style>
 </head>
 <body>
@@ -91,9 +112,29 @@
                 <p class="text-muted">Mã sản phẩm: #PROD${detail.product_id}</p>
                 <hr>
 
-                <h3 class="text-danger fw-bold display-6">
-                    <fmt:formatNumber value="${detail.price}" pattern="#,###"/>đ
-                </h3>
+                <div class="price-section mb-3">
+                    <c:choose>
+                        <c:when test="${detail.discount_percent > 0}">
+                            <div class="w-100"> <div class="sale-badge-detail">
+                                    <i class="bi bi-lightning-fill"></i> GIẢM ${detail.discount_percent}%
+                                </div>
+                            </div>
+
+                            <h3 class="new-price-detail fw-bold display-6">
+                                <fmt:formatNumber value="${detail.price * (1 - detail.discount_percent/100)}" pattern="#,###"/>đ
+                            </h3>
+
+                            <span class="old-price-detail">
+                                <fmt:formatNumber value="${detail.price}" pattern="#,###"/>đ
+                            </span>
+                        </c:when>
+                        <c:otherwise>
+                            <h3 class="text-danger fw-bold display-6">
+                                <fmt:formatNumber value="${detail.price}" pattern="#,###"/>đ
+                            </h3>
+                        </c:otherwise>
+                    </c:choose>
+                </div>
 
                 <div class="my-4 p-4 bg-light rounded border-start border-danger border-4">
                     <p class="text-dark mb-2 small fw-bold">MÔ TẢ SẢN PHẨM:</p>
@@ -101,7 +142,7 @@
                 </div>
 
                 <div class="d-flex gap-3">
-                    <%-- SỬA TẠI ĐÂY: Chỉ gọi tham số productId để đồng bộ với hàm trong header.jsp --%>
+                    <%--Chỉ gọi tham số productId để đồng bộ với hàm trong header.jsp --%>
                     <a href="javascript:void(0);" onclick="addToCartAsync('${detail.product_id}')" class="btn btn-danger btn-lg px-5 shadow-sm">
                         Thêm vào giỏ hàng
                     </a>
@@ -112,14 +153,21 @@
             </div>
         </div>
 
-        <%-- (Phần sản phẩm tương tự giữ nguyên) --%>
+        <%-- (Phần sản phẩm tương tự) --%>
         <c:if test="${not empty listRelated}">
             <div class="mt-5 pt-4">
                 <h4 class="border-start border-danger border-4 ps-2 mb-4 fw-bold">SẢN PHẨM TƯƠNG TỰ</h4>
                 <div class="row g-3">
                     <c:forEach items="${listRelated}" var="r">
                         <div class="col-md-3">
-                            <div class="card h-100 border-0 shadow-sm p-2 product-card-hover">
+                            <div class="card h-100 border-0 shadow-sm p-2 product-card-hover position-relative">
+                                <%-- Thêm badge sale nhỏ cho SP tương tự --%>
+                                <c:if test="${r.discount_percent > 0}">
+                                    <span class="badge bg-warning text-dark position-absolute" style="top:10px; left:10px; z-index:1;">
+                                        -${r.discount_percent}%
+                                    </span>
+                                </c:if>
+
                                 <a href="detail?pid=${r.product_id}">
                                     <img src="${pageContext.request.contextPath}/${r.image_url}" class="card-img-top p-3"
                                          style="height: 180px; object-fit: contain;" alt="${r.product_name}">
@@ -128,8 +176,22 @@
                                     <h6 class="card-title text-truncate">
                                         <a href="detail?pid=${r.product_id}" class="text-dark text-decoration-none">${r.product_name}</a>
                                     </h6>
-                                    <p class="text-danger fw-bold mb-3">
-                                        <fmt:formatNumber value="${r.price}" pattern="#,###" /> đ
+                                    <p class="mb-3 d-flex align-items-center justify-content-center gap-2">
+                                        <c:choose>
+                                            <c:when test="${r.discount_percent > 0}">
+                                                <span class="text-danger fw-bold">
+                                                    <fmt:formatNumber value="${r.price * (1 - r.discount_percent/100)}" pattern="#,###" />đ
+                                                </span>
+                                                <span class="text-muted text-decoration-line-through" style="font-size: 0.8rem;">
+                                                    <fmt:formatNumber value="${r.price}" pattern="#,###" />đ
+                                                </span>
+                                            </c:when>
+                                            <c:otherwise>
+                                                <span class="text-danger fw-bold">
+                                                    <fmt:formatNumber value="${r.price}" pattern="#,###" />đ
+                                                </span>
+                                            </c:otherwise>
+                                        </c:choose>
                                     </p>
                                     <a href="detail?pid=${r.product_id}" class="btn btn-sm btn-outline-danger w-100 rounded-pill">Xem chi tiết</a>
                                 </div>
