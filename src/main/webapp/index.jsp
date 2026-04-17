@@ -190,7 +190,7 @@
                                 <div class="col-lg-3 col-md-4 col-sm-6">
                                     <div class="card product-card p-2 position-relative">
                                         <c:if test="${p.discount_percent > 0}"><span class="sale-badge">-${p.discount_percent}%</span></c:if>
-                                        <img src="${p.image_url}" alt="${p.product_name}">
+                                        <img src="${pageContext.request.contextPath}/${p.image_url}" alt="${p.product_name}">
                                         <div class="card-body px-1 py-2">
                                             <h6 class="fw-bold small mb-2" style="height: 2.4rem; overflow: hidden;">${p.product_name}</h6>
                                             <p class="price mb-2">
@@ -237,7 +237,7 @@
                             <div class="swiper-wrapper">
                                 <c:forEach items="${listSlider}" var="s">
                                     <c:if test="${s.status_slider == 1}">
-                                        <div class="swiper-slide"><img src="${s.image_url}" alt="${s.title}"></div>
+                                        <div class="swiper-slide"><img src="${pageContext.request.contextPath}/${s.image_url}" alt="${s.title}"></div>
                                     </c:if>
                                 </c:forEach>
                             </div>
@@ -255,7 +255,7 @@
                                             <div class="swiper-slide">
                                                 <div class="card product-card p-2 position-relative">
                                                     <c:if test="${p.discount_percent > 0}"><span class="sale-badge">-${p.discount_percent}%</span></c:if>
-                                                    <img src="${p.image_url}" alt="${p.product_name}">
+                                                    <img src="${pageContext.request.contextPath}/${p.image_url}" alt="${p.product_name}">
                                                     <div class="card-body px-1 py-2">
                                                         <h6 class="fw-bold small mb-2" style="height: 2.4rem; overflow: hidden;">${p.product_name}</h6>
                                                         <p class="price mb-2">
@@ -339,7 +339,7 @@
                             <c:forEach items="${data}" var="p">
                                 <div class="card product-card p-2 position-relative">
                                     <c:if test="${p.discount_percent > 0}"><span class="sale-badge">-${p.discount_percent}%</span></c:if>
-                                    <img src="${p.image_url}" alt="${p.product_name}">
+                                    <img src="${pageContext.request.contextPath}/${p.image_url}" alt="${p.product_name}">
                                     <div class="card-body px-1 py-2">
                                         <h6 class="fw-bold small mb-2" style="height: 2.4rem; overflow: hidden;">${p.product_name}</h6>
                                         <p class="price mb-2">
@@ -414,5 +414,8 @@
     });
 
 </script>
+
+<jsp:include page="layout/footer.jsp" />
+
 </body>
 </html>

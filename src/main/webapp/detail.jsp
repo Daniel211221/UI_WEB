@@ -212,7 +212,6 @@
     </div>
 
 <script>
-    /* LƯU Ý: Hàm addToCartAsync ĐÃ BỊ XÓA vì đã có trong header.jsp để tránh xung đột */
 
     // Các script zoom/lightbox giữ nguyên như cũ
     let imageList = [];

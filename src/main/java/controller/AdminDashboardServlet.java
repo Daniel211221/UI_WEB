@@ -41,14 +41,24 @@ public class AdminDashboardServlet extends HttpServlet {
         request.setAttribute("totalProducts", productDAO.countTotalProducts());
         request.setAttribute("totalUsers", userDAO.countTotalUsers());
 
-        // Lấy dữ liệu cho biểu đồ
-        double[] monthlyRevenue = orderDAO.getMonthlyRevenue();
+        // Lọc biểu đồ
+        String viewType = request.getParameter("viewType");
+        double[] revenueData;
+
+        if ("daily".equals(viewType)) {
+            revenueData = orderDAO.getDailyRevenueInMonth(); // Lấy theo ngày
+        } else {
+            revenueData = orderDAO.getMonthlyRevenue(); // Lấy theo tháng
+        }
+
+        // Chuyển mảng thành chuỗi cho Javascript
         StringBuilder chartData = new StringBuilder();
-        for (int i = 0; i < monthlyRevenue.length; i++) {
-            chartData.append(monthlyRevenue[i]);
-            if (i < monthlyRevenue.length - 1) chartData.append(",");
+        for (int i = 0; i < revenueData.length; i++) {
+            chartData.append(revenueData[i]);
+            if (i < revenueData.length - 1) chartData.append(",");
         }
         request.setAttribute("chartData", chartData.toString());
+        request.setAttribute("viewType", viewType);
 
         // 3. Đẩy sang JSP
         request.getRequestDispatcher("admin_dashboard.jsp").forward(request, response);

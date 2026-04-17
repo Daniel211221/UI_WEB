@@ -63,7 +63,7 @@
                                         </td>
                                         <td style="width: 35%;">
                                             <div class="d-flex align-items-center">
-                                                <img src="${i.product.image_url}" class="rounded me-3 shadow-sm" style="width: 60px; height: 60px; object-fit: cover;">
+                                                <img src="${pageContext.request.contextPath}/${i.product.image_url}" class="rounded me-3 shadow-sm" style="width: 60px; height: 60px; object-fit: cover;">
                                                 <strong class="text-dark">${i.product.product_name}</strong>
                                             </div>
                                         </td>
