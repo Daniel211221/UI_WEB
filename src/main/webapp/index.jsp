@@ -31,8 +31,29 @@
         .mainSwiper .swiper-slide img { width: 100%; height: 100%; object-fit: cover; }
         .mainSwiper .swiper-button-next, .mainSwiper .swiper-button-prev {
             background: rgba(255, 255, 255, 0.6) !important;
-            width: 35px !important; height: 35px !important;
+            width: 25px !important; height: 25px !important;
             border-radius: 50% !important; color: #d70018 !important;
+        }
+        .mainSwiper .swiper-button-next::after,
+        .mainSwiper .swiper-button-prev::after {
+            font-size: 12px !important;
+        }
+        /* Hover cho tất cả swiper */
+        .swiper-button-next:hover,
+        .swiper-button-prev:hover {
+            background: #d70018 !important;
+            color: #fff !important;
+        }
+
+        /* Đổi màu icon bên trong */
+        .swiper-button-next:hover::after,
+        .swiper-button-prev:hover::after {
+            color: #fff !important;
+        }
+        .swiper-container-common .swiper-button-next:hover,
+        .swiper-container-common .swiper-button-prev:hover {
+            background: #d70018 !important;
+            color: #fff !important;
         }
 
         /* --- TIÊU ĐỀ MỤC --- */
@@ -41,6 +62,10 @@
         .section-title { border-left: 4px solid #d70018; padding-left: 12px; margin-top: 30px; margin-bottom: 15px; }
 
         /* --- SWIPER CHUNG --- */
+        .swiper-button-next::after,
+        .swiper-button-prev::after {
+            font-size: 12px !important;
+        }
         .swiper-container-common { position: relative !important; overflow: hidden !important; padding: 15px 40px !important; }
         .swiper-container-common .swiper-button-next, .swiper-container-common .swiper-button-prev {
             width: 30px !important; height: 30px !important;
