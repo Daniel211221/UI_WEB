@@ -1,6 +1,8 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <style>
     /* ===== RESET & CHUNG ===== */
 
@@ -10,110 +12,269 @@
 
     ul { list-style: none; margin: 0; padding: 0; }
 
-    /* ===== DANH MỤC 3 CẤP (BẢN FIX HOVER & BÁM ĐỈNH) ===== */
-    .header-category-dropdown {
+
+    .navbar {
+        background-color: #0056b3 !important;
         position: relative;
-        z-index: 1100;
-        padding-bottom: 15px;
-        margin-bottom: -15px;
-    }
-
-    .category-btn {
-        color: white; padding: 8px 12px; cursor: pointer;
-        font-weight: 500; font-size: 0.95rem; display: flex; align-items: center; gap: 5px; transition: 0.3s;
-    }
-    .category-btn:hover { color: #ffc107; }
-
-    .category-list-wrapper {
-        display: none;
-        position: absolute;
-        top: 100%;
-        left: 0;
-        width: 240px;
-        background: #fff;
-        border: 1px solid #ddd;
-        box-shadow: 0 8px 20px rgba(0,0,0,0.15);
-        height: 330px;
-        margin-top: -5px;
-    }
-
-    .header-category-dropdown:hover .category-list-wrapper {
-        display: block;
-    }
-
-    .category-item {
-        position: static !important;
-        border-bottom: 1px solid #f1f1f1;
-    }
-
-    .category-item > a, .mega-menu li a, .sub-mega-menu li a {
-        height: 36px; padding: 0 15px; display: flex; align-items: center;
-        justify-content: space-between; font-size: 0.85rem; color: #333;
-        text-decoration: none; transition: 0.2s;
-    }
-
-    .category-item:hover > a, .mega-menu li:hover > a, .sub-mega-menu li:hover > a {
-        background: #fff1f1; color: #d70018;
-    }
-
-    .mega-menu {
-        display: none;
-        position: absolute;
-        top: 0px !important;
-        left: 100%;
-        width: 240px;
-        height: 330px;
-        background: white;
-        border: 1px solid #ddd;
-        border-left: none;
         z-index: 1000;
     }
-    .category-item:hover > .mega-menu { display: block; }
-
-    .mega-menu li { position: static !important; }
-
-    .sub-mega-menu {
-        display: none;
-        position: absolute;
-        top: 0px !important;
-        left: 100%;
-        width: 400px;
-        height: 330px;
-        background: white;
-        border: 1px solid #ddd;
-        border-left: none;
-        z-index: 1001;
-        grid-template-columns: repeat(2, 1fr);
-        align-content: start;
+    .category-bar {
+        background-color: #0056b3 !important;
+        position: relative;
+        z-index: 999;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15) !important;
     }
-    .mega-menu li:hover > .sub-mega-menu { display: grid; }
+
+    /* KHUNG NỘI DUNG CHÍNH CỦA NAVBAR TRÊN (GIỮ NGUYÊN 1200PX) */
+    .header-custom-container {
+        width: 100%;
+        max-width: 1200px;
+        margin-right: auto;
+        margin-left: auto;
+        padding-right: 15px;
+        padding-left: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    /* KHUNG NỘI DUNG THANH DANH MỤC */
+    .category-custom-container {
+        width: 100%;
+        max-width: 1200px;
+        margin-right: auto;
+        margin-left: auto;
+        padding-right: 15px;
+        padding-left: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center; /* Giữ toàn bộ cụm danh mục ở chính giữa màn hình */
+        position: relative; /* Neo giữ mega menu luôn ở giữa theo khung này */
+    }
+
+    /* ===== CHỮ VÀ ICON TRÊN HEADER  ===== */
+    .nav-icon-text,
+    .category-root > a,
+    .user-nav-trigger span,
+    .user-nav-trigger i,
+    .cart-link-custom i {
+        font-size: 14px !important;
+        color: #e0e0e0 !important;
+        transition: all 0.2s;
+    }
 
     /* ===== USER DROPDOWN ===== */
     .user-nav-dropdown { position: relative; display: inline-block; }
     .user-nav-trigger {
-        display: flex; align-items: center; color: white; padding: 5px;
-        cursor: pointer; transition: 0.3s;
+        display: flex; align-items: center; padding: 6px 12px;
+        cursor: pointer; transition: 0.2s;
+        text-decoration: none;
+        border-radius: 8px;
     }
+
+    .user-nav-trigger:hover {
+        background-color: rgba(255, 255, 255, 0.15);
+    }
+    .user-nav-trigger:hover * {
+        color: #ffffff !important;
+    }
+
+    /* Khung tròn icon tài khoản */
     .user-icon-circle {
-        width: 38px; height: 38px; background-color: #495057; border-radius: 50%;
+        width: 30px; height: 30px;
+        background-color: rgba(255, 255, 255, 0.15) !important;
+        border-radius: 50%;
         display: flex; align-items: center; justify-content: center;
-        font-size: 1.3rem; border: 2px solid rgba(255, 255, 255, 0.2);
+        font-size: 0.95rem !important;
+        border: 1px solid rgba(255, 255, 255, 0.25);
     }
+    .user-icon-circle i {
+        color: #e0e0e0 !important;
+    }
+
+    /* ===== MENU TÀI KHOẢN  ===== */
     .user-dropdown-menu {
-        display: none; position: absolute; top: 100%; right: 0; background: white;
+        display: none; position: absolute; top: 100%; right: 0; background: #ffffff !important;
         min-width: 220px; box-shadow: 0 8px 20px rgba(0,0,0,0.15); border-radius: 8px;
         overflow: hidden; z-index: 1200;
+        border: 1px solid #eee;
     }
     .user-nav-dropdown:hover .user-dropdown-menu { display: block; }
     .dropdown-user-header { padding: 15px; background: #f8f9fa; border-bottom: 1px solid #eee; }
-    .dropdown-user-header span { display: inline; font-size: 0.8rem; color: #6c757d; margin-right: 5px; }
-    .dropdown-user-header strong { font-size: 0.95rem; color: #212529; }
+    .dropdown-user-header span { display: inline; font-size: 12px !important; color: #6c757d !important; margin-right: 5px; }
+    .dropdown-user-header strong { color: #333333 !important; font-size: 14px !important; }
 
     .user-dropdown-menu li a {
         display: flex; align-items: center; gap: 10px; padding: 10px 15px;
-        color: #333; text-decoration: none; font-size: 0.9rem;
+        color: #333333 !important;
+        text-decoration: none; font-size: 14px !important; transition: all 0.2s;
     }
-    .user-dropdown-menu li a:hover { background-color: #fff1f1; color: #d70018; }
+    .user-dropdown-menu li a i { color: #333333 !important; }
+
+    .user-dropdown-menu li a:hover { background-color: #f5f5f5 !important; color: #0056b3 !important; }
+    .user-dropdown-menu li a:hover i { color: #0056b3 !important; }
+    .user-dropdown-menu li a.text-danger:hover { background-color: #fff1f1 !important; color: #d70018 !important; }
+    .user-dropdown-menu li a.text-danger:hover i { color: #d70018 !important; }
+
+    /* CHỈNH SỬA Ô TÌM KIẾM */
+    .form-control.rounded-pill {
+        font-size: 14px !important;
+        height: 38px !important;
+        background-color: #fff !important;
+        color: #333 !important;
+    }
+    .pe-5-custom { padding-right: 100px !important; }
+
+    /* HIỆU ỨNG CHO NÚT TÌM KIẾM */
+    .search-btn-custom {
+        display: flex; align-items: center; gap: 4px; font-size: 13px !important; height: 100%; padding: 0 15px;
+        transition: all 0.2s ease-in-out;
+    }
+    .search-btn-custom i, .search-btn-custom span {
+        color: #757575 !important;
+        transition: color 0.2s;
+    }
+    .search-btn-custom:hover {
+        transform: translateY(-50%) scale(1.05) !important;
+    }
+    .search-btn-custom:hover i, .search-btn-custom:hover span {
+        color: #0056b3 !important;
+    }
+
+    /* ===== MENU DANH MỤC ===== */
+    .category-menu {
+        display: flex;
+        justify-content: center; /* Đổi sang center để các cate gom sát lại giữa */
+        align-items: center;
+        gap: 10px; /* Khoảng cách khít nhau giữa các danh mục (Laptop, Điện thoại...) */
+        width: auto;
+        margin: 0;
+        padding: 0;
+    }
+
+    .category-root {
+        position: static !important; /* Trả về static để Mega Menu căn chuẩn giữa theo thanh bar */
+        text-align: center;
+    }
+
+    /* HIỆU ỨNG HOVER ĐỔI MÀU NỀN SÁNG */
+    .category-root > a {
+        display: block;
+        padding: 10px 16px; /* Khoảng đệm vừa vặn cho nút danh mục */
+        text-decoration: none;
+        white-space: nowrap;
+        font-size: 14px !important;
+        font-weight: 500 !important;
+        border-radius: 6px;
+        transition: all 0.2s ease;
+    }
+
+    .category-root:hover > a {
+        background-color: rgba(255, 255, 255, 0.15); /* Nền sáng mờ quý phái */
+        color: #ffffff !important;
+    }
+
+    /* ===== MEGA MENU LUÔN CỐ ĐỊNH Ở GIỮA THANH BAR ===== */
+    .mega-menu-container {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 50%;
+        transform: translateX(-50%); /* Luôn giữ bảng ở vị trí chính giữa tuyệt đối */
+        width: 650px; /* Độ rộng vừa vặn cho các cột thương hiệu & nhu cầu ôm khít nhau */
+        background: #ffffff !important;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+        border-radius: 8px;
+        padding: 14px 18px;
+        z-index: 9999;
+        border: 1px solid #eef0f3;
+        text-align: left;
+    }
+
+    .category-root:hover .mega-menu-container {
+        display: flex !important;
+    }
+
+    .mega-column.col-brands {
+        flex: 1.8;
+        padding-right: 15px;
+        border-right: 1px solid #ededed;
+    }
+
+    .mega-column.col-attributes {
+        flex: 1;
+        padding-left: 18px;
+    }
+
+    .mega-title {
+        font-size: 13px !important;
+        font-weight: bold !important;
+        color: #111111 !important;
+        margin-bottom: 6px;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+    }
+
+    .grid-brands {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 2px 8px;
+    }
+
+    .grid-attributes {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 2px 8px;
+    }
+
+    .mega-item-link {
+        display: inline-block !important;
+        height: auto !important;
+        border: none !important;
+        background: none !important;
+        padding: 1px 0 !important;
+        color: #555555 !important;
+        font-size: 12px !important;
+        text-decoration: none !important;
+        transition: color 0.15s;
+        text-align: left !important;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .mega-item-link:hover {
+        color: #0056b3 !important;
+        background: none !important;
+        box-shadow: none !important;
+        transform: none !important;
+    }
+
+    /* ===== NÚT GIỎ HÀNG HOVER ===== */
+    .cart-link-custom {
+        display: flex; align-items: center; gap: 8px; text-decoration: none; padding: 6px 12px; border-radius: 8px; transition: 0.2s;
+    }
+    .cart-link-custom:hover {
+        background-color: rgba(255, 255, 255, 0.15);
+    }
+    .cart-link-custom:hover * {
+        color: #ffffff !important;
+    }
+    .cart-badge { color: #ffffff !important; }
+
+    /* ===== MOBILE RESPONSIVE ===== */
+    @media (max-width: 991px) {
+        .header-custom-container, .category-custom-container { flex-wrap: wrap; padding-top: 8px; padding-bottom: 8px; }
+        .search-wrapper { order: 3; width: 100%; max-width: 100% !important; margin: 8px 0 0 0 !important; }
+        .pe-5-custom { padding-right: 90px !important; }
+        .nav-icon-text { display: none !important; }
+        .category-bar { padding: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+        .category-bar::-webkit-scrollbar { display: none; }
+        .category-menu { justify-content: flex-start; padding: 0 15px; gap: 5px; }
+        .category-root > a { padding: 10px 10px; font-size: 13px !important; }
+        .mega-menu-container { display: none !important; }
+        .user-nav-trigger span, .user-nav-trigger i.bi-chevron-down { display: none; }
+    }
 </style>
 
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
@@ -131,91 +292,43 @@
     }
 </script>
 
-<nav class="navbar navbar-expand-lg navbar-blue bg-blue py-2">
-    <div class="container">
-        <a class="navbar-brand fw-bold d-flex align-items-center" href="${pageContext.request.contextPath}/home">
-            <img src="${pageContext.request.contextPath}/images/logo-1.png"
+<nav class="navbar navbar-expand-lg navbar-dark py-2">
+    <div class="header-custom-container">
+
+        <a class="navbar-brand d-flex align-items-center m-0" href="${pageContext.request.contextPath}/home">
+            <img src="${pageContext.request.contextPath}/images/logo-2.png"
                  alt="Technomous Logo"
                  style="
-                    height: 46px;
+                    height: 38px;
                     width: auto;
-                    transform: scale(1.3);
-                    transform-origin: left center;
                     border-radius: 4px;
-                    background-color: #fff;
-                 "
-                 class="me-2">
+                 ">
         </a>
 
-        <div class="header-category-dropdown me-3">
-            <div class="category-btn">
-                <i class="bi bi-list fs-4"></i> <span>Danh mục</span>
-            </div>
-
-            <div class="category-list-wrapper">
-                <ul>
-                    <c:forEach items="${listC}" var="c">
-                        <li class="category-item">
-                            <a href="${pageContext.request.contextPath}/home?cateID=${c.category_id}">
-                                ${c.category_name}
-                                <c:if test="${not empty c.subCategories}">
-                                    <i class="bi bi-chevron-right small"></i>
-                                </c:if>
-                            </a>
-
-                            <c:if test="${not empty c.subCategories}">
-                                <div class="mega-menu">
-                                    <ul>
-                                        <c:forEach items="${c.subCategories}" var="child">
-                                            <li>
-                                                <a href="${pageContext.request.contextPath}/home?cateID=${child.category_id}">
-                                                    ${child.category_name}
-                                                    <c:if test="${not empty child.subCategories}">
-                                                        <i class="bi bi-chevron-right extra-small"></i>
-                                                    </c:if>
-                                                </a>
-
-                                                <c:if test="${not empty child.subCategories}">
-                                                    <ul class="sub-mega-menu">
-                                                        <c:forEach items="${child.subCategories}" var="g">
-                                                            <li>
-                                                                <a href="${pageContext.request.contextPath}/home?cateID=${g.category_id}">
-                                                                    ${g.category_name}
-                                                                </a>
-                                                            </li>
-                                                        </c:forEach>
-                                                    </ul>
-                                                </c:if>
-                                            </li>
-                                        </c:forEach>
-                                    </ul>
-                                </div>
-                            </c:if>
-                        </li>
-                    </c:forEach>
-                </ul>
-            </div>
-        </div>
-
-        <div class="flex-grow-1 mx-2">
+        <div class="flex-grow-1 mx-lg-4 search-wrapper" style="max-width: 550px;">
             <form action="${pageContext.request.contextPath}/home" method="GET" class="d-flex position-relative">
-                <input type="text" name="txtSearch" value="${txtSearch}"  class="form-control rounded-pill ps-4 shadow-none" placeholder="Bạn tìm gì hôm nay..." style="height: 40px;">
-                <button type="submit" class="btn position-absolute end-0 top-50 translate-middle-y me-2 text-danger border-0">
+                <input type="text" name="txtSearch" value="${txtSearch}" class="form-control rounded-pill ps-4 pe-5-custom shadow-none" placeholder="Bạn tìm gì hôm nay...">
+
+                <button type="submit" class="btn position-absolute end-0 top-50 translate-middle-y me-1 border-0 bg-transparent search-btn-custom">
                     <i class="bi bi-search"></i>
+                    <span class="d-none d-sm-inline opacity-75">Tìm kiếm</span>
                 </button>
             </form>
         </div>
 
-        <div class="ms-auto d-flex align-items-center">
+        <div class="d-flex align-items-center gap-1 gap-md-2">
+
             <c:choose>
                 <c:when test="${not empty sessionScope.acc}">
-                    <div class="user-nav-dropdown me-3">
-                        <div class="user-nav-trigger d-flex align-items-center">
-                            <i class="bi bi-person-circle fs-5 me-2 text-warning"></i>
-                            <span class="fw-bold">
+                    <div class="user-nav-dropdown">
+                        <div class="user-nav-trigger gap-2">
+                            <div class="user-icon-circle">
+                                <i class="bi bi-person"></i>
+                            </div>
+                            <span class="nav-icon-text">
                                 ${not empty sessionScope.acc.fullname ? sessionScope.acc.fullname : sessionScope.acc.username}
                             </span>
-                            <i class="bi bi-chevron-down small ms-1 opacity-75"></i>
+                            <i class="bi bi-chevron-down small opacity-75"></i>
                         </div>
 
                         <ul class="user-dropdown-menu">
@@ -232,20 +345,71 @@
                     </div>
                 </c:when>
                 <c:otherwise>
-                    <a href="${pageContext.request.contextPath}/login.jsp" class="user-nav-trigger me-3 text-decoration-none">
+                    <a href="${pageContext.request.contextPath}/login.jsp" class="user-nav-trigger gap-2">
                         <div class="user-icon-circle">
-                            <i class="bi bi-person text-warning"></i>
+                            <i class="bi bi-person"></i>
                         </div>
+                        <span class="nav-icon-text">Tài Khoản/Đăng nhập</span>
                     </a>
                 </c:otherwise>
             </c:choose>
 
-            <a href="${pageContext.request.contextPath}/cart.jsp" class="btn btn-primary btn-sm position-relative ms-1">
-                <i class="bi bi-cart3"></i>
-                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger cart-badge">
-                    ${not empty sessionScope.cartSize ? sessionScope.cartSize : 0}
-                </span>
+            <a href="${pageContext.request.contextPath}/cart.jsp" class="cart-link-custom">
+                <div class="position-relative d-flex align-items-center justify-content-center" style="font-size: 1.3rem; width: 34px; height: 34px;">
+                    <i class="bi bi-cart3"></i>
+                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger cart-badge" style="font-size: 0.65rem; padding: 3px 6px;">
+                        ${not empty sessionScope.cartSize ? sessionScope.cartSize : 0}
+                    </span>
+                </div>
+                <span class="nav-icon-text">Giỏ hàng</span>
             </a>
         </div>
+
     </div>
 </nav>
+
+<div class="category-bar">
+    <div class="category-custom-container">
+        <ul class="category-menu">
+
+            <c:forEach items="${sessionScope.listC}" var="c">
+                <li class="category-root">
+                    <a href="${pageContext.request.contextPath}/home?cateID=${c.category_id}">
+                        ${c.category_name}
+                    </a>
+
+                    <c:if test="${not empty c.brands || not empty c.attributes}">
+                        <div class="mega-menu-container">
+
+                            <%-- THƯƠNG HIỆU --%>
+                            <div class="mega-column col-brands">
+                                <div class="mega-title">Thương hiệu</div>
+                                <div class="grid-brands">
+                                    <c:forEach items="${c.brands}" var="b">
+                                        <a class="mega-item-link" href="${pageContext.request.contextPath}/home?brandId=${b.brand_id}&cateID=${c.category_id}">
+                                            ${b.brand_name}
+                                        </a>
+                                    </c:forEach>
+                                </div>
+                            </div>
+
+                            <%-- NHU CẦU SỬ DỤNG --%>
+                            <div class="mega-column col-attributes">
+                                <div class="mega-title">Nhu cầu sử dụng</div>
+                                <div class="grid-attributes">
+                                    <c:forEach items="${c.attributes}" var="attr">
+                                        <a class="mega-item-link" href="${pageContext.request.contextPath}/home?attributeId=${attr.attribute_id}&cateID=${c.category_id}">
+                                            ${attr.attribute_name}
+                                        </a>
+                                    </c:forEach>
+                                </div>
+                            </div>
+
+                        </div>
+                    </c:if>
+                </li>
+            </c:forEach>
+
+        </ul>
+    </div>
+</div>

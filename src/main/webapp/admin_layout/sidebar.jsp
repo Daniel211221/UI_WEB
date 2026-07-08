@@ -27,7 +27,7 @@
             </a>
         </li>
         <li class="nav-item">
-            <a href="${pageContext.request.contextPath}/admin-products"
+            <a href="${pageContext.request.contextPath}/admin/products"
                class="nav-link ${param.active == 'products' ? 'active' : ''}">
                 <i class="bi bi-box-seam me-2"></i> Quản lý sản phẩm
             </a>

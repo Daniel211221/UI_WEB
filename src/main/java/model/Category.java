@@ -1,76 +1,49 @@
 package model;
 
-import java.util.ArrayList;
 import java.util.List;
+
 public class Category {
+
     private int category_id;
     private String category_name;
-    private String description;
-    private int parent_id;
-    private String group_name;
-    private List<Category> subCategories; // Danh sách các hãng con (ASUS, MSI...)
-    private List<Product> topProducts;    // Danh sách 20 máy để hiện thanh trượt
-
-    private Category parentCategory;
-
-    // Constructor mặc định
+    private List<model.Brand> brands;
+    private List<Attribute> attributes;
     public Category() {
-        this.subCategories = new ArrayList<>();
-        this.topProducts = new ArrayList<>();
     }
 
-    // Constructor có tham số
-    public Category(int category_id, String category_name, String description, int parent_id, String group_name, List<Category> subCategories, List<Product> topProducts, Category parentCategory) {
+    public Category(int category_id, String category_name, List<Brand> brands, List<Attribute> attributes) {
         this.category_id = category_id;
         this.category_name = category_name;
-        this.description = description;
-        this.parent_id = parent_id;
-        this.group_name = group_name;
-        this.subCategories = subCategories;
-        this.topProducts = topProducts;
-        this.parentCategory = parentCategory;
+        this.brands = brands;
+        this.attributes = attributes;
     }
-
-
-
-    // --- Getter và Setter cho topProducts, ParentCategory, SubCategories  (Để DAO gọi được) ---
-    public List<Product> getTopProducts() {return topProducts;    }
-    public void setTopProducts(List<Product> topProducts) {this.topProducts = topProducts;    }
-    public Category getParentCategory() { return parentCategory; }
-    public void setParentCategory(Category parentCategory) { this.parentCategory = parentCategory; }
-    public List<Category> getSubCategories() { return subCategories; }
-    public void setSubCategories(List<Category> subCategories) { this.subCategories = subCategories; }
-
-    // --- Các Getter và Setter---
 
     public int getCategory_id() {
         return category_id;
     }
+
     public void setCategory_id(int category_id) {
         this.category_id = category_id;
     }
+
     public String getCategory_name() {
         return category_name;
     }
+
     public void setCategory_name(String category_name) {
         this.category_name = category_name;
     }
-    public String getDescription() {
-        return description;
+
+    @Override
+    public String toString() {
+        return category_name;
     }
-    public void setDescription(String description) {
-        this.description = description;
-    }
-    public int getParent_id() {
-        return parent_id;
-    }
-    public void setParent_id(int parent_id) {
-        this.parent_id = parent_id;
-    }
-    public String getGroup_name() {
-        return group_name;
-    }
-    public void setGroup_name(String group_name) {
-        this.group_name = group_name;
-    }
+
+    public List<Brand> getBrands() { return brands;   }
+
+    public void setBrands(List<Brand> brands) {   this.brands = brands;    }
+
+    public List<Attribute> getAttributes() {     return attributes;   }
+
+    public void setAttributes(List<Attribute> attributes) {        this.attributes = attributes;    }
 }

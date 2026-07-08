@@ -1,5 +1,7 @@
 package model;
 
+import java.sql.Timestamp;
+
 public class User {
     // 1. Khai báo các biến
     private int user_id;
@@ -11,12 +13,18 @@ public class User {
     private String address;
     private int role_id;
     private int status_usr;
+    private Timestamp created_at;
+
 
     // 2. Constructor rỗng
+
     public User() {
     }
 
-    // 3. Constructor đầy đủ 9 tham số
+
+    // 3. Constructor đầy đủ tham số
+
+
     public User(int user_id, String username, String password, String fullname, String email, String phone, String address, int role_id, int status_usr) {
         this.user_id = user_id;
         this.username = username;
@@ -27,6 +35,7 @@ public class User {
         this.address = address;
         this.role_id = role_id;
         this.status_usr = status_usr;
+        this.created_at = created_at;
     }
 
     // 4. Các hàm Getter và Setter
@@ -101,4 +110,8 @@ public class User {
     public void setStatus_usr(int status_usr) {
         this.status_usr = status_usr;
     }
+
+    public Timestamp getCreated_at() {return created_at; }
+
+    public void setCreated_at(Timestamp created_at) {this.created_at = created_at;  }
 }

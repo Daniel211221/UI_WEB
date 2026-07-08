@@ -1,6 +1,8 @@
 package filter;
 
 import dal.CategoryDAO;
+import dal.BrandDAO;
+import dal.AttributeDAO;
 import jakarta.servlet.http.HttpSession;
 import model.Category;
 import jakarta.servlet.*;
@@ -17,27 +19,34 @@ public class CategoryFilter implements Filter {
             throws IOException, ServletException {
 
         HttpServletRequest req = (HttpServletRequest) request;
-        HttpSession session = req.getSession(); // Lấy session
+        HttpSession session = req.getSession();
 
-        // Kiểm tra xem trong Session đã có danh sách danh mục chưa
         List<Category> listC = (List<Category>) session.getAttribute("listC");
 
+        // Nếu Session chưa có danh mục, tiến hành nạp cấu trúc mới
         if (listC == null || listC.isEmpty()) {
             try {
                 CategoryDAO dao = new CategoryDAO();
-                listC = dao.getMenuCategories();
+                BrandDAO brandDAO = new BrandDAO();
+                AttributeDAO attrDAO = new AttributeDAO();
 
-                // Lưu vào Session để dùng lâu dài cho toàn bộ các trang (.jsp, Servlet,...)
+                // 1. Lấy toàn bộ danh mục cha gốc (Laptop, Điện thoại...)
+                listC = dao.getAll();
+
+                // 2. Điền dữ liệu Brands và Attributes tương ứng vào từng Danh mục
+                for (Category c : listC) {
+                    c.setBrands(brandDAO.getBrandsByCategory(c.getCategory_id()));
+                    c.setAttributes(attrDAO.getAttributesByCategory(c.getCategory_id()));
+                }
+
                 session.setAttribute("listC", listC);
-                System.out.println("Filter: Đã tải danh mục mới và lưu vào Session.");
+                System.out.println("Filter: Đã khởi tạo cấu trúc Menu (Cate -> Brand & Attribute) thành công.");
             } catch (Exception e) {
                 e.printStackTrace();
             }
         }
 
-        // Vẫn set vào Request để đảm bảo tương thích với code hiện tại ở header.jsp
         req.setAttribute("listC", listC);
-
         chain.doFilter(request, response);
     }
 
