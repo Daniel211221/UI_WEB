@@ -9,19 +9,25 @@
         border-top: 3px solid #0d6efd; /* Thêm đường kẻ xanh */
     }
     .custom-footer h5 {
-        color: #ffffff;
+        color: rgba(255, 255, 255, 0.7);
         font-weight: 600;
         margin-bottom: 25px;
         text-transform: uppercase;
-        font-size: 15px;
+        font-size: 13px;
         letter-spacing: 1px;
     }
     .custom-footer a {
-        color: #adb5bd;
-        text-decoration: none;
-        transition: all 0.3s ease;
-        display: inline-block;
-        margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            color: #adb5bd;
+            text-decoration: none;
+            margin-bottom: 12px;
+            transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94); /* Hiệu ứng mượt hơn */
+    }
+    .custom-footer a:hover {
+            color: #ffffff !important;
+            transform: translateY(-3px) translateX(5px); /* Nổi lên và nhích sang phải */
+            text-shadow: 0 4px 8px rgba(13, 110, 253, 0.3);
     }
     .custom-footer a {
         display: flex; /* Sử dụng flex để icon và chữ luôn thẳng hàng */
@@ -32,9 +38,15 @@
         transition: all 0.3s ease;
     }
     .custom-footer .contact-info p {
-        margin-bottom: 12px;
-        display: flex;
-        align-items: center;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            transition: all 0.3s ease; /* Giúp hover chuyển động mượt hơn */
+    }
+    .custom-footer .contact-info p:hover {
+            color: #ffffff;
+            transform: translateY(-3px);
+            cursor: default;
     }
     .custom-footer .contact-info i {
         color: #0d6efd;
@@ -43,7 +55,12 @@
     }
     .custom-footer .social-icon {
         font-size: 1.2rem;
-        margin-right: 10px;
+        margin-right: 10px;ư
+        transition: all 0.3s ease;
+    }
+    .custom-footer a:hover .social-icon {
+            transform: scale(1.2);
+            filter: drop-shadow(0 0 5px rgba(255,255,255,0.2));
     }
 
     /* Dòng bản quyền */
@@ -56,7 +73,7 @@
 
         .footer-copyright p {
             margin-bottom: 0;
-            font-size: 14px;
+            font-size: 13px;
             color: #cccccc !important; /* Xám sáng - Đảm bảo nhìn rõ 100% */
             letter-spacing: 0.5px;
         }
@@ -71,7 +88,7 @@
     /* CSS cho bong bóng chat */
     .fab-wrapper-right {
         position: fixed;
-        top: 90%;
+        top: 85%;
         right: 20px;
         transform: translateY(-50%); /* Căn giữa */
         z-index: 9999;
@@ -82,15 +99,15 @@
 
     /* Nút chính */
     .fab-main-right {
-        width: 55px;
-        height: 55px;
+        width: 50px;
+        height: 50px;
         background: #0d6efd;
         border-radius: 50%;
         display: flex;
         align-items: center;
         justify-content: center;
         color: white;
-        font-size: 24px;
+        font-size: 20px;
         box-shadow: 0 4px 15px rgba(0,0,0,0.3);
         cursor: pointer;
         transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
@@ -187,7 +204,7 @@
         color: white;
         padding: 5px 15px;
         border-radius: 20px;
-        font-size: 14px;
+        font-size: 13px;
         font-weight: bold;
         white-space: nowrap;
         opacity: 0;
@@ -231,7 +248,7 @@
     /* Icon trắng sáng và nổi bật hơn */
     .fab-messenger i {
         color: #ffffff !important;
-        font-size: 24px !important; /* To hơn một chút */
+        font-size: 24px !important;
         filter: drop-shadow(0 0 2px rgba(0,0,0,0.2)); /* Tạo bóng đổ nhẹ để nổi icon */
     }
 
@@ -276,7 +293,7 @@
     .chat-label .text-red {
         color: #ff0000;
         font-weight: 800;
-        font-size: 13px;
+        font-size: 12px;
         text-transform: uppercase;
         white-space: nowrap;
     }
@@ -298,26 +315,26 @@
     <div class="container">
         <div class="row">
             <%-- CỘT 1: Thông tin Technomous --%>
-            <div class="col-lg-3 col-md-6 mb-4">
+            <div class="col-lg-3 col-md-6 mb-2">
                 <h5>Thông tin Technomous</h5>
                 <div class="d-flex flex-column">
-                    <a href="${pageContext.request.contextPath}/about"><i class="bi bi-chevron-right small me-1"></i> Về Technomous</a>
-                    <a href="${pageContext.request.contextPath}/privacy_policy"><i class="bi bi-chevron-right small me-1"></i> Chính sách bảo mật</a>
+                    <a href="${pageContext.request.contextPath}/about">Về Technomous</a>
+                    <a href="${pageContext.request.contextPath}/privacy_policy">Chính sách bảo mật</a>
                 </div>
             </div>
 
             <%-- CỘT 2: Hỗ trợ khách hàng --%>
-            <div class="col-lg-3 col-md-6 mb-4">
+            <div class="col-lg-3 col-md-6 mb-2">
                 <h5>Hỗ trợ khách hàng</h5>
                 <div class="d-flex flex-column">
-                    <a href="${pageContext.request.contextPath}/shopping_guide"><i class="bi bi-chevron-right small me-1"></i> Hướng dẫn mua online</a>
-                    <a href="${pageContext.request.contextPath}/installment_policy"><i class="bi bi-chevron-right small me-1"></i> Chính sách trả góp</a>
-                    <a href="${pageContext.request.contextPath}/repair_service"><i class="bi bi-chevron-right small me-1"></i> Dịch vụ sửa chữa</a>
+                    <a href="${pageContext.request.contextPath}/shopping_guide">Hướng dẫn mua online</a>
+                    <a href="${pageContext.request.contextPath}/installment_policy">Chính sách trả góp</a>
+                    <a href="${pageContext.request.contextPath}/repair_service">Dịch vụ sửa chữa</a>
                 </div>
             </div>
 
             <%-- CỘT 3: Cộng đồng Technomous --%>
-            <div class="col-lg-3 col-md-6 mb-4">
+            <div class="col-lg-3 col-md-6 mb-2">
                 <h5>Cộng đồng Technomous</h5>
                 <div class="d-flex flex-column">
                     <a href="https://www.facebook.com/profile.php?id=61570753198558" target="_blank"><i class="bi bi-facebook social-icon text-primary"></i> Facebook</a>
@@ -332,7 +349,7 @@
             </div>
 
             <%-- CỘT 4: Thông tin liên hệ --%>
-            <div class="col-lg-3 col-md-6 mb-4 contact-info">
+            <div class="col-lg-3 col-md-6 mb-2 contact-info">
                 <h5>Thông tin liên hệ</h5>
                 <p><i class="bi bi-envelope-fill"></i> technomous.coop@gmail.com</p>
                 <p><i class="bi bi-telephone-fill"></i> 0912 216 427</p>
@@ -374,7 +391,7 @@
 
                 <div class="modal-body text-center p-4">
                     <p class="mb-3 text-muted" style="font-size: 0.9rem;">Quét mã QR bằng ứng dụng Zalo để được tư vấn nhanh nhất.</p>
-                    <img src="${pageContext.request.contextPath}/images/zalo_qr.png" alt="Zalo QR Code" class="img-fluid rounded shadow-sm" style="max-width: 180px;">
+                    <img src="${pageContext.request.contextPath}/images/zalo_qr/zalo_qr.png" alt="Zalo QR Code" class="img-fluid rounded shadow-sm" style="max-width: 180px;">
                     <p class="mt-3 mb-0 fw-bold text-dark">Hotline: 0912 216 427</p>
                 </div>
             </div>

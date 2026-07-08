@@ -9,44 +9,15 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
     <style>
         body { min-height: 100vh; background-color: #f8f9fa; margin: 0; }
-
-        /* Đảm bảo khoảng cách với Sidebar (khớp với trang danh sách) */
-        .main-content {
-            margin-left: 250px;
-            padding: 30px;
-            min-height: 100vh;
-        }
-
+        .main-content { margin-left: 250px; padding: 30px; min-height: 100vh; }
         .card { border: none; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
-
-        .page-header {
-            background: white;
-            padding: 20px 30px;
-            margin: -30px -30px 30px -30px;
-            border-bottom: 1px solid #dee2e6;
-        }
-
-        .form-label { fw-bold: 600; color: #495057; }
-
-        /* Preview ảnh khi nhập link */
-        #imagePreview {
-            width: 100%;
-            max-height: 200px;
-            object-fit: cover;
-            border-radius: 10px;
-            display: none; /* Ẩn khi chưa có link */
-            margin-top: 10px;
-            border: 1px solid #dee2e6;
-        }
-
-        @media (max-width: 992px) {
-            .main-content { margin-left: 0; }
-        }
+        .page-header { background: white; padding: 20px 30px; margin: -30px -30px 30px -30px; border-bottom: 1px solid #dee2e6; }
+        #imagePreview { width: 100%; max-height: 250px; object-fit: cover; border-radius: 10px; display: none; margin-top: 10px; border: 1px solid #dee2e6; }
+        @media (max-width: 992px) { .main-content { margin-left: 0; } }
     </style>
 </head>
 <body>
 
-    <%-- SIDEBAR --%>
     <jsp:include page="/admin_layout/sidebar.jsp">
         <jsp:param name="active" value="slider" />
     </jsp:include>
@@ -65,23 +36,21 @@
             <div class="col-md-8 col-lg-6">
                 <div class="card">
                     <div class="card-body p-4">
-                        <form action="add-slider" method="POST">
+                        <form action="add-slider" method="POST" enctype="multipart/form-data">
 
                             <div class="mb-4">
                                 <label class="form-label fw-bold">Tiêu đề quảng cáo</label>
-                                <input type="text" name="title" class="form-control form-control-lg"
-                                       placeholder="Ví dụ: Siêu Sale Công Nghệ 4.4" required>
-                                <div class="form-text">Tiêu đề này sẽ hiển thị khi di chuột vào ảnh.</div>
+                                <input type="text" name="title" class="form-control"
+                                       placeholder="Ví dụ: Siêu sale mùa hè" required>
                             </div>
 
                             <div class="mb-4">
-                                <label class="form-label fw-bold">Đường dẫn hình ảnh (Image URL)</label>
+                                <label class="form-label fw-bold">Chọn hình ảnh từ máy tính</label>
                                 <div class="input-group">
-                                    <span class="input-group-text bg-light"><i class="bi bi-link-45deg"></i></span>
-                                    <input type="text" id="imageUrlInput" name="imageUrl" class="form-control"
-                                           placeholder="images/sliders/ten_anh.png" required>
+                                    <span class="input-group-text bg-light"><i class="bi bi-image"></i></span>
+                                    <input type="file" id="imageFileInput" name="imageFile" class="form-control" accept="image/*" required>
                                 </div>
-                                <div class="form-text">Bạn nên để ảnh trong thư mục images/sliders/ của dự án.</div>
+                                <div class="form-text">Ảnh sẽ được lưu tự động vào /images/sliders/</div>
 
                                 <div class="mt-3">
                                     <small class="text-muted d-block mb-1">Xem trước banner:</small>
@@ -101,7 +70,7 @@
                                     <div class="form-check">
                                         <input class="form-check-input" type="radio" name="status" id="status0" value="0">
                                         <label class="form-check-label" for="status0">
-                                            <span class="badge bg-secondary">Tạm ẩn (Lưu nháp)</span>
+                                            <span class="badge bg-secondary">Tạm ẩn</span>
                                         </label>
                                     </div>
                                 </div>
@@ -120,31 +89,24 @@
                 </div>
             </div>
         </div>
-
-        <div class="mt-5 text-center text-muted small">
-            © 2026 Technomous Admin - Hệ thống quản lý Banner chuyên nghiệp
-        </div>
     </div>
 
     <script>
-        const imageInput = document.getElementById('imageUrlInput');
+        const fileInput = document.getElementById('imageFileInput');
         const imagePreview = document.getElementById('imagePreview');
 
-        imageInput.addEventListener('input', function() {
-            if (this.value.trim() !== "") {
-                imagePreview.src = this.value;
-                imagePreview.style.display = 'block';
-            } else {
-                imagePreview.style.display = 'none';
+        fileInput.addEventListener('change', function() {
+            const file = this.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    imagePreview.src = e.target.result;
+                    imagePreview.style.display = 'block';
+                }
+                reader.readAsDataURL(file);
             }
         });
-
-        // Xử lý nếu ảnh lỗi không tìm thấy path
-        imagePreview.onerror = function() {
-            this.style.display = 'none';
-        };
     </script>
-
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

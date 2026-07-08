@@ -3,6 +3,11 @@
 
 <style>
     /* ===== RESET & CHUNG ===== */
+
+    .navbar-blue {
+        background-color: #007bff; /* Bootstrap primary blue */
+    }
+
     ul { list-style: none; margin: 0; padding: 0; }
 
     /* ===== DANH MỤC 3 CẤP (BẢN FIX HOVER & BÁM ĐỈNH) ===== */
@@ -126,7 +131,7 @@
     }
 </script>
 
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark py-2">
+<nav class="navbar navbar-expand-lg navbar-blue bg-blue py-2">
     <div class="container">
         <a class="navbar-brand fw-bold d-flex align-items-center" href="${pageContext.request.contextPath}/home">
             <img src="${pageContext.request.contextPath}/images/logo-1.png"
@@ -206,7 +211,7 @@
                 <c:when test="${not empty sessionScope.acc}">
                     <div class="user-nav-dropdown me-3">
                         <div class="user-nav-trigger d-flex align-items-center">
-                            <i class="bi bi-person-circle fs-5 me-2"></i>
+                            <i class="bi bi-person-circle fs-5 me-2 text-warning"></i>
                             <span class="fw-bold">
                                 ${not empty sessionScope.acc.fullname ? sessionScope.acc.fullname : sessionScope.acc.username}
                             </span>
@@ -229,7 +234,7 @@
                 <c:otherwise>
                     <a href="${pageContext.request.contextPath}/login.jsp" class="user-nav-trigger me-3 text-decoration-none">
                         <div class="user-icon-circle">
-                            <i class="bi bi-person"></i>
+                            <i class="bi bi-person text-warning"></i>
                         </div>
                     </a>
                 </c:otherwise>

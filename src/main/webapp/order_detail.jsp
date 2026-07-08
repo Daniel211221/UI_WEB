@@ -97,4 +97,5 @@
             </div>
         </div>
     </body>
+    <jsp:include page="layout/footer.jsp" />
 </html>

@@ -84,6 +84,12 @@
           flex-direction: column;
       }
 
+      .product-card:hover {
+                transform: translateY(-4px);
+                box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+                border-color: #ccc;
+            }
+
 
       .product-card img {
           height: 140px; /* Giảm từ 160px xuống 140px */
@@ -101,6 +107,7 @@
 
 
       .product-card h6 {
+          color: #4a4a4a;
           height: 2rem;
           font-size: 0.85rem;
           line-height: 1rem;

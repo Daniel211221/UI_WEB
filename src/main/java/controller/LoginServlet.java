@@ -29,23 +29,26 @@ public class LoginServlet extends HttpServlet {
 
         // 3. Xử lý kết quả
         if (account == null) {
-            // Đăng nhập THẤT BẠI: Ném lỗi về lại trang login
+            // Đăng nhập THẤT BẠI: Sai user hoặc pass
             request.setAttribute("error", "Tên đăng nhập hoặc mật khẩu không đúng!");
             request.getRequestDispatcher("login.jsp").forward(request, response);
         } else {
-            // Đăng nhập THÀNH CÔNG: Cấp Session
+            // KIỂM TRA TRẠNG THÁI TÀI KHOẢN (0 là bị khóa, 1 là hoạt động)
+            if (account.getStatus_usr() == 0) {
+                // Nếu trạng thái là 0, ném lỗi về trang login và không cấp Session
+                request.setAttribute("error", "Tài khoản của bạn đã bị khóa. Vui lòng liên hệ Admin!");
+                request.getRequestDispatcher("login.jsp").forward(request, response);
+                return;
+            }
+
+            // Nếu vượt qua bước kiểm tra trên -> Đăng nhập THÀNH CÔNG
             HttpSession session = request.getSession();
             session.setAttribute("acc", account);
 
-            // --- PHẦN BỔ SUNG: Nạp lại giỏ hàng từ SQL ---
             dal.CartDAO cdao = new dal.CartDAO();
             model.Cart cart = cdao.getCartFromSql(account.getUser_id());
-
-            // Đưa giỏ hàng vào Session để các trang JSP khác hiển thị được
             session.setAttribute("cart", cart);
             session.setAttribute("cartSize", cart.getItems().size());
-            // --------------------------------------------
-
             session.setAttribute("successMsg", "Đăng nhập thành công! Chào mừng " + account.getUsername());
             response.sendRedirect("home");
         }

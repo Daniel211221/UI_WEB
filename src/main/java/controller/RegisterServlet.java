@@ -23,11 +23,9 @@ public class RegisterServlet extends HttpServlet {
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
 
-        // Ép kiểu UTF-8 để nhận Tiếng Việt (Họ tên, Địa chỉ) không bị lỗi font
         request.setCharacterEncoding("UTF-8");
         response.setCharacterEncoding("UTF-8");
 
-        // Lấy toàn bộ 7 mảnh dữ liệu từ Form gửi lên
         String fullname = request.getParameter("fullname");
         String email = request.getParameter("email");
         String phone = request.getParameter("phone");
@@ -36,46 +34,50 @@ public class RegisterServlet extends HttpServlet {
         String password = request.getParameter("password");
         String confirm_password = request.getParameter("confirm_password");
 
-        // Gửi ngược lại JSP để điền vào thuộc tính 'value'
         request.setAttribute("fullname", fullname);
         request.setAttribute("email", email);
         request.setAttribute("phone", phone);
         request.setAttribute("address", address);
         request.setAttribute("username", username);
-        // Chú ý: TUYỆT ĐỐI KHÔNG gửi ngược lại password để bảo mật
 
         boolean hasError = false;
 
-        // Bắt lỗi Mật khẩu
+        // 1. Kiểm tra độ dài Username
+        if (username == null || username.trim().length() < 8) {
+            request.setAttribute("errorUser", "❌ Tên đăng nhập phải dài từ 8 ký tự trở lên!");
+            hasError = true;
+        }
+
+        // 2. Bắt lỗi Mật khẩu không khớp
         if (!password.equals(confirm_password)) {
             request.setAttribute("errorPass", "❌ Mật khẩu xác nhận không khớp!");
             hasError = true;
         }
 
-        // Bắt lỗi Trùng lặp
-        UserDAO dao = new UserDAO();
-        if (dao.checkAccountExist(username, email)) {
-            request.setAttribute("errorUser", "❌ Tên đăng nhập hoặc Email đã được sử dụng!");
-            hasError = true;
-        }
-
-        // Nếu có BẤT KỲ lỗi nào, dừng lại và trả về form ngay
-        if (hasError) {
-            request.getRequestDispatcher("register.jsp").forward(request, response);
-            return;
-        }
-
-        // Vượt qua mọi rào chắn -> Lệnh cho Database lưu tài khoản mới này lại
-        dao.register(username, password, fullname, email, phone, address);
-
-        // Kiểm tra mật khẩu bằng Regex ở Java
+        // 3. Kiểm tra mật khẩu bằng Regex
         String passwordPattern = "^(?=.*[0-9])(?=.*[!@#$%^&*])[a-zA-Z0-9!@#$%^&*]{8,}$";
         if (!password.matches(passwordPattern)) {
             request.setAttribute("errorPass", "❌ Mật khẩu phải từ 8 ký tự, có số và ký tự đặc biệt!");
             hasError = true;
         }
 
-        // Thành công! Báo ra màn hình (Xóa sạch dữ liệu cũ để form trống trải)
+        // 4. Bắt lỗi trùng lặp
+        UserDAO dao = new UserDAO();
+        if (!hasError && dao.checkAccountExist(username, email)) {
+            request.setAttribute("errorUser", "❌ Tên đăng nhập hoặc Email đã được sử dụng!");
+            hasError = true;
+        }
+
+        // 5. Nếu có lỗi, dừng lại và trả về form ngay
+        if (hasError) {
+            request.getRequestDispatcher("register.jsp").forward(request, response);
+            return;
+        }
+
+        // 6. Thực hiện lưu vào Database
+        dao.register(username, password, fullname, email, phone, address);
+
+        // Thành công
         request.setAttribute("message", "🎉 Đăng ký thành công! Vui lòng nhấn vào 'Đăng nhập ngay' ở bên dưới.");
         request.getRequestDispatcher("register.jsp").forward(request, response);
     }
