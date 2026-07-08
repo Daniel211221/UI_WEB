@@ -1,6 +1,8 @@
+
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
+
 
 <!DOCTYPE html>
 <html lang="vi">
@@ -173,7 +175,9 @@
 </head>
 <body>
 
+
 <jsp:include page="layout/header.jsp" />
+
 
 <%-- BREADCRUMB --%>
 <c:if test="${not empty param.cateID}">
@@ -212,56 +216,84 @@
                         </div>
                         <div class="row g-3">
                             <c:forEach items="${data}" var="p">
-                                <div class="col-lg-3 col-md-4 col-sm-6">
-                                    <div class="card product-card p-2 position-relative">
-                                        <c:if test="${p.discount_percent > 0}"><span class="sale-badge">-${p.discount_percent}%</span></c:if>
-                                        <img src="${pageContext.request.contextPath}/${p.image_url}" alt="${p.product_name}">
-                                        <div class="card-body px-1 py-2">
-                                            <h6 class="fw-bold small mb-2" style="height: 2.4rem; overflow: hidden;">${p.product_name}</h6>
-                                            <p class="price mb-2">
-                                                <c:choose>
-                                                    <c:when test="${p.discount_percent > 0}">
-                                                        <fmt:formatNumber value="${p.price * (1 - p.discount_percent/100)}" pattern="#,###" />đ
-
-                                                        <span class="old-price ml-1"><fmt:formatNumber value="${p.price}" pattern="#,###" />đ</span>
-                                                    </c:when>
-                                                    <c:otherwise>
-                                                        <fmt:formatNumber value="${p.price}" pattern="#,###" />đ
-                                                    </c:otherwise>
-                                                </c:choose>
-                                            </p>
-                                            <div class="d-flex gap-1">
-                                                <a href="detail?pid=${p.product_id}" class="btn btn-outline-danger btn-sm flex-grow-1" style="font-size: 0.75rem;">Chi tiết</a>
-                                                <a href="javascript:void(0);" onclick="addToCartAsync('${p.product_id}')" class="btn btn-danger btn-sm"><i class="bi bi-cart-plus"></i></a>
+                                <c:if test="${not empty p && not empty p.product_id}">
+                                    <div class="col-lg-3 col-md-4 col-sm-6">
+                                        <div class="card product-card p-2 position-relative">
+                                            <c:if test="${p.discount_percent > 0}"><span class="sale-badge">-${p.discount_percent}%</span></c:if>
+                                            <img src="${pageContext.request.contextPath}/${not empty p.image_url ? p.image_url : ''}" alt="${p.product_name}">
+                                            <div class="card-body px-1 py-2">
+                                                <h6 class="fw-bold small mb-2" style="height: 2.4rem; overflow: hidden;">${p.product_name}</h6>
+                                                <p class="price mb-2">
+                                                    <c:choose>
+                                                        <c:when test="${p.discount_percent > 0}">
+                                                            <fmt:formatNumber value="${p.price * (1 - p.discount_percent/100)}" pattern="#,###" />đ
+                                                            <span class="old-price ml-1"><fmt:formatNumber value="${p.price}" pattern="#,###" />đ</span>
+                                                        </c:when>
+                                                        <c:otherwise>
+                                                            <fmt:formatNumber value="${p.price}" pattern="#,###" />đ
+                                                        </c:otherwise>
+                                                    </c:choose>
+                                                </p>
+                                                <div class="d-flex gap-1">
+                                                    <a href="${pageContext.request.contextPath}/detail?pid=${p.product_id}" class="btn btn-outline-danger btn-sm flex-grow-1" style="font-size: 0.75rem;">Chi tiết</a>
+                                                    <a href="javascript:void(0);" onclick="addToCartAsync('${p.product_id}')" class="btn btn-danger btn-sm"><i class="bi bi-cart-plus"></i></a>
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
-                                </div>
+                                </c:if>
                             </c:forEach>
                         </div>
 
-                        <%-- SỬA LỖI PHÂN TRANG CHO CATEGORY (Đồng bộ với Search nếu có) --%>
                         <div class="pagination">
-                            <c:forEach begin="1" end="${endP}" var="i">
-                                <c:url var="pagingUrl" value="home">
-                                    <c:param name="index" value="${i}"/>
-                                    <c:param name="cateID" value="${param.cateID}"/>
-                                    <c:if test="${not empty txtSearch}"><c:param name="txt" value="${txtSearch}"/></c:if>
-                                </c:url>
-                                <a href="${pagingUrl}" class="${tag == i ? 'active' : ''}">${i}</a>
+                            <%-- Tạo sẵn 1 đường dẫn cơ sở bằng c:url để tự sinh /UIWeb --%>
+                            <c:url var="basePagingUrl" value="/home">
+                                <c:if test="${not empty param.cateID}"><c:param name="cateID" value="${param.cateID}" /></c:if>
+                                <c:if test="${not empty param.brandId}"><c:param name="brandId" value="${param.brandId}" /></c:if>
+                                <c:if test="${not empty param.attributeId}"><c:param name="attributeId" value="${param.attributeId}" /></c:if>
+                                <c:if test="${not empty txtSearch}"><c:param name="txtSearch" value="${txtSearch}" /></c:if>
+                            </c:url>
+
+                            <%-- Nút về trang đầu --%>
+                            <c:if test="${tag > 1}">
+                                <a href="${basePagingUrl}?index=1">&laquo;</a>
+                            </c:if>
+
+                            <%-- Nút lùi 1 trang --%>
+                            <c:if test="${tag > 1}">
+                                <a href="${basePagingUrl}?index=${tag-1}">&lsaquo;</a>
+                            </c:if>
+
+                            <%-- Các nút số trang cụ thể --%>
+                            <c:forEach begin="${tag-2 > 0 ? tag-2 : 1}"
+                                       end="${tag+2 < endP ? tag+2 : endP}"
+                                       var="i">
+                                <a href="${basePagingUrl}?index=${i}" class="${tag == i ? 'active' : ''}">
+                                    ${i}
+                                </a>
                             </c:forEach>
+
+                            <%-- Nút tiến 1 trang --%>
+                            <c:if test="${tag < endP}">
+                                <a href="${basePagingUrl}?index=${tag+1}">&rsaquo;</a>
+                            </c:if>
+
+                            <%-- Nút đến trang cuối --%>
+                            <c:if test="${tag < endP}">
+                                <a href="${basePagingUrl}?index=${endP}">&raquo;</a>
+                            </c:if>
                         </div>
                     </div>
                 </c:when>
 
                 <%-- TRƯỜNG HỢP 2: TRANG CHỦ HOẶC TÌM KIẾM --%>
                 <c:otherwise>
-                    <%-- Chỉ hiện Slider và Khuyến mãi ở Trang 1 và khi không Search --%>
                     <c:if test="${tag == 1 && empty txtSearch}">
+                        <%-- SLIDER --%>
                         <div class="swiper mainSwiper shadow-sm">
                             <div class="swiper-wrapper">
                                 <c:forEach items="${listSlider}" var="s">
-                                    <c:if test="${s.status_slider == 1}">
+                                    <c:if test="${not empty s && s.status_slider == 1}">
                                         <div class="swiper-slide"><img src="${pageContext.request.contextPath}/${s.image_url}" alt="${s.title}"></div>
                                     </c:if>
                                 </c:forEach>
@@ -271,37 +303,39 @@
                             <div class="swiper-button-prev"></div>
                         </div>
 
-                        <c:if test="${showFeatured}">
+                        <%-- SẢN PHẨM NỔI BẬT --%>
+                        <c:if test="${showFeatured && not empty listFeatured}">
                             <div class="p-3 bg-white mt-2">
                                 <div class="category-header mb-2"><h4 class="fw-bold text-uppercase m-0">Sản phẩm nổi bật</h4></div>
                                 <div class="swiper swiper-container-common">
                                     <div class="swiper-wrapper">
                                         <c:forEach items="${listFeatured}" var="p">
-                                            <div class="swiper-slide">
-                                                <div class="card product-card p-2 position-relative">
-                                                    <c:if test="${p.discount_percent > 0}"><span class="sale-badge">-${p.discount_percent}%</span></c:if>
-                                                    <img src="${pageContext.request.contextPath}/${p.image_url}" alt="${p.product_name}">
-                                                    <div class="card-body px-1 py-2">
-                                                        <h6 class="fw-bold small mb-2" style="height: 2.4rem; overflow: hidden;">${p.product_name}</h6>
-                                                        <p class="price mb-2">
-                                                            <c:choose>
-                                                                <c:when test="${p.discount_percent > 0}">
-                                                                    <fmt:formatNumber value="${p.price * (1 - p.discount_percent/100)}" pattern="#,###" />đ
-
-                                                                    <span class="old-price ml-1"><fmt:formatNumber value="${p.price}" pattern="#,###" />đ</span>
-                                                                </c:when>
-                                                                <c:otherwise>
-                                                                    <fmt:formatNumber value="${p.price}" pattern="#,###" />đ
-                                                                </c:otherwise>
-                                                            </c:choose>
-                                                        </p>
-                                                        <div class="d-flex gap-1">
-                                                            <a href="detail?pid=${p.product_id}" class="btn btn-outline-danger btn-sm flex-grow-1" style="font-size: 0.75rem;">Chi tiết</a>
-                                                            <a href="javascript:void(0);" onclick="addToCartAsync('${p.product_id}')" class="btn btn-danger btn-sm"><i class="bi bi-cart-plus"></i></a>
+                                            <c:if test="${not empty p && not empty p.product_id}">
+                                                <div class="swiper-slide">
+                                                    <div class="card product-card p-2 position-relative">
+                                                        <c:if test="${p.discount_percent > 0}"><span class="sale-badge">-${p.discount_percent}%</span></c:if>
+                                                        <img src="${pageContext.request.contextPath}/${not empty p.image_url ? p.image_url : ''}" alt="${p.product_name}">
+                                                        <div class="card-body px-1 py-2">
+                                                            <h6 class="fw-bold small mb-2" style="height: 2.4rem; overflow: hidden;">${p.product_name}</h6>
+                                                            <p class="price mb-2">
+                                                                <c:choose>
+                                                                    <c:when test="${p.discount_percent > 0}">
+                                                                        <fmt:formatNumber value="${p.price * (1 - p.discount_percent/100)}" pattern="#,###" />đ
+                                                                        <span class="old-price ml-1"><fmt:formatNumber value="${p.price}" pattern="#,###" />đ</span>
+                                                                    </c:when>
+                                                                    <c:otherwise>
+                                                                        <fmt:formatNumber value="${p.price}" pattern="#,###" />đ
+                                                                    </c:otherwise>
+                                                                </c:choose>
+                                                            </p>
+                                                            <div class="d-flex gap-1">
+                                                                <a href="${pageContext.request.contextPath}/detail?pid=${p.product_id}" class="btn btn-outline-danger btn-sm flex-grow-1" style="font-size: 0.75rem;">Chi tiết</a>
+                                                                <a href="javascript:void(0);" onclick="addToCartAsync('${p.product_id}')" class="btn btn-danger btn-sm"><i class="bi bi-cart-plus"></i></a>
+                                                            </div>
                                                         </div>
                                                     </div>
                                                 </div>
-                                            </div>
+                                            </c:if>
                                         </c:forEach>
                                     </div>
                                     <div class="swiper-button-next"></div><div class="swiper-button-prev"></div>
@@ -309,6 +343,7 @@
                             </div>
                         </c:if>
 
+                        <%-- KHUYẾN MÃI HOT --%>
                         <c:if test="${not empty listDiscounted}">
                             <div class="p-3 bg-white mt-2">
                                 <div class="category-header mb-2">
@@ -317,31 +352,32 @@
                                 <div class="swiper swiper-container-common">
                                     <div class="swiper-wrapper">
                                         <c:forEach items="${listDiscounted}" var="p">
-                                            <div class="swiper-slide">
-                                                <div class="card product-card p-2 position-relative">
-                                                    <span class="sale-badge">-${p.discount_percent}%</span>
-                                                    <img src="${p.image_url}" alt="${p.product_name}">
-                                                    <div class="card-body px-1 py-2">
-                                                        <h6 class="fw-bold small mb-2" style="height: 2.4rem; overflow: hidden;">${p.product_name}</h6>
-                                                        <p class="price mb-2">
-                                                            <c:choose>
-                                                                <c:when test="${p.discount_percent > 0}">
-                                                                    <fmt:formatNumber value="${p.price * (1 - p.discount_percent/100)}" pattern="#,###" />đ
-
-                                                                    <span class="old-price ml-1"><fmt:formatNumber value="${p.price}" pattern="#,###" />đ</span>
-                                                                </c:when>
-                                                                <c:otherwise>
-                                                                    <fmt:formatNumber value="${p.price}" pattern="#,###" />đ
-                                                                </c:otherwise>
-                                                            </c:choose>
-                                                        </p>
-                                                        <div class="d-flex gap-1">
-                                                            <a href="detail?pid=${p.product_id}" class="btn btn-outline-danger btn-sm flex-grow-1" style="font-size: 0.75rem;">Chi tiết</a>
-                                                            <a href="javascript:void(0);" onclick="addToCartAsync('${p.product_id}')" class="btn btn-danger btn-sm"><i class="bi bi-cart-plus"></i></a>
+                                            <c:if test="${not empty p && not empty p.product_id}">
+                                                <div class="swiper-slide">
+                                                    <div class="card product-card p-2 position-relative">
+                                                        <span class="sale-badge">-${p.discount_percent}%</span>
+                                                        <img src="${pageContext.request.contextPath}/${not empty p.image_url ? p.image_url : ''}" alt="${p.product_name}">
+                                                        <div class="card-body px-1 py-2">
+                                                            <h6 class="fw-bold small mb-2" style="height: 2.4rem; overflow: hidden;">${p.product_name}</h6>
+                                                            <p class="price mb-2">
+                                                                <c:choose>
+                                                                    <c:when test="${p.discount_percent > 0}">
+                                                                        <fmt:formatNumber value="${p.price * (1 - p.discount_percent/100)}" pattern="#,###" />đ
+                                                                        <span class="old-price ml-1"><fmt:formatNumber value="${p.price}" pattern="#,###" />đ</span>
+                                                                    </c:when>
+                                                                    <c:otherwise>
+                                                                        <fmt:formatNumber value="${p.price}" pattern="#,###" />đ
+                                                                    </c:otherwise>
+                                                                </c:choose>
+                                                            </p>
+                                                            <div class="d-flex gap-1">
+                                                                <a href="${pageContext.request.contextPath}/detail?pid=${p.product_id}" class="btn btn-outline-danger btn-sm flex-grow-1" style="font-size: 0.75rem;">Chi tiết</a>
+                                                                <a href="javascript:void(0);" onclick="addToCartAsync('${p.product_id}')" class="btn btn-danger btn-sm"><i class="bi bi-cart-plus"></i></a>
+                                                            </div>
                                                         </div>
                                                     </div>
                                                 </div>
-                                            </div>
+                                            </c:if>
                                         </c:forEach>
                                     </div>
                                     <div class="swiper-button-next"></div><div class="swiper-button-prev"></div>
@@ -350,7 +386,7 @@
                         </c:if>
                     </c:if>
 
-                    <%-- LUÔN HIỂN THỊ DANH SÁCH SẢN PHẨM CHÍNH --%>
+                    <%-- TẤT CẢ SẢN PHẨM CHÍNH --%>
                     <div class="p-3 bg-white mt-2 mb-4">
                         <div class="section-title">
                             <h4 class="fw-bold text-uppercase m-0">
@@ -362,52 +398,72 @@
                         </div>
                         <div class="all-products-grid">
                             <c:forEach items="${data}" var="p">
-                                <div class="card product-card p-2 position-relative">
-                                    <c:if test="${p.discount_percent > 0}"><span class="sale-badge">-${p.discount_percent}%</span></c:if>
-                                    <img src="${pageContext.request.contextPath}/${p.image_url}" alt="${p.product_name}">
-                                    <div class="card-body px-1 py-2">
-                                        <h6 class="fw-bold small mb-2" style="height: 2.4rem; overflow: hidden;">${p.product_name}</h6>
-                                        <p class="price mb-2">
-                                            <c:choose>
-                                                <c:when test="${p.discount_percent > 0}">
-                                                    <fmt:formatNumber value="${p.price * (1 - p.discount_percent/100)}" pattern="#,###" />đ
-
-                                                    <span class="old-price ml-1"><fmt:formatNumber value="${p.price}" pattern="#,###" />đ</span>
-                                                </c:when>
-                                                <c:otherwise>
-                                                    <fmt:formatNumber value="${p.price}" pattern="#,###" />đ
-                                                </c:otherwise>
-                                            </c:choose>
-                                        </p>
-                                        <div class="d-flex gap-1">
-                                            <a href="detail?pid=${p.product_id}" class="btn btn-outline-danger btn-sm flex-grow-1" style="font-size: 0.75rem;">Chi tiết</a>
-                                            <a href="javascript:void(0);" onclick="addToCartAsync('${p.product_id}')" class="btn btn-danger btn-sm"><i class="bi bi-cart-plus"></i></a>
+                                <c:if test="${not empty p && not empty p.product_id}">
+                                    <div class="card product-card p-2 position-relative">
+                                        <c:if test="${p.discount_percent > 0}"><span class="sale-badge">-${p.discount_percent}%</span></c:if>
+                                        <img src="${pageContext.request.contextPath}/${not empty p.image_url ? p.image_url : ''}" alt="${p.product_name}">
+                                        <div class="card-body px-1 py-2">
+                                            <h6 class="fw-bold small mb-2" style="height: 2.4rem; overflow: hidden;">${p.product_name}</h6>
+                                            <p class="price mb-2">
+                                                <c:choose>
+                                                    <c:when test="${p.discount_percent > 0}">
+                                                        <fmt:formatNumber value="${p.price * (1 - p.discount_percent/100)}" pattern="#,###" />đ
+                                                        <span class="old-price ml-1"><fmt:formatNumber value="${p.price}" pattern="#,###" />đ</span>
+                                                    </c:when>
+                                                    <c:otherwise>
+                                                        <fmt:formatNumber value="${p.price}" pattern="#,###" />đ
+                                                    </c:otherwise>
+                                                </c:choose>
+                                            </p>
+                                            <div class="d-flex gap-1">
+                                                <a href="${pageContext.request.contextPath}/detail?pid=${p.product_id}" class="btn btn-outline-danger btn-sm flex-grow-1" style="font-size: 0.75rem;">Chi tiết</a>
+                                                <a href="javascript:void(0);" onclick="addToCartAsync('${p.product_id}')" class="btn btn-danger btn-sm"><i class="bi bi-cart-plus"></i></a>
+                                            </div>
                                         </div>
                                     </div>
-                                </div>
+                                </c:if>
                             </c:forEach>
                         </div>
 
                         <div class="pagination">
-                            <c:forEach begin="1" end="${endP}" var="i">
-                                <%-- Link luôn trỏ về home --%>
-                                <c:url var="pagingUrl" value="home">
-                                    <c:param name="index" value="${i}"/>
+                            <%-- Tạo sẵn 1 đường dẫn cơ sở bằng c:url để tự sinh /UIWeb --%>
+                            <c:url var="basePagingUrl" value="/home">
+                                <c:if test="${not empty param.cateID}"><c:param name="cateID" value="${param.cateID}" /></c:if>
+                                <c:if test="${not empty param.brandId}"><c:param name="brandId" value="${param.brandId}" /></c:if>
+                                <c:if test="${not empty param.attributeId}"><c:param name="attributeId" value="${param.attributeId}" /></c:if>
+                                <c:if test="${not empty txtSearch}"><c:param name="txtSearch" value="${txtSearch}" /></c:if>
+                            </c:url>
 
-                                    <%-- Nếu đang có từ khóa search, phải gắn nó vào URL phân trang --%>
-                                    <c:if test="${not empty txtSearch}">
-                                        <c:param name="txtSearch" value="${txtSearch}"/>
-                                    </c:if>
+                            <%-- Nút về trang đầu --%>
+                            <c:if test="${tag > 1}">
+                                <a href="${basePagingUrl}?index=1">&laquo;</a>
+                            </c:if>
 
-                                    <%-- Nếu đang ở category, gắn cateID vào --%>
-                                    <c:if test="${not empty param.cateID}">
-                                        <c:param name="cateID" value="${param.cateID}"/>
-                                    </c:if>
-                                </c:url>
+                            <%-- Nút lùi 1 trang --%>
+                            <c:if test="${tag > 1}">
+                                <a href="${basePagingUrl}?index=${tag-1}">&lsaquo;</a>
+                            </c:if>
 
-                                <a href="${pagingUrl}" class="${tag == i ? 'active' : ''}">${i}</a>
+                            <%-- Các nút số trang cụ thể --%>
+                            <c:forEach begin="${tag-2 > 0 ? tag-2 : 1}"
+                                       end="${tag+2 < endP ? tag+2 : endP}"
+                                       var="i">
+                                <a href="${basePagingUrl}?index=${i}" class="${tag == i ? 'active' : ''}">
+                                    ${i}
+                                </a>
                             </c:forEach>
+
+                            <%-- Nút tiến 1 trang --%>
+                            <c:if test="${tag < endP}">
+                                <a href="${basePagingUrl}?index=${tag+1}">&rsaquo;</a>
+                            </c:if>
+
+                            <%-- Nút đến trang cuối --%>
+                            <c:if test="${tag < endP}">
+                                <a href="${basePagingUrl}?index=${endP}">&raquo;</a>
+                            </c:if>
                         </div>
+
                     </div>
                 </c:otherwise>
             </c:choose>

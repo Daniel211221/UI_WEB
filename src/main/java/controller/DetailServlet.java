@@ -32,25 +32,18 @@ public class DetailServlet extends HttpServlet {
             Product p = pdao.getProductById(id);
 
             if (p != null) {
-                // 2. Lấy danh sách ảnh phụ của sản phẩm
+
                 List<String> productImages = pdao.getProductImages(id);
                 request.setAttribute("productImages", productImages);
 
-                // --- PHẦN QUAN TRỌNG: LẤY BREADCRUMB ĐA CẤP ---
-                // Gọi hàm getAncestors để lấy từ Cha cao nhất -> Cấp hiện tại
-                List<Category> breadcrumbList = cdao.getAncestors(p.getCategory_id());
-                request.setAttribute("breadcrumbList", breadcrumbList);
-
-                // 4. Lấy danh sách sản phẩm tương tự
-                List<Product> listRelated = pdao.getRelatedProducts(p.getCategory_id(), id);
-
-                // Đẩy các dữ liệu còn lại sang JSP
-                request.setAttribute("detail", p);
-                request.setAttribute("listRelated", listRelated);
-
-                // Giữ lại currCate nếu các phần khác trong JSP của bạn vẫn đang dùng nó
                 Category currCate = cdao.getCategoryById(p.getCategory_id());
                 request.setAttribute("currCate", currCate);
+
+                List<Product> listRelated =
+                        pdao.getRelatedProducts(p.getCategory_id(), id);
+
+                request.setAttribute("detail", p);
+                request.setAttribute("listRelated", listRelated);
             }
 
         } catch (NumberFormatException e) {
@@ -58,7 +51,7 @@ public class DetailServlet extends HttpServlet {
         }
 
         // Luôn lấy menu để hiển thị header/sidebar
-        List<Category> listC = cdao.getMenuCategories();
+        List<Category> listC = cdao.getAll();
         request.setAttribute("listC", listC);
 
         request.getRequestDispatcher("detail.jsp").forward(request, response);

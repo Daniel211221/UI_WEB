@@ -1,6 +1,5 @@
 package dal;
 
-import model.Cart;
 import model.Item;
 import model.User;
 import model.Order;
@@ -218,7 +217,7 @@ public class OrderDAO extends DBContext {
                 o.setUser_id(rs.getInt("user_id"));
 
                 // Tạo đối tượng User và gán thông tin khách hàng
-                User u = new User();
+                User u = new User(rs.getInt("user_id"), rs.getString("username"), rs.getString("password"), rs.getString("fullname"), rs.getString("email"), rs.getString("phone"), rs.getString("address"), rs.getInt("role_id"), rs.getInt("status_usr"));
                 u.setUser_id(rs.getInt("user_id"));
                 u.setFullname(rs.getNString("fullname")); // Khớp với trường fullname bạn gửi
                 u.setEmail(rs.getString("email"));

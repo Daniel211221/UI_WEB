@@ -19,10 +19,12 @@ public class HomeServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-
+        System.out.println("===== HOME START =====");
         String txtSearch = request.getParameter("txtSearch");
         String cateID = request.getParameter("cateID");
         String indexPage = request.getParameter("index");
+        String brandId = request.getParameter("brandId");
+        String attributeId = request.getParameter("attributeId");
 
         if (indexPage == null || indexPage.isEmpty()) {
             indexPage = "1";
@@ -39,22 +41,29 @@ public class HomeServlet extends HttpServlet {
 
             // --- PHÂN LUỒNG LOGIC ---
             if (txtSearch != null && !txtSearch.isEmpty()) {
-                // 1. Xử lý khi người dùng SEARCH
                 list = dao.searchByNamePaging(txtSearch, index);
                 total = dao.countSearch(txtSearch);
-
-                // QUAN TRỌNG: Đẩy lại txtSearch ra request để JSP biết đang ở chế độ Search
                 request.setAttribute("txtSearch", txtSearch);
             }
+            // MỚI: Xử lý Lọc theo THƯƠNG HIỆU
+            else if (brandId != null && !brandId.isEmpty() && cateID != null) {
+                list = dao.getProductsByBrandAndCate(Integer.parseInt(brandId), Integer.parseInt(cateID), index);
+                total = dao.countTotalByBrandAndCate(Integer.parseInt(brandId), Integer.parseInt(cateID));
+                request.setAttribute("brandId", brandId);
+                request.setAttribute("cateID", cateID);
+            }
+            // MỚI: Xử lý Lọc theo NHU CẦU (Attribute)
+            else if (attributeId != null && !attributeId.isEmpty() && cateID != null) {
+                list = dao.getProductsByAttributeAndCate(Integer.parseInt(attributeId), Integer.parseInt(cateID), index);
+                total = dao.countTotalByAttributeAndCate(Integer.parseInt(attributeId), Integer.parseInt(cateID));
+                request.setAttribute("attributeId", attributeId);
+                request.setAttribute("cateID", cateID);
+            }
             else if (cateID != null && !cateID.isEmpty()) {
-                // 2. Trường hợp CATEGORY
-                list = dao.getProductsByCIDPaging(cateID, index); // Bạn cần tạo hàm này trong DAO
-                total = dao.countTotalByCategory(cateID);       // Bạn cần tạo hàm này trong DAO
-
-                int cId = Integer.parseInt(cateID);
-                request.setAttribute("breadcrumbList", cdb.getAncestors(cId));
-                request.setAttribute("currCate", cdb.getCategoryById(cId));
-                request.setAttribute("cateID", cateID); // Gửi lại để giữ ID ở link phân trang
+                // Trường hợp chỉ lọc theo Danh mục
+                list = dao.getProductsByCIDPaging(cateID, index);
+                total = dao.countTotalByCategory(cateID);
+                request.setAttribute("cateID", cateID);
             }
             else {
                 // 3. Trường hợp TRANG CHỦ (Tất cả)
@@ -77,9 +86,11 @@ public class HomeServlet extends HttpServlet {
             request.setAttribute("endP", endPage);
             request.setAttribute("tag", index);
 
-        } catch (NumberFormatException e) {
+        } catch (Exception e) {
+            System.out.println("=== LỖI TẠI HOMESERVLET ===");
             e.printStackTrace();
         }
+
         request.getRequestDispatcher("index.jsp").forward(request, response);
     }
 
