@@ -51,7 +51,7 @@ public class CategoryAdminServlet extends HttpServlet {
             return;
         }
 
-        List<Category> list = catDAO.getAll();
+        List<Category> list = catDAO.getAllCategory();
         request.setAttribute("listC", list);
         request.getRequestDispatcher("/admin_category.jsp").forward(request, response);
     }

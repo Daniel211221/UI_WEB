@@ -1,5 +1,5 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
-<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@taglib prefix="c" uri="jakarta.tags.core" %>
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -85,6 +85,7 @@
             </c:if>
 
             <form action="login" method="post">
+                <input type="hidden" name="redirectUrl" value="${not empty param.url ? param.url : requestScope.url}">
                 <div class="mb-3">
                     <label class="form-label fw-semibold">Tên đăng nhập</label>
                     <input type="text" class="form-control" name="username" placeholder="Nhập username..." required>

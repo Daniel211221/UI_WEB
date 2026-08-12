@@ -1,16 +1,17 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
-<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@taglib prefix="c" uri="jakarta.tags.core" %>
+
 <!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
-    <title>Quản lý Khách hàng - Admin</title>
+    <title>Quản lý Khách hàng & Tài khoản - Admin</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
     <style>
         body { min-height: 100vh; background-color: #f8f9fa; margin: 0; }
 
-        /* FIX LỖI HIỂN THỊ: Đẩy nội dung sang phải chừa chỗ cho Sidebar */
+        /* Đẩy nội dung sang phải chừa chỗ cho Sidebar */
         .main-content {
             margin-left: 250px;
             padding: 30px;
@@ -30,7 +31,7 @@
         .table thead { background-color: #212529; color: white; }
         .badge { font-weight: 500; padding: 0.5em 0.8em; }
 
-        /* Avatar giả lập cho khách hàng */
+        /* Avatar đại diện ngắn cho người dùng */
         .user-avatar {
             width: 35px;
             height: 35px;
@@ -61,6 +62,26 @@
             </h4>
         </div>
 
+        <%-- THÔNG BÁO LỖI / THÀNH CÔNG (NẾU CÓ) --%>
+        <c:if test="${param.error == 'unauthorized'}">
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i> <strong>Thất bại!</strong> Bạn không có đủ quyền hạn để thực hiện thao tác trên tài khoản này.
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        </c:if>
+        <c:if test="${param.error == 'self_action'}">
+            <div class="alert alert-warning alert-dismissible fade show" role="alert">
+                <i class="bi bi-exclamation-diamond-fill me-2"></i> <strong>Không hợp lệ!</strong> Bạn không thể tự khóa hoặc mở khóa tài khoản của chính mình.
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        </c:if>
+        <c:if test="${param.error == 'self_role_change'}">
+            <div class="alert alert-warning alert-dismissible fade show" role="alert">
+                <i class="bi bi-exclamation-diamond-fill me-2"></i> <strong>Không hợp lệ!</strong> Bạn không thể tự thay đổi vai trò (Role) của chính mình.
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        </c:if>
+
         <div class="card shadow-sm">
             <div class="card-body p-0">
                 <div class="table-responsive">
@@ -72,6 +93,7 @@
                             <th>Họ Tên</th>
                             <th>Email</th>
                             <th>SĐT</th>
+                            <th style="width: 145px;">Vai trò</th>
                             <th>Trạng thái</th>
                             <th>Hành động</th>
                         </tr>
@@ -89,6 +111,40 @@
                                 <td>${u.fullname}</td>
                                 <td>${u.email}</td>
                                 <td>${u.phone}</td>
+
+                                <%-- 1. HIỂN THỊ / CẬP NHẬT VAI TRÒ (ROLE) --%>
+                                <td>
+                                    <c:choose>
+                                        <%-- Nếu người dùng hiện tại là ADMIN (role_id == 1) và DÒNG NÀY KHÔNG PHẢI LÀ CHÍNH HỌ --%>
+                                        <c:when test="${sessionScope.acc.role_id == 1 && u.user_id != sessionScope.acc.user_id}">
+                                            <form action="update-role" method="post" class="m-0">
+                                                <input type="hidden" name="userId" value="${u.user_id}" />
+                                                <select name="roleId" class="form-select form-select-sm text-center fw-bold border-secondary-subtle" onchange="this.form.submit()">
+                                                    <option value="0" ${u.role_id == 0 ? 'selected' : ''}>Khách hàng</option>
+                                                    <option value="2" ${u.role_id == 2 ? 'selected' : ''}>Quản lý</option>
+                                                    <option value="1" ${u.role_id == 1 ? 'selected' : ''}>Admin</option>
+                                                </select>
+                                            </form>
+                                        </c:when>
+
+                                        <%-- Ngược lại (Là Quản lý HOẶC là chính bản thân Admin): Chỉ hiển thị Badge tĩnh --%>
+                                        <c:otherwise>
+                                            <c:choose>
+                                                <c:when test="${u.role_id == 1}">
+                                                    <span class="badge bg-danger text-white"><i class="bi bi-shield-lock-fill me-1"></i> Admin</span>
+                                                </c:when>
+                                                <c:when test="${u.role_id == 2}">
+                                                    <span class="badge bg-warning text-dark"><i class="bi bi-person-badge-fill me-1"></i> Quản lý</span>
+                                                </c:when>
+                                                <c:otherwise>
+                                                    <span class="badge bg-secondary text-white"><i class="bi bi-person-fill me-1"></i> Khách hàng</span>
+                                                </c:otherwise>
+                                            </c:choose>
+                                        </c:otherwise>
+                                    </c:choose>
+                                </td>
+
+                                <%-- 2. TRẠNG THÁI TÀI KHOẢN --%>
                                 <td>
                                     <c:choose>
                                         <c:when test="${u.status_usr == 1}">
@@ -103,20 +159,41 @@
                                         </c:otherwise>
                                     </c:choose>
                                 </td>
+
+                                <%-- 3. HÀNH ĐỘNG KHÓA / MỞ KHÓA (KIỂM TRA QUYỀN HẠN TỰ ĐỘNG) --%>
                                 <td>
-                                    <c:if test="${u.status_usr == 1}">
-                                        <a href="block-user?id=${u.user_id}&action=block"
-                                           class="btn btn-sm btn-outline-danger px-3"
-                                           onclick="return confirm('Bạn có chắc muốn KHÓA tài khoản [${u.username}]?');">
-                                            <i class="bi bi-lock-fill"></i> Khóa
-                                        </a>
+                                    <%-- Tính toán xem tài khoản đang đăng nhập có quyền thao tác trên dòng này không --%>
+                                    <c:set var="canManage" value="false" />
+                                    <%-- Admin (1) được quyền khóa/mở khóa mọi người trừ chính mình --%>
+                                    <c:if test="${sessionScope.acc.role_id == 1 && u.user_id != sessionScope.acc.user_id}">
+                                        <c:set var="canManage" value="true" />
                                     </c:if>
-                                    <c:if test="${u.status_usr == 0}">
-                                        <a href="block-user?id=${u.user_id}&action=unblock"
-                                           class="btn btn-sm btn-success px-3">
-                                            <i class="bi bi-unlock-fill"></i> Mở khóa
-                                        </a>
+                                    <%-- Quản lý (2) chỉ được quyền khóa/mở khóa Khách hàng (0) --%>
+                                    <c:if test="${sessionScope.acc.role_id == 2 && u.role_id == 0}">
+                                        <c:set var="canManage" value="true" />
                                     </c:if>
+
+                                    <c:choose>
+                                        <c:when test="${canManage}">
+                                            <c:if test="${u.status_usr == 1}">
+                                                <a href="block-user?id=${u.user_id}&action=block"
+                                                   class="btn btn-sm btn-outline-danger px-3"
+                                                   onclick="return confirm('Bạn có chắc muốn KHÓA tài khoản [${u.username}]?');">
+                                                    <i class="bi bi-lock-fill"></i> Khóa
+                                                </a>
+                                            </c:if>
+                                            <c:if test="${u.status_usr == 0}">
+                                                <a href="block-user?id=${u.user_id}&action=unblock"
+                                                   class="btn btn-sm btn-success px-3"
+                                                   onclick="return confirm('Bạn có chắc muốn MỞ KHÓA tài khoản [${u.username}]?');">
+                                                    <i class="bi bi-unlock-fill"></i> Mở khóa
+                                                </a>
+                                            </c:if>
+                                        </c:when>
+                                        <c:otherwise>
+                                            <span class="text-muted small fst-italic"><i class="bi bi-shield-x me-1"></i>Không thể thao tác</span>
+                                        </c:otherwise>
+                                    </c:choose>
                                 </td>
                             </tr>
                         </c:forEach>
@@ -125,7 +202,7 @@
                 </div>
 
                 <c:if test="${empty listU}">
-                    <div class="alert alert-light text-center m-3">Hệ thống chưa có khách hàng nào đăng ký.</div>
+                    <div class="alert alert-light text-center m-3">Hệ thống chưa có tài khoản nào.</div>
                 </c:if>
             </div>
         </div>

@@ -12,7 +12,7 @@ import model.Attribute;
 public class CategoryDAO extends DBContext {
 
     // Lấy toàn bộ danh mục phẳng kèm theo danh sách Thương hiệu và Nhu cầu của nó
-    public List<Category> getAll() {
+    public List<Category> getAllCategory() {
         List<Category> list = new ArrayList<>();
         String sql = "SELECT category_id, category_name FROM Categories ORDER BY category_id";
 

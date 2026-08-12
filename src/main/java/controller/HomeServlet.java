@@ -19,7 +19,6 @@ public class HomeServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        System.out.println("===== HOME START =====");
         String txtSearch = request.getParameter("txtSearch");
         String cateID = request.getParameter("cateID");
         String indexPage = request.getParameter("index");
@@ -34,10 +33,17 @@ public class HomeServlet extends HttpServlet {
             int index = Integer.parseInt(indexPage);
             ProductDAO dao = new ProductDAO();
             CategoryDAO cdb = new CategoryDAO();
+            dal.BrandDAO bdb = new dal.BrandDAO();
+            dal.AttributeDAO adb = new dal.AttributeDAO();
+
+
+            request.setAttribute("listCC", cdb.getAllCategory());
+            request.setAttribute("listBB", bdb.getAllBrands());
+            request.setAttribute("listAttribute", adb.getAllAttributes());
 
             List<Product> list;
             int total = 0;
-            int pageSize = 20; // Số sản phẩm trên 1 trang
+            int pageSize = 20;
 
             // --- PHÂN LUỒNG LOGIC ---
             if (txtSearch != null && !txtSearch.isEmpty()) {

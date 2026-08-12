@@ -34,40 +34,63 @@ public class ProductDAO extends DBContext {
 
     // 2. Lấy sản phẩm theo ID
     public Product getProductById(int id) {
-        String sql = "SELECT * FROM Products WHERE product_id = ?";
+        String sql = """
+            SELECT p.*, STRING_AGG(CAST(pa.attribute_id AS VARCHAR), ',') AS all_attributes
+            FROM Products p 
+            LEFT JOIN ProductAttributes pa ON p.product_id = pa.product_id
+            WHERE p.product_id = ?
+            GROUP BY p.product_id, p.product_name, p.price, p.discount_percent, 
+                     p.quantity, p.image_url, p.description, p.category_id, 
+                     p.brand_id, p.status_prod, p.created_at
+        """;
 
-        try (PreparedStatement st = connection.prepareStatement(sql)) {
-            st.setInt(1, id);
-
-            try (ResultSet rs = st.executeQuery()) {
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setInt(1, id);
+            try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
-                    return mapProduct(rs);
+                    return mapProductWithGroup(rs);
                 }
             }
-
-        } catch (SQLException e) {
-            System.out.println("Lỗi getProductById: " + e.getMessage());
+        } catch (Exception e) {
+            e.printStackTrace();
         }
         return null;
     }
 
     // 3. Sản phẩm liên quan
-    public List<Product> getRelatedProducts(int cid, int pid) {
+    public List<Product> getRelatedProducts(int categoryId, int brandId, int attributeId, int currentProductId) {
         List<Product> list = new ArrayList<>();
-        String sql = "SELECT TOP 4 * FROM Products WHERE category_id = ? AND product_id <> ? ORDER BY NEWID()";
+        
+        String sql = "SELECT TOP 5 p.* FROM Products p "
+                   + "WHERE p.product_id != ? AND ("
+                   + "    p.category_id = ? "
+                   + "    OR p.brand_id = ? "
+                   + "    OR (? > 0 AND p.product_id IN (SELECT product_id FROM ProductAttributes WHERE attribute_id = ?))"
+                   + ") "
+                   + "ORDER BY ("
+                   + "    (CASE WHEN p.category_id = ? THEN 1 ELSE 0 END) + "
+                   + "    (CASE WHEN p.brand_id = ? THEN 1 ELSE 0 END) + "
+                   + "    (CASE WHEN ? > 0 AND EXISTS (SELECT 1 FROM ProductAttributes pa WHERE pa.product_id = p.product_id AND pa.attribute_id = ?) THEN 1 ELSE 0 END)"
+                   + ") DESC";
 
-        try (PreparedStatement st = connection.prepareStatement(sql)) {
-            st.setInt(1, cid);
-            st.setInt(2, pid);
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setInt(1, currentProductId);
+            ps.setInt(2, categoryId);
+            ps.setInt(3, brandId);
+            ps.setInt(4, attributeId);
+            ps.setInt(5, attributeId);
+            ps.setInt(6, categoryId);
+            ps.setInt(7, brandId);
+            ps.setInt(8, attributeId);
+            ps.setInt(9, attributeId);
 
-            try (ResultSet rs = st.executeQuery()) {
+            try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     list.add(mapProduct(rs));
                 }
             }
-
-        } catch (SQLException e) {
-            System.out.println("Lỗi getRelatedProducts: " + e.getMessage());
+        } catch (Exception e) {
+            e.printStackTrace();
         }
         return list;
     }
@@ -612,5 +635,18 @@ public class ProductDAO extends DBContext {
             p.setAttribute_id(0);
         }
         return p;
+    }
+
+    public void updateProductQuantity(int productId, int quantityPurchased) {
+        String sql = "UPDATE Products SET quantity = quantity - ? WHERE product_id = ? AND quantity >= ?";
+        try {
+            PreparedStatement st = connection.prepareStatement(sql);
+            st.setInt(1, quantityPurchased);
+            st.setInt(2, productId);
+            st.setInt(3, quantityPurchased);
+            st.executeUpdate();
+        } catch (SQLException e) {
+            System.out.println("Lỗi updateProductQuantity: " + e.getMessage());
+        }
     }
 }

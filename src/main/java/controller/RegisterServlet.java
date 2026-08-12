@@ -12,6 +12,7 @@ import java.io.IOException;
 @WebServlet(name = "RegisterServlet", value = "/register")
 public class RegisterServlet extends HttpServlet {
 
+
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
@@ -75,7 +76,10 @@ public class RegisterServlet extends HttpServlet {
         }
 
         // 6. Thực hiện lưu vào Database
-        dao.register(username, password, fullname, email, phone, address);
+
+        int role_id = 0;
+        int status_usr = 1;
+        dao.register(username, password, fullname, email, phone, address, role_id, status_usr);
 
         // Thành công
         request.setAttribute("message", "🎉 Đăng ký thành công! Vui lòng nhấn vào 'Đăng nhập ngay' ở bên dưới.");

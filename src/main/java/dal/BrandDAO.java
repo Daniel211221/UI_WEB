@@ -99,4 +99,18 @@ public class BrandDAO extends DBContext {
             e.printStackTrace();
         }
     }
+    public String getBrandNameById(int brandId) {
+        String sql = "SELECT brand_name FROM Brands WHERE brand_id = ?";
+        try (PreparedStatement st = connection.prepareStatement(sql)) {
+            st.setInt(1, brandId);
+            try (ResultSet rs = st.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getString("brand_name");
+                }
+            }
+        } catch (SQLException e) {
+            System.out.println("Lỗi getBrandNameById: " + e.getMessage());
+        }
+        return "";
+    }
 }

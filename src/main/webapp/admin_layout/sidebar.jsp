@@ -46,6 +46,18 @@
                 <i class="bi bi-people me-2"></i> Khách hàng
             </a>
         </li>
+
+        <!-- ========================================================================= -->
+        <!-- MỤC THÊM MỚI: QUẢN LÝ ĐÁNH GIÁ -->
+        <!-- ========================================================================= -->
+        <li class="nav-item">
+            <a href="${pageContext.request.contextPath}/admin/feedback"
+               class="nav-link ${param.active == 'feedback' ? 'active' : ''}">
+                <i class="bi bi-chat-left-heart me-2"></i> Quản lý đánh giá
+            </a>
+        </li>
+        <!-- ========================================================================= -->
+
         <li class="nav-item">
             <a href="${pageContext.request.contextPath}/admin-slider"
                class="nav-link ${param.active == 'slider' ? 'active' : ''}">

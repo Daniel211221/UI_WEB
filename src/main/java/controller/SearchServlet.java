@@ -33,7 +33,7 @@ public class SearchServlet extends HttpServlet {
         List<Product> searchResults = productDAO.searchProductsByName(txtSearch);
 
         // 3. Lấy thêm Menu Categories để trang index.jsp không bị lỗi rỗng menu bên trái
-        List<Category> listC = categoryDAO.getAll();
+        List<Category> listC = categoryDAO.getAllCategory();
 
         // Lấy thêm slider (tùy chọn: có thể không cần nếu muốn kết quả tìm kiếm chiếm trọn màn hình)
         List<Slider> listSlider = sliderDAO.getActiveSliders();

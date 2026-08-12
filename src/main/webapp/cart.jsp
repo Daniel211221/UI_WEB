@@ -1,6 +1,6 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
-<%@ taglib prefix="c" uri="jakarta.tags.core" %>
-<%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
+<%@taglib prefix="c" uri="jakarta.tags.core" %>
+<%@taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 
 <!DOCTYPE html>
 <html lang="vi">
@@ -13,6 +13,13 @@
         .item-checkbox { width: 18px; height: 18px; cursor: pointer; }
         .sticky-top { z-index: 10; }
         .btn-link:hover { color: #0d6efd !important; }
+        .out-of-stock-row {
+            background-color: #f8f9fa !important;
+            opacity: 0.65;
+        }
+        .out-of-stock-img {
+            filter: grayscale(100%);
+        }
     </style>
 </head>
 <body class="bg-light">
@@ -35,7 +42,6 @@
         </c:when>
 
         <c:otherwise>
-            <%-- DÙNG METHOD POST ĐỂ KHỚP VỚI CHECKOUT SERVLET --%>
             <form action="checkout" method="post" id="cartForm">
                 <div class="row">
                     <div class="col-md-8">
@@ -50,30 +56,62 @@
                                     <th>Giá</th>
                                     <th class="text-center">Số lượng</th>
                                     <th>Tổng</th>
-                                    <th></th>
+                                    <th class="text-center">Thao tác</th>
                                 </tr>
                                 </thead>
                                 <tbody>
                                 <c:forEach items="${cart.items}" var="i">
-                                    <tr>
+                                    <%-- KIỂM TRA TỒN KHO CỦA SẢN PHẨM --%>
+                                    <c:set var="isOutOfStock" value="${i.product.quantity <= 0}" />
+
+                                    <tr class="${isOutOfStock ? 'out-of-stock-row' : ''}">
                                         <td>
-                                            <input type="checkbox" name="selectedIds" value="${i.product.product_id}"
-                                                   class="form-check-input item-checkbox cart-item-check"
-                                                   data-total="${(i.price * (1 - i.product.discount_percent/100)) * i.quantity}" checked>
+                                            <c:choose>
+                                                <%-- NẾU HẾT HÀNG: Khóa Checkbox và KHÔNG cho chọn --%>
+                                                <c:when test="${isOutOfStock}">
+                                                    <input type="checkbox" disabled class="form-check-input item-checkbox" title="Sản phẩm đã hết hàng">
+                                                </c:when>
+                                                <%-- NẾU CÒN HÀNG: Cho phép tích chọn bình thường --%>
+                                                <c:otherwise>
+                                                    <input type="checkbox" name="selectedIds" value="${i.product.product_id}"
+                                                           class="form-check-input item-checkbox cart-item-check"
+                                                           data-total="${(i.price * (1 - i.product.discount_percent/100)) * i.quantity}" checked>
+                                                </c:otherwise>
+                                            </c:choose>
                                         </td>
                                         <td style="width: 35%;">
                                             <div class="d-flex align-items-center">
-                                                <img src="${i.product.image_url}" class="rounded me-3 shadow-sm" style="width: 60px; height: 60px; object-fit: cover;">
+                                                <a href="detail?pid=${i.product.product_id}">
+                                                    <img src="${i.product.image_url}"
+                                                         class="rounded me-3 shadow-sm ${isOutOfStock ? 'out-of-stock-img' : ''}"
+                                                         style="width: 60px; height: 60px; object-fit: cover;">
+                                                </a>
+
                                                 <div class="d-flex flex-column">
-                                                    <strong class="text-dark">${i.product.product_name}</strong>
-                                                    <c:if test="${i.product.discount_percent > 0}">
-                                                        <span class="badge bg-warning text-dark" style="width: fit-content; font-size: 0.7rem;">-${i.product.discount_percent}%</span>
-                                                    </c:if>
+                                                    <a href="detail?pid=${i.product.product_id}" class="text-decoration-none">
+                                                        <strong class="${isOutOfStock ? 'text-secondary' : 'text-dark'} hover-title">
+                                                                ${i.product.product_name}
+                                                        </strong>
+                                                    </a>
+
+                                                    <div class="d-flex gap-1 align-items-center mt-1">
+                                                        <c:if test="${i.product.discount_percent > 0}">
+                                                            <span class="badge bg-warning text-dark" style="width: fit-content; font-size: 0.7rem;">
+                                                                -${i.product.discount_percent}%
+                                                            </span>
+                                                        </c:if>
+
+                                                        <c:if test="${isOutOfStock}">
+                                                            <span class="badge bg-danger" style="font-size: 0.7rem;">
+                                                                <i class="bi bi-x-circle me-1"></i>Sản phẩm đã hết hàng
+                                                            </span>
+                                                        </c:if>
+                                                    </div>
                                                 </div>
                                             </div>
                                         </td>
                                         <td>
-                                            <div class="fw-bold text-dark">
+                                            <div class="fw-bold ${isOutOfStock ? 'text-muted text-decoration-line-through' : 'text-dark'}">
                                                 <fmt:formatNumber value="${i.price * (1 - i.product.discount_percent/100)}" type="number" />đ
                                             </div>
                                             <c:if test="${i.product.discount_percent > 0}">
@@ -83,16 +121,53 @@
                                             </c:if>
                                         </td>
                                         <td class="text-center">
-                                            <div class="d-flex justify-content-center align-items-center">
-                                                <a href="process-cart?id=${i.product.product_id}&num=-1" class="btn btn-sm btn-outline-secondary px-2">-</a>
-                                                <input type="text" value="${i.quantity}" class="form-control form-control-sm text-center mx-1 fw-bold" style="width: 50px;" readonly>
-                                                <a href="process-cart?id=${i.product.product_id}&num=1" class="btn btn-sm btn-outline-secondary px-2">+</a>
-                                            </div>
+                                            <c:choose>
+                                                <%-- ẨN NÚT TĂNG GIẢM SỐ LƯỢNG NẾU HẾT HÀNG --%>
+                                                <c:when test="${isOutOfStock}">
+                                                    <span class="badge bg-secondary opacity-75">Hết hàng</span>
+                                                </c:when>
+                                                <c:otherwise>
+                                                    <div class="d-flex justify-content-center align-items-center">
+                                                        <a href="process-cart?id=${i.product.product_id}&num=-1" class="btn btn-sm btn-outline-secondary px-2">-</a>
+
+                                                        <input type="text" value="${i.quantity}" class="form-control form-control-sm text-center mx-1 fw-bold" style="width: 50px;" readonly>
+
+                                                            <%-- NẾU SỐ LƯỢNG TRONG GIỎ >= TỒN KHO THÌ KHÓA NÚT TĂNG (+) --%>
+                                                        <c:choose>
+                                                            <c:when test="${i.quantity >= i.product.quantity}">
+                                                                <button class="btn btn-sm btn-outline-secondary px-2" disabled title="Kho chỉ còn ${i.product.quantity} sản phẩm">+</button>
+                                                            </c:when>
+                                                            <c:otherwise>
+                                                                <a href="process-cart?id=${i.product.product_id}&num=1" class="btn btn-sm btn-outline-secondary px-2">+</a>
+                                                            </c:otherwise>
+                                                        </c:choose>
+                                                    </div>
+
+                                                    <%-- Báo cho khách biết đã đạt giới hạn kho --%>
+                                                    <c:if test="${i.quantity >= i.product.quantity}">
+                                                        <small class="text-danger d-block mt-1" style="font-size: 0.65rem;">
+                                                            Tối đa kho: ${i.product.quantity}
+                                                        </small>
+                                                    </c:if>
+                                                </c:otherwise>
+                                            </c:choose>
                                         </td>
-                                        <td class="fw-bold text-danger">
-                                            <fmt:formatNumber value="${(i.price * (1 - i.product.discount_percent/100)) * i.quantity}" type="number" />đ
+                                        <td class="fw-bold ${isOutOfStock ? 'text-muted' : 'text-danger'}">
+                                            <c:choose>
+                                                <c:when test="${isOutOfStock}">
+                                                    0đ
+                                                </c:when>
+                                                <c:otherwise>
+                                                    <fmt:formatNumber value="${(i.price * (1 - i.product.discount_percent/100)) * i.quantity}" type="number" />đ
+                                                </c:otherwise>
+                                            </c:choose>
                                         </td>
-                                        </tr>
+                                        <td class="text-center">
+                                            <button type="button" class="btn btn-sm btn-outline-danger border-0" onclick="deleteItem('${i.product.product_id}')" title="Xóa khỏi giỏ hàng">
+                                                <i class="bi bi-trash fs-5"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
                                 </c:forEach>
                                 </tbody>
                             </table>
@@ -145,10 +220,11 @@
     function updateTotals() {
         let total = 0;
         let count = 0;
-        // Query lại mỗi lần để đảm bảo lấy đúng trạng thái checkbox
-        const checkboxes = document.querySelectorAll('.cart-item-check');
 
-        checkboxes.forEach(cb => {
+        // Chỉ lấy những checkbox của sản phẩm CÒN HÀNG (không bị disabled)
+        const validCheckboxes = document.querySelectorAll('.cart-item-check:not(:disabled)');
+
+        validCheckboxes.forEach(cb => {
             if (cb.checked) {
                 total += parseFloat(cb.getAttribute('data-total'));
                 count++;
@@ -159,6 +235,7 @@
         tempTotal.innerText = formatVND(total);
         selectedCount.innerText = count;
 
+        // Vô hiệu hóa nút Thanh toán nếu số lượng sản phẩm được chọn = 0
         if (btnCheckout) {
             btnCheckout.disabled = (count === 0);
         }
@@ -169,21 +246,25 @@
         updateTotals();
     };
 
-    // Sự kiện cho từng checkbox lẻ
-    document.querySelectorAll('.cart-item-check').forEach(cb => {
+    // Lắng nghe sự kiện Checkbox sản phẩm còn hàng
+    document.querySelectorAll('.cart-item-check:not(:disabled)').forEach(cb => {
         cb.addEventListener('change', () => {
             updateTotals();
-            if (!cb.checked) selectAll.checked = false;
-            const allChecked = document.querySelectorAll('.cart-item-check:checked').length
-                               === document.querySelectorAll('.cart-item-check').length;
-            if (allChecked) selectAll.checked = true;
+            if (!cb.checked && selectAll) selectAll.checked = false;
+
+            const validCheckboxes = document.querySelectorAll('.cart-item-check:not(:disabled)');
+            const checkedCheckboxes = document.querySelectorAll('.cart-item-check:not(:disabled):checked');
+
+            if (selectAll && validCheckboxes.length > 0 && checkedCheckboxes.length === validCheckboxes.length) {
+                selectAll.checked = true;
+            }
         });
     });
 
-    // Sự kiện cho nút chọn tất cả
+    // Lắng nghe nút Chọn Tất Cả (chỉ tác động sản phẩm còn hàng)
     if (selectAll) {
         selectAll.addEventListener('change', function() {
-            document.querySelectorAll('.cart-item-check').forEach(cb => {
+            document.querySelectorAll('.cart-item-check:not(:disabled)').forEach(cb => {
                 cb.checked = this.checked;
             });
             updateTotals();
@@ -195,16 +276,26 @@
             const form = document.createElement('form');
             form.method = 'post';
             form.action = 'process-cart';
-            const input = document.createElement('input');
-            input.type = 'hidden';
-            input.name = 'id';
-            input.value = id;
-            form.appendChild(input);
+
+            const inputId = document.createElement('input');
+            inputId.type = 'hidden';
+            inputId.name = 'id';
+            inputId.value = id;
+
+            const inputNum = document.createElement('input');
+            inputNum.type = 'hidden';
+            inputNum.name = 'num';
+            inputNum.value = '0';
+
+            form.appendChild(inputId);
+            form.appendChild(inputNum);
             document.body.appendChild(form);
             form.submit();
         }
     }
 </script>
+
 <jsp:include page="layout/footer.jsp" />
+
 </body>
 </html>

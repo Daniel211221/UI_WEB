@@ -21,7 +21,7 @@ public class AdminUserServlet extends HttpServlet {
         // Kiểm tra xem có phải Admin không mới cho vào
         HttpSession session = request.getSession();
         User admin = (User) session.getAttribute("acc");
-        if (admin == null || admin.getRole_id() != 1) { //role 1 là admin
+        if (admin == null || admin.getRole_id() != 1 && admin.getRole_id() != 2) { //role 1 là admin
             response.sendRedirect("login.jsp");
             return;
         }

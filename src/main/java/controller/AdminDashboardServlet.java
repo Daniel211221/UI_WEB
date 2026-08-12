@@ -26,7 +26,7 @@ public class AdminDashboardServlet extends HttpServlet {
         HttpSession session = request.getSession();
         User admin = (User) session.getAttribute("acc");
 
-        if (admin == null || admin.getRole_id() != 1) {
+        if (admin == null || admin.getRole_id() != 1 && admin.getRole_id() != 2) {
             response.sendRedirect("login.jsp");
             return;
         }

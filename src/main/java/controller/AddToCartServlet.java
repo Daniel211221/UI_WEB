@@ -54,7 +54,7 @@ public class AddToCartServlet extends HttpServlet {
             session.setAttribute("cartSize", cart.getItems().size());
 
             if ("buynow".equals(action)) {
-                response.sendRedirect("cart.jsp");
+                response.sendRedirect("cart");
             } else {
                 response.sendRedirect("home");
             }

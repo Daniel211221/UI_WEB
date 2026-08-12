@@ -65,7 +65,6 @@ public class CartDAO extends DBContext {
 
     public Cart getCartFromSql(int userId) {
         Cart cart = new Cart();
-        // Chỉ định rõ c.quantity để lấy đúng số lượng khách đã thêm
         String sql = "SELECT p.*, c.quantity AS cart_quantity FROM Cart c "
                 + "JOIN Products p ON c.product_id = p.product_id "
                 + "WHERE c.user_id = ?";
@@ -79,10 +78,11 @@ public class CartDAO extends DBContext {
                 p.setProduct_name(rs.getNString("product_name"));
                 p.setPrice(rs.getDouble("price"));
                 p.setImage_url(rs.getString("image_url"));
-                // Lưu ý: Không set quantity của kho vào đây nếu không cần thiết
+                p.setDiscount_percent(rs.getInt("discount_percent"));
 
-                // ĐÂY LÀ DÒNG QUAN TRỌNG NHẤT:
-                int qtyInCart = rs.getInt("cart_quantity"); // Lấy từ cột của bảng Cart
+                p.setQuantity(rs.getInt("quantity"));
+
+                int qtyInCart = rs.getInt("cart_quantity");
 
                 Item item = new Item(p, qtyInCart, p.getPrice());
                 cart.addItem(item);

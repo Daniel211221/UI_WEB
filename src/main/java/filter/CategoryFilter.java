@@ -31,7 +31,7 @@ public class CategoryFilter implements Filter {
                 AttributeDAO attrDAO = new AttributeDAO();
 
                 // 1. Lấy toàn bộ danh mục cha gốc (Laptop, Điện thoại...)
-                listC = dao.getAll();
+                listC = dao.getAllCategory();
 
                 // 2. Điền dữ liệu Brands và Attributes tương ứng vào từng Danh mục
                 for (Category c : listC) {
@@ -40,7 +40,6 @@ public class CategoryFilter implements Filter {
                 }
 
                 session.setAttribute("listC", listC);
-                System.out.println("Filter: Đã khởi tạo cấu trúc Menu (Cate -> Brand & Attribute) thành công.");
             } catch (Exception e) {
                 e.printStackTrace();
             }

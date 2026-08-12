@@ -32,11 +32,7 @@ public class AccountServlet extends HttpServlet {
         // Lấy danh sách đơn hàng dựa trên user_id của người dùng đang đăng nhập
         List<Order> list = dao.getOrdersByUserId(a.getUser_id());
 
-        // --- ĐOẠN DEBUG NẰM Ở ĐÂY ---
-        System.out.println("--- DEBUG ACCOUNT ---");
-        System.out.println("User đang login: " + a.getUsername() + " (ID: " + a.getUser_id() + ")");
-        System.out.println("Số lượng đơn hàng tìm thấy trong DB: " + (list != null ? list.size() : "null"));
-        // ----------------------------
+
 
         request.setAttribute("listOrders", list);
         request.getRequestDispatcher("account.jsp").forward(request, response);

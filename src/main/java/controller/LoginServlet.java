@@ -21,7 +21,7 @@ public class LoginServlet extends HttpServlet {
         // 1. Lấy dữ liệu người dùng nhập từ form HTML
         String user = request.getParameter("username");
         String pass = request.getParameter("password");
-        System.out.println("Web gửi về -> Tài khoản: [" + user + "] - Mật khẩu: [" + pass + "]");
+        String redirectUrl = request.getParameter("redirectUrl");
 
         // 2. Gọi DAO để mang xuống hỏi SQL Server
         UserDAO dao = new UserDAO();
@@ -31,12 +31,14 @@ public class LoginServlet extends HttpServlet {
         if (account == null) {
             // Đăng nhập THẤT BẠI: Sai user hoặc pass
             request.setAttribute("error", "Tên đăng nhập hoặc mật khẩu không đúng!");
+            request.setAttribute("url", redirectUrl); // Giữ lại link để không bị mất khi forward lại trang login
             request.getRequestDispatcher("login.jsp").forward(request, response);
         } else {
             // KIỂM TRA TRẠNG THÁI TÀI KHOẢN (0 là bị khóa, 1 là hoạt động)
             if (account.getStatus_usr() == 0) {
                 // Nếu trạng thái là 0, ném lỗi về trang login và không cấp Session
                 request.setAttribute("error", "Tài khoản của bạn đã bị khóa. Vui lòng liên hệ Admin!");
+                request.setAttribute("url", redirectUrl); // Giữ lại link ở đây nữa nhé
                 request.getRequestDispatcher("login.jsp").forward(request, response);
                 return;
             }
@@ -50,7 +52,18 @@ public class LoginServlet extends HttpServlet {
             session.setAttribute("cart", cart);
             session.setAttribute("cartSize", cart.getItems().size());
             session.setAttribute("successMsg", "Đăng nhập thành công! Chào mừng " + account.getUsername());
-            response.sendRedirect("home");
+
+            if (redirectUrl != null && !redirectUrl.trim().isEmpty()) {
+                response.sendRedirect(redirectUrl);
+            } else {
+                response.sendRedirect("home");
+            }
+            // =========================================================================
         }
+    }
+    @Override
+    protected void doGet(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        request.getRequestDispatcher("login.jsp").forward(request, response);
     }
 }

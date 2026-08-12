@@ -28,8 +28,12 @@ public class Cart {
     public void addItem(Item t) {
         Item m = getItemById(t.getProduct().getProduct_id());
         if (m != null) {
-            // Đã có -> Cộng dồn số lượng
+            // Đã có -> Cộng dồn số lượng mua trong giỏ
             m.setQuantity(m.getQuantity() + t.getQuantity());
+
+            // 🔥 QUAN TRỌNG: Cập nhật lại đối tượng Product mới nhất từ DB
+            // Giúp đồng bộ số lượng tồn kho (product.quantity), giá, discount mới nhất vào Session!
+            m.setProduct(t.getProduct());
         } else {
             // Chưa có -> Thêm mới
             items.add(t);
@@ -54,7 +58,6 @@ public class Cart {
     }
 
     // 5. LÀM TRỐNG GIỎ HÀNG
-    // Gọi hàm này sau khi Checkout thành công để xóa List trong Java
     public void clearCart() {
         items.clear();
     }

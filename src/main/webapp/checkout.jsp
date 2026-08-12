@@ -1,6 +1,6 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
-<%@ taglib prefix="c" uri="jakarta.tags.core" %>
-<%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
+<%@taglib prefix="c" uri="jakarta.tags.core" %>
+<%@taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 
 <!DOCTYPE html>
 <html lang="vi">
@@ -38,7 +38,10 @@
                 <div class="col-md-7">
                     <div class="card p-4 shadow-sm border-0">
                         <form id="checkoutForm" action="checkout" method="post">
-                            <%-- Giữ danh sách ID sản phẩm --%>
+                                <%-- THÊM DÒNG NÀY ĐỂ ĐÁNH DẤU LƯỢT XÁC NHẬN MUA --%>
+                            <input type="hidden" name="action_type" value="confirm_order">
+
+                                <%-- Giữ danh sách ID sản phẩm được chọn --%>
                             <c:forEach items="${selectedIds}" var="id">
                                 <input type="hidden" name="selectedIds" value="${id}">
                             </c:forEach>
@@ -149,6 +152,8 @@
         document.getElementById('checkoutForm').submit();
     }
 </script>
+
 <jsp:include page="layout/footer.jsp" />
+
 </body>
 </html>

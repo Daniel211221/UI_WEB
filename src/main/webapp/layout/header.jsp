@@ -1,10 +1,16 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
-<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
-
+<%@taglib prefix="c" uri="jakarta.tags.core" %>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <style>
     /* ===== RESET & CHUNG ===== */
+
+    .navbar, .category-bar, .user-dropdown-menu, .mega-menu-container, input, button {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
+    }
 
     .navbar-blue {
         background-color: #007bff; /* Bootstrap primary blue */
@@ -14,28 +20,28 @@
 
 
     .navbar {
-        background-color: #0056b3 !important;
+        background-color: #007bff !important;
         position: relative;
         z-index: 1000;
     }
     .category-bar {
-        background-color: #0056b3 !important;
+        background-color: #007bff !important;
         position: relative;
         z-index: 999;
         box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15) !important;
     }
 
-    /* KHUNG NỘI DUNG CHÍNH CỦA NAVBAR TRÊN (GIỮ NGUYÊN 1200PX) */
-    .header-custom-container {
-        width: 100%;
-        max-width: 1200px;
-        margin-right: auto;
-        margin-left: auto;
-        padding-right: 15px;
-        padding-left: 15px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
+    /* KHUNG NỘI DUNG CHÍNH CỦA NAVBAR TRÊN (ĐÃ CHUYỂN SANG GRID ĐỂ CHIA 3 VÙNG) */
+    @media (min-width: 992px) {
+        .header-custom-container {
+            display: grid !important;
+            grid-template-columns: 1.5fr 2fr 1.5fr; /* Chia Header làm 3 cột tỉ lệ 25% - 50% - 25% */
+            align-items: center;
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
     }
 
     /* KHUNG NỘI DUNG THANH DANH MỤC */
@@ -100,7 +106,7 @@
         border: 1px solid #eee;
     }
     .user-nav-dropdown:hover .user-dropdown-menu { display: block; }
-    .dropdown-user-header { padding: 15px; background: #f8f9fa; border-bottom: 1px solid #eee; }
+    .dropdown-user-header { padding: 12px 15px; background: #f8f9fa; border-bottom: 1px solid #eee; }
     .dropdown-user-header span { display: inline; font-size: 12px !important; color: #6c757d !important; margin-right: 5px; }
     .dropdown-user-header strong { color: #333333 !important; font-size: 14px !important; }
 
@@ -275,6 +281,25 @@
         .mega-menu-container { display: none !important; }
         .user-nav-trigger span, .user-nav-trigger i.bi-chevron-down { display: none; }
     }
+
+    /* Ô tìm kiếm nằm giữa */
+    @media (min-width: 992px) {
+        .search-wrapper {
+            width: 100% !important;
+            max-width: 500px !important;
+            margin: 0 auto !important;
+            position: relative !important;
+        }
+
+        /* Đẩy cụm nút Tài khoản và Giỏ hàng dính sát về bên phải màn hình */
+        .header-custom-container .d-flex.gap-1 {
+            justify-content: flex-end;
+        }
+    }
+
+    .user-nav-trigger, .cart-link-custom {
+        white-space: nowrap !important;
+    }
 </style>
 
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
@@ -305,7 +330,7 @@
                  ">
         </a>
 
-        <div class="flex-grow-1 mx-lg-4 search-wrapper" style="max-width: 550px;">
+        <div class="search-wrapper">
             <form action="${pageContext.request.contextPath}/home" method="GET" class="d-flex position-relative">
                 <input type="text" name="txtSearch" value="${txtSearch}" class="form-control rounded-pill ps-4 pe-5-custom shadow-none" placeholder="Bạn tìm gì hôm nay...">
 
@@ -333,12 +358,35 @@
 
                         <ul class="user-dropdown-menu">
                             <li class="dropdown-user-header">
-                                <span>Xin chào,</span>
-                                <strong>${not empty sessionScope.acc.fullname ? sessionScope.acc.fullname : sessionScope.acc.username}</strong>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <span>Xin chào,</span>
+                                        <strong>${not empty sessionScope.acc.fullname ? sessionScope.acc.fullname : sessionScope.acc.username}</strong>
+                                    </div>
+                                    <%-- BỔ SUNG BADGE VAI TRÒ DỄ NHẬN BIẾT --%>
+                                    <c:choose>
+                                        <c:when test="${sessionScope.acc.role_id == 1}">
+                                            <span class="badge bg-danger text-white" style="font-size: 10px;">Admin</span>
+                                        </c:when>
+                                        <c:when test="${sessionScope.acc.role_id == 2}">
+                                            <span class="badge bg-warning text-dark" style="font-size: 10px;">Quản lý</span>
+                                        </c:when>
+                                        <c:otherwise>
+                                            <span class="badge bg-secondary text-white" style="font-size: 10px;">Khách hàng</span>
+                                        </c:otherwise>
+                                    </c:choose>
+                                </div>
                             </li>
-                            <c:if test="${sessionScope.acc.role_id == 1}">
-                                <li><a href="${pageContext.request.contextPath}/admin"><i class="bi bi-shield-lock"></i> Quản trị hệ thống</a></li>
+
+                            <%-- CHO PHÉP CẢ ADMIN (role_id == 1) VÀ QUẢN LÝ (role_id == 2) TRUY CẬP TRANG QUẢN TRỊ --%>
+                            <c:if test="${sessionScope.acc.role_id == 1 || sessionScope.acc.role_id == 2}">
+                                <li>
+                                    <a href="${pageContext.request.contextPath}/admin">
+                                        <i class="bi bi-shield-lock"></i> Quản trị hệ thống
+                                    </a>
+                                </li>
                             </c:if>
+
                             <li><a href="${pageContext.request.contextPath}/account"><i class="bi bi-person-circle"></i> Thông tin tài khoản</a></li>
                             <li><a href="${pageContext.request.contextPath}/logout" class="text-danger"><i class="bi bi-box-arrow-right"></i> Đăng xuất</a></li>
                         </ul>
@@ -354,7 +402,7 @@
                 </c:otherwise>
             </c:choose>
 
-            <a href="${pageContext.request.contextPath}/cart.jsp" class="cart-link-custom">
+            <a href="${pageContext.request.contextPath}/cart" class="cart-link-custom">
                 <div class="position-relative d-flex align-items-center justify-content-center" style="font-size: 1.3rem; width: 34px; height: 34px;">
                     <i class="bi bi-cart3"></i>
                     <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger cart-badge" style="font-size: 0.65rem; padding: 3px 6px;">
