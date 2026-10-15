@@ -2,7 +2,6 @@ package controller;
 
 import dal.CartDAO;
 import dal.OrderDAO; // Thêm OrderDAO nếu bạn có class tạo order trong DB
-import dal.ProductDAO;
 import model.Cart;
 import model.Item;
 import model.User;
@@ -13,6 +12,7 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
+import service.BehaviorTrackingService;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
@@ -42,19 +42,24 @@ public class CheckoutServlet extends HttpServlet {
         // BƯỚC 2: KHÁCH BẤM "XÁC NHẬN ĐẶT HÀNG" TRÊN TRANG CHECKOUT.JSP
         // =========================================================================
         if ("confirm_order".equals(actionType)) {
-            if (cart != null && selectedIds != null && selectedIds.length > 0) {
+            if (account == null) {
+                session.setAttribute("errorMsg", "Vui lòng đăng nhập trước khi đặt hàng.");
+                response.sendRedirect("login");
+                return;
+            }
 
-                // Lấy thêm các thông tin giao hàng từ form checkout.jsp
+            if (cart != null && selectedIds != null && selectedIds.length > 0) {
                 String fullname = request.getParameter("fullname");
                 String phone = request.getParameter("phone");
                 String address = request.getParameter("address");
                 String paymentMethod = request.getParameter("payment_method");
 
-                ProductDAO pdao = new ProductDAO();
                 CartDAO cdao = new CartDAO();
+                OrderDAO orderDAO = new OrderDAO();
 
                 List<Integer> idsToRemove = new ArrayList<>();
-                Cart checkoutCart = new Cart(); // Giỏ hàng phụ chứa các món mua đợt này để gửi Email
+                List<Item> checkoutItems = new ArrayList<>();
+                Cart checkoutCart = new Cart();
                 double totalMoneyToPay = 0;
 
                 for (String idStr : selectedIds) {
@@ -62,34 +67,71 @@ public class CheckoutServlet extends HttpServlet {
                     Item item = cart.getItemById(pId);
 
                     if (item != null) {
-                        // 1. Trừ số lượng tồn kho thực tế trong CSDL
-                        pdao.updateProductQuantity(pId, item.getQuantity());
                         idsToRemove.add(pId);
-
-                        // Lấy món đưa vào giỏ thanh toán để tính tổng tiền và gửi email
+                        checkoutItems.add(item);
                         checkoutCart.addItem(item);
-                        double itemPrice = item.getPrice() * (1 - item.getProduct().getDiscount_percent() / 100.0);
+
+                        double itemPrice = item.getPrice()
+                                * (1 - item.getProduct().getDiscount_percent() / 100.0);
                         totalMoneyToPay += itemPrice * item.getQuantity();
                     }
                 }
 
-                // 2. Tạo ID Đơn hàng giả lập hoặc lấy từ OrderDAO (ví dụ lấy theo timestamp/random nếu chưa có order_id)
-                int generatedOrderId = (int) (System.currentTimeMillis() % 1000000);
+                if (checkoutItems.isEmpty()) {
+                    session.setAttribute("errorMsg", "Không có sản phẩm hợp lệ để đặt hàng.");
+                    response.sendRedirect("cart");
+                    return;
+                }
 
+                // Tạo đơn hàng THẬT. OrderDAO đồng thời trừ tồn kho trong cùng transaction.
+                int generatedOrderId = orderDAO.addOrder(
+                        account,
+                        checkoutItems,
+                        totalMoneyToPay,
+                        address,
+                        paymentMethod
+                );
 
+                if (generatedOrderId <= 0) {
+                    session.setAttribute(
+                            "errorMsg",
+                            "Đặt hàng thất bại. Có thể tồn kho vừa thay đổi, vui lòng kiểm tra giỏ hàng và thử lại."
+                    );
+                    response.sendRedirect("cart");
+                    return;
+                }
 
+                int purchasedQuantity = 0;
+                for (Item purchasedItem : checkoutItems) {
+                    purchasedQuantity += purchasedItem.getQuantity();
+                }
 
-                if (account != null && account.getEmail() != null && !account.getEmail().trim().isEmpty()) {
+                // PURCHASE chỉ được ghi sau khi Orders + OrderDetails đã COMMIT thành công.
+                BehaviorTrackingService.trackPurchase(
+                        request,
+                        generatedOrderId,
+                        purchasedQuantity,
+                        totalMoneyToPay
+                );
+
+                // Chỉ xóa giỏ sau khi transaction tạo order đã COMMIT thành công.
+                for (int pId : idsToRemove) {
+                    cart.removeItem(pId);
+                    cdao.removeItemFromSql(account.getUser_id(), pId);
+                }
+
+                session.setAttribute("cart", cart);
+                session.setAttribute("cartSize", cart.getItems().size());
+
+                if (account.getEmail() != null && !account.getEmail().trim().isEmpty()) {
                     final int orderIdForEmail = generatedOrderId;
                     final double finalTotalMoney = totalMoneyToPay;
                     final User userForEmail = account;
                     final Cart cartForEmail = checkoutCart;
 
-                    // Cập nhật thông tin nhận hàng tạm thời vào object user để render email đầy đủ
                     userForEmail.setFullname(fullname);
                     userForEmail.setPhone(phone);
 
-                    // Chạy thread riêng gửi mail để không làm đơ trang web của người dùng
                     new Thread(() -> {
                         try {
                             EmailUtils.sendOrderEmail(
@@ -106,20 +148,10 @@ public class CheckoutServlet extends HttpServlet {
                     }).start();
                 }
 
-                // 4. Xóa các sản phẩm đã thanh toán thành công khỏi giỏ hàng
-                for (int pId : idsToRemove) {
-                    cart.removeItem(pId);
-                    if (account != null) {
-                        cdao.removeItemFromSql(account.getUser_id(), pId);
-                    }
-                }
-
-                // Cập nhật lại Session giỏ hàng
-                session.setAttribute("cart", cart);
-                session.setAttribute("cartSize", cart.getItems().size());
-
-                // ĐẶT HÀNG THÀNH CÔNG -> Chuyển hướng về Trang Chủ
-                session.setAttribute("successMsg", "Chúc mừng! Bạn đã đặt hàng thành công. Vui lòng kiểm tra email!");
+                session.setAttribute(
+                        "successMsg",
+                        "Chúc mừng! Bạn đã đặt hàng thành công. Mã đơn: #" + generatedOrderId
+                );
                 response.sendRedirect("home");
                 return;
             }
@@ -139,6 +171,18 @@ public class CheckoutServlet extends HttpServlet {
                         totalMoneyToPay += itemPrice * item.getQuantity();
                     }
                 }
+
+                int selectedQuantity = 0;
+                for (Item checkoutItem : checkoutItems) {
+                    selectedQuantity += checkoutItem.getQuantity();
+                }
+
+                // Người dùng đã chọn hàng và thực sự chuyển sang bước thanh toán.
+                BehaviorTrackingService.trackCheckoutStart(
+                        request,
+                        selectedQuantity,
+                        totalMoneyToPay
+                );
 
                 // Đẩy dữ liệu sang file checkout.jsp
                 request.setAttribute("checkoutItems", checkoutItems);

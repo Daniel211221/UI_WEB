@@ -1,0 +1,115 @@
+{
+  "model_version": "behavior-svm-prefix-v4d-candidate",
+  "algorithm": "RBF_SVM",
+  "features": [
+    "duration_sec",
+    "event_count",
+    "view_count",
+    "addtocart_count",
+    "unique_items",
+    "unique_view_items",
+    "unique_cart_items",
+    "time_to_first_cart_sec",
+    "views_after_first_cart",
+    "time_since_first_cart_sec",
+    "last_event_is_cart",
+    "mean_gap_sec",
+    "max_gap_sec",
+    "weekend",
+    "is_returning",
+    "cart_event_ratio",
+    "cart_repeat_count",
+    "log1p_duration_sec",
+    "log1p_mean_gap_sec",
+    "log1p_max_gap_sec",
+    "log1p_time_to_first_cart_sec",
+    "log1p_time_since_first_cart_sec",
+    "view_repeat_count",
+    "item_repeat_count",
+    "unique_item_ratio",
+    "views_per_sec",
+    "cart_position_ratio"
+  ],
+  "C": 0.5,
+  "gamma": 0.037037037037037035,
+  "class_weight": {
+    "CART_NO_PURCHASE": 1.25,
+    "PURCHASE": 1.4
+  },
+  "training_rows": 9000,
+  "training_rows_per_class": {
+    "PURCHASE": 3000,
+    "CART_NO_PURCHASE": 3000,
+    "BROWSING": 3000
+  },
+  "training_seed": 2401,
+  "validation_rows": 6165,
+  "validation": {
+    "accuracy": 0.7343065693430657,
+    "macro_f1": 0.730695071990689,
+    "macro_precision": 0.7280048586497542,
+    "macro_recall": 0.7343065693430657,
+    "confusion_matrix": [
+      [
+        1991,
+        0,
+        64
+      ],
+      [
+        0,
+        1353,
+        702
+      ],
+      [
+        198,
+        674,
+        1183
+      ]
+    ],
+    "classification_report": {
+      "BROWSING": {
+        "precision": 0.9095477386934674,
+        "recall": 0.9688564476885645,
+        "f1-score": 0.9382657869934025,
+        "support": 2055.0
+      },
+      "CART_NO_PURCHASE": {
+        "precision": 0.667488899851998,
+        "recall": 0.6583941605839416,
+        "f1-score": 0.6629103380695738,
+        "support": 2055.0
+      },
+      "PURCHASE": {
+        "precision": 0.6069779374037968,
+        "recall": 0.575669099756691,
+        "f1-score": 0.5909090909090909,
+        "support": 2055.0
+      },
+      "accuracy": 0.7343065693430657,
+      "macro avg": {
+        "precision": 0.7280048586497542,
+        "recall": 0.7343065693430657,
+        "f1-score": 0.730695071990689,
+        "support": 6165.0
+      },
+      "weighted avg": {
+        "precision": 0.7280048586497541,
+        "recall": 0.7343065693430657,
+        "f1-score": 0.7306950719906892,
+        "support": 6165.0
+      }
+    },
+    "cart_no_purchase_precision": 0.667488899851998,
+    "cart_no_purchase_recall": 0.6583941605839416,
+    "cart_no_purchase_f1": 0.6629103380695738,
+    "purchase_precision": 0.6069779374037968,
+    "purchase_recall": 0.575669099756691,
+    "purchase_f1": 0.5909090909090909,
+    "purchase_addtocart_ge3_recall": 0.18,
+    "purchase_addtocart_ge3_support": 50,
+    "cart_no_purchase_addtocart_ge3_false_purchase_rate": 0.08536585365853659,
+    "cart_no_purchase_addtocart_ge3_support": 82
+  },
+  "selection_note": "Candidate selected on validation comparison only; test was not used to choose this configuration.",
+  "evaluation_note": "Validation is visitor-disjoint and class-balanced but not time-separated. This is a candidate, not a final production score."
+}

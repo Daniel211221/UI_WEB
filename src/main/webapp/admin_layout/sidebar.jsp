@@ -59,6 +59,13 @@
         <!-- ========================================================================= -->
 
         <li class="nav-item">
+            <a href="${pageContext.request.contextPath}/admin/behavior"
+               class="nav-link ${param.active == 'behavior' ? 'active' : ''}">
+                <i class="bi bi-diagram-3 me-2"></i> Phân tích hành vi SVM
+            </a>
+        </li>
+
+        <li class="nav-item">
             <a href="${pageContext.request.contextPath}/admin-slider"
                class="nav-link ${param.active == 'slider' ? 'active' : ''}">
                 <i class="bi bi-images me-2"></i> Quản lý Slider

@@ -1,0 +1,159 @@
+{
+  "model_version": "behavior-svm-prefix-v4b-candidate",
+  "algorithm": "RBF_SVM",
+  "features": [
+    "duration_sec",
+    "event_count",
+    "view_count",
+    "addtocart_count",
+    "unique_items",
+    "unique_view_items",
+    "unique_cart_items",
+    "time_to_first_cart_sec",
+    "views_after_first_cart",
+    "time_since_first_cart_sec",
+    "last_event_is_cart",
+    "mean_gap_sec",
+    "max_gap_sec",
+    "weekend",
+    "is_returning",
+    "cart_event_ratio",
+    "cart_repeat_count",
+    "log1p_duration_sec",
+    "log1p_mean_gap_sec",
+    "log1p_max_gap_sec",
+    "log1p_time_to_first_cart_sec",
+    "log1p_time_since_first_cart_sec",
+    "view_repeat_count",
+    "item_repeat_count",
+    "unique_item_ratio",
+    "views_per_sec",
+    "cart_position_ratio"
+  ],
+  "C": 1.0,
+  "gamma": 0.018518518518518517,
+  "class_weight": {
+    "PURCHASE": 1.75
+  },
+  "train_rows": 27000,
+  "val_rows": 6165,
+  "test_rows": 6015,
+  "validation": {
+    "accuracy": 0.7096512570965126,
+    "macro_f1": 0.6949015565636891,
+    "macro_precision": 0.7372883542632467,
+    "macro_recall": 0.7096512570965126,
+    "purchase_precision": 0.5448696241110735,
+    "purchase_recall": 0.7829683698296837,
+    "purchase_f1": 0.6425718849840255,
+    "confusion_matrix": [
+      [
+        1990,
+        0,
+        65
+      ],
+      [
+        0,
+        776,
+        1279
+      ],
+      [
+        197,
+        249,
+        1609
+      ]
+    ],
+    "classification_report": {
+      "BROWSING": {
+        "precision": 0.9099222679469593,
+        "recall": 0.9683698296836983,
+        "f1-score": 0.9382366808109383,
+        "support": 2055.0
+      },
+      "CART_NO_PURCHASE": {
+        "precision": 0.7570731707317073,
+        "recall": 0.37761557177615573,
+        "f1-score": 0.5038961038961038,
+        "support": 2055.0
+      },
+      "PURCHASE": {
+        "precision": 0.5448696241110735,
+        "recall": 0.7829683698296837,
+        "f1-score": 0.6425718849840255,
+        "support": 2055.0
+      },
+      "accuracy": 0.7096512570965126,
+      "macro avg": {
+        "precision": 0.7372883542632467,
+        "recall": 0.7096512570965126,
+        "f1-score": 0.6949015565636891,
+        "support": 6165.0
+      },
+      "weighted avg": {
+        "precision": 0.7372883542632467,
+        "recall": 0.7096512570965126,
+        "f1-score": 0.6949015565636891,
+        "support": 6165.0
+      }
+    }
+  },
+  "test": {
+    "accuracy": 0.7065669160432253,
+    "macro_f1": 0.6918952834368777,
+    "macro_precision": 0.7293149575415403,
+    "macro_recall": 0.7065669160432253,
+    "purchase_precision": 0.5423429781227946,
+    "purchase_recall": 0.7665835411471321,
+    "purchase_f1": 0.6352552180202521,
+    "confusion_matrix": [
+      [
+        1954,
+        0,
+        51
+      ],
+      [
+        0,
+        759,
+        1246
+      ],
+      [
+        198,
+        270,
+        1537
+      ]
+    ],
+    "classification_report": {
+      "BROWSING": {
+        "precision": 0.9079925650557621,
+        "recall": 0.9745635910224439,
+        "f1-score": 0.9401010343998075,
+        "support": 2005.0
+      },
+      "CART_NO_PURCHASE": {
+        "precision": 0.7376093294460642,
+        "recall": 0.37855361596009973,
+        "f1-score": 0.5003295978905735,
+        "support": 2005.0
+      },
+      "PURCHASE": {
+        "precision": 0.5423429781227946,
+        "recall": 0.7665835411471321,
+        "f1-score": 0.6352552180202521,
+        "support": 2005.0
+      },
+      "accuracy": 0.7065669160432253,
+      "macro avg": {
+        "precision": 0.7293149575415403,
+        "recall": 0.7065669160432253,
+        "f1-score": 0.6918952834368777,
+        "support": 6015.0
+      },
+      "weighted avg": {
+        "precision": 0.7293149575415403,
+        "recall": 0.7065669160432253,
+        "f1-score": 0.6918952834368777,
+        "support": 6015.0
+      }
+    }
+  }
+}

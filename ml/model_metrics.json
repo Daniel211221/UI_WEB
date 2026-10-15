@@ -1,0 +1,127 @@
+{
+  "model_version": "svm-uit-visfd-1.0.0",
+  "accuracy": 0.9061522419186653,
+  "macro_f1": 0.7361614272490405,
+  "labels": [
+    "NEGATIVE",
+    "NEUTRAL",
+    "POSITIVE"
+  ],
+  "confusion_matrix": [
+    [
+      625,
+      7,
+      33
+    ],
+    [
+      30,
+      26,
+      41
+    ],
+    [
+      55,
+      14,
+      1087
+    ]
+  ],
+  "classification_report": {
+    "NEGATIVE": {
+      "precision": 0.8802816901408451,
+      "recall": 0.9398496240601504,
+      "f1-score": 0.9090909090909091,
+      "support": 665.0
+    },
+    "NEUTRAL": {
+      "precision": 0.5531914893617021,
+      "recall": 0.26804123711340205,
+      "f1-score": 0.3611111111111111,
+      "support": 97.0
+    },
+    "POSITIVE": {
+      "precision": 0.9362618432385874,
+      "recall": 0.9403114186851211,
+      "f1-score": 0.9382822615451014,
+      "support": 1156.0
+    },
+    "accuracy": 0.9061522419186653,
+    "macro avg": {
+      "precision": 0.7899116742470449,
+      "recall": 0.7160674266195578,
+      "f1-score": 0.7361614272490405,
+      "support": 1918.0
+    },
+    "weighted avg": {
+      "precision": 0.8974794521353254,
+      "recall": 0.9061522419186653,
+      "f1-score": 0.8989715988891395,
+      "support": 1918.0
+    }
+  },
+  "feature_count": 29465,
+  "selected_C": 2.0,
+  "neutral_weight_multiplier": 1.0,
+  "hyperparameter_trials": [
+    {
+      "C": 0.25,
+      "neutral_multiplier": 1.0,
+      "dev_macro_f1": 0.755492871073279
+    },
+    {
+      "C": 0.25,
+      "neutral_multiplier": 1.5,
+      "dev_macro_f1": 0.7532025340340648
+    },
+    {
+      "C": 0.5,
+      "neutral_multiplier": 1.0,
+      "dev_macro_f1": 0.7519124692085657
+    },
+    {
+      "C": 0.5,
+      "neutral_multiplier": 1.5,
+      "dev_macro_f1": 0.757292992129695
+    },
+    {
+      "C": 1.0,
+      "neutral_multiplier": 1.0,
+      "dev_macro_f1": 0.7562619365531903
+    },
+    {
+      "C": 1.0,
+      "neutral_multiplier": 1.5,
+      "dev_macro_f1": 0.761167355078635
+    },
+    {
+      "C": 2.0,
+      "neutral_multiplier": 1.0,
+      "dev_macro_f1": 0.7619565439065314
+    },
+    {
+      "C": 2.0,
+      "neutral_multiplier": 1.5,
+      "dev_macro_f1": 0.7619565439065314
+    }
+  ],
+  "split_counts": {
+    "Train": {
+      "POSITIVE": 4202,
+      "NEGATIVE": 2187,
+      "NEUTRAL": 374
+    },
+    "Dev": {
+      "POSITIVE": 610,
+      "NEGATIVE": 315,
+      "NEUTRAL": 51
+    },
+    "Test": {
+      "POSITIVE": 1156,
+      "NEGATIVE": 665,
+      "NEUTRAL": 97
+    },
+    "ProjectWeakTrain": {
+      "POSITIVE": 187,
+      "NEUTRAL": 7,
+      "NEGATIVE": 1
+    }
+  }
+}

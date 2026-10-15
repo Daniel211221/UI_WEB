@@ -9,6 +9,7 @@ import model.Feedback;
 import model.FeedbackMedia;
 import model.FeedbackReply;
 import model.User; // ĐÃ THÊM: Import lớp User để check login
+import service.BehaviorTrackingService;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -43,6 +44,8 @@ public class DetailServlet extends HttpServlet {
             Product p = pdao.getProductById(id);
 
             if (p != null) {
+                // Track a valid product-detail view; tracking failures must not break the page.
+                BehaviorTrackingService.trackProductView(request, id);
                 List<String> productImages = pdao.getProductImages(id);
                 request.setAttribute("productImages", productImages);
 

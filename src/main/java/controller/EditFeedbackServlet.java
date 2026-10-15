@@ -1,6 +1,7 @@
 package controller;
 
 import dal.FeedbackDAO;
+import dal.FeedbackAnalysisDAO;
 import java.io.IOException;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -9,6 +10,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import model.Feedback;
+import service.FeedbackSentimentCoordinator;
 
 @WebServlet(name = "EditFeedbackServlet", urlPatterns = {"/edit-feedback"})
 public class EditFeedbackServlet extends HttpServlet {
@@ -35,6 +37,9 @@ public class EditFeedbackServlet extends HttpServlet {
         if (!isUpdated) {
             session.setAttribute("errorFb", "Bạn chỉ được chỉnh sửa đánh giá tối đa 1 lần!");
         } else {
+            // Nội dung đã đổi nên nhãn AI/admin cũ không còn giá trị.
+            new FeedbackAnalysisDAO().deleteAnalysis(feedbackId);
+            FeedbackSentimentCoordinator.analyzeAndStore(feedbackId, comment);
             session.setAttribute("successFb", "Cập nhật đánh giá thành công!");
         }
 
