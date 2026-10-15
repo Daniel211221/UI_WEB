@@ -15,6 +15,7 @@ import jakarta.servlet.http.Part;
 import model.Feedback;
 import model.FeedbackMedia;
 import model.User;
+import service.FeedbackSentimentCoordinator;
 
 @WebServlet(name = "AddFeedbackServlet", urlPatterns = {"/add-feedback"})
 @MultipartConfig(
@@ -63,6 +64,9 @@ public class AddFeedbackServlet extends HttpServlet {
         int generatedFeedbackId = fbDAO.insertFeedback(fb);
 
         if (generatedFeedbackId > 0) {
+            // AI là phần bổ trợ: nếu model/database AI lỗi thì feedback gốc vẫn được lưu.
+            FeedbackSentimentCoordinator.analyzeAndStore(generatedFeedbackId, comment);
+
             String uploadPath = request.getServletContext().getRealPath("") + File.separator + "images" + File.separator + "feedbacks";
             File uploadDir = new File(uploadPath);
             if (!uploadDir.exists()) {

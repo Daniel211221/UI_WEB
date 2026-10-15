@@ -18,6 +18,7 @@ public class Feedback {
     private String reply_text;
     private int dislikes;
     private int userReaction;
+    private FeedbackAnalysis analysis;
 
     public Feedback() {
     }
@@ -141,4 +142,8 @@ public class Feedback {
     public int getUserReaction() { return userReaction;    }
 
     public void setUserReaction(int userReaction) { this.userReaction = userReaction;    }
+
+    public FeedbackAnalysis getAnalysis() { return analysis; }
+
+    public void setAnalysis(FeedbackAnalysis analysis) { this.analysis = analysis; }
 }

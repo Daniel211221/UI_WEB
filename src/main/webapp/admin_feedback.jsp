@@ -27,6 +27,8 @@
         .badge-not-purchased { background-color: #ffebee; color: #c62828; }
         .table-responsive { overflow-x: auto; }
         .card { border: none; border-radius: 15px; }
+        .sentiment-cell { min-width: 185px; }
+        .sentiment-form .form-select { min-width: 105px; }
 
         .admin-reply-box {
             background-color: #f8f9fa;
@@ -47,28 +49,77 @@
 
     <div class="main-content">
 
-        <div class="row mb-4 align-items-center">
+        <div class="row mb-4 align-items-center g-3">
             <div class="col-md-6">
                 <h2 class="fw-bold text-dark mb-1"><i class="bi bi-chat-left-heart-fill me-2 text-primary"></i>Quản Lý Đánh Giá</h2>
-                <p class="text-muted mb-0">Xem, phê duyệt, ẩn hoặc phản hồi bình luận từ khách hàng.</p>
+                <p class="text-muted mb-0">Phân tích cảm xúc khách hàng bằng Linear SVM và xử lý phản hồi.</p>
+            </div>
+            <div class="col-md-6 d-flex flex-wrap justify-content-md-end gap-2">
+                <select id="sentimentFilter" class="form-select form-select-sm" style="width: 180px;">
+                    <option value="">Tất cả cảm xúc</option>
+                    <option value="POSITIVE">Tích cực</option>
+                    <option value="NEUTRAL">Trung tính</option>
+                    <option value="NEGATIVE">Tiêu cực</option>
+                    <option value="PENDING">Chưa phân tích</option>
+                </select>
+                <form action="${pageContext.request.contextPath}/admin/feedback-action" method="post">
+                    <input type="hidden" name="action" value="reanalyzeAll">
+                    <button type="submit" class="btn btn-sm btn-primary"
+                            ${!analysisTableReady || !sentimentModelReady ? 'disabled' : ''}>
+                        <i class="bi bi-cpu me-1"></i>Phân tích lại toàn bộ
+                    </button>
+                </form>
             </div>
         </div>
 
+        <c:if test="${not empty sessionScope.successSvm}">
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="bi bi-check-circle-fill me-2"></i>${sessionScope.successSvm}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            <c:remove var="successSvm" scope="session"/>
+        </c:if>
+        <c:if test="${not empty sessionScope.errorSvm}">
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i>${sessionScope.errorSvm}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            <c:remove var="errorSvm" scope="session"/>
+        </c:if>
+        <c:if test="${!analysisTableReady}">
+            <div class="alert alert-warning">
+                <i class="bi bi-database-exclamation me-2"></i>
+                Chưa có bảng <code>FeedbackAnalysis</code>. Hãy chạy file
+                <code>database/feedback_sentiment_svm.sql</code> trên SQL Server.
+            </div>
+        </c:if>
+        <c:if test="${!sentimentModelReady}">
+            <div class="alert alert-warning">
+                <i class="bi bi-cpu-fill me-2"></i>Không tải được model SVM. Kiểm tra file model trong resources.
+            </div>
+        </c:if>
+
         <div class="row g-3 mb-4">
             <c:set var="total" value="0"/>
-            <c:set var="shows" value="0"/>
-            <c:set var="hides" value="0"/>
+            <c:set var="positive" value="0"/>
+            <c:set var="neutral" value="0"/>
+            <c:set var="negative" value="0"/>
+            <c:set var="pending" value="0"/>
+            <c:set var="attention" value="0"/>
             <c:forEach var="f" items="${allFeedbacks}">
                 <c:set var="total" value="${total + 1}"/>
-                <c:if var="isShown" test="${f.status_fb == '1'}">
-                    <c:set var="shows" value="${shows + 1}"/>
-                </c:if>
-                <c:if test="${!isShown}">
-                    <c:set var="hides" value="${hides + 1}"/>
+                <c:choose>
+                    <c:when test="${empty f.analysis}"><c:set var="pending" value="${pending + 1}"/></c:when>
+                    <c:when test="${f.analysis.effectiveLabel == 'POSITIVE'}"><c:set var="positive" value="${positive + 1}"/></c:when>
+                    <c:when test="${f.analysis.effectiveLabel == 'NEUTRAL'}"><c:set var="neutral" value="${neutral + 1}"/></c:when>
+                    <c:when test="${f.analysis.effectiveLabel == 'NEGATIVE'}"><c:set var="negative" value="${negative + 1}"/></c:when>
+                </c:choose>
+                <c:if test="${not empty f.analysis && f.analysis.needsAttention}">
+                    <c:set var="attention" value="${attention + 1}"/>
                 </c:if>
             </c:forEach>
 
-            <div class="col-6 col-lg-4">
+            <div class="col-6 col-xl-2">
                 <div class="card shadow-sm p-3 bg-white rounded-3">
                     <div class="d-flex align-items-center">
                         <div class="p-3 bg-primary bg-opacity-10 text-primary rounded-3 me-3"><i class="bi bi-chat-square-text fs-3"></i></div>
@@ -76,19 +127,43 @@
                     </div>
                 </div>
             </div>
-            <div class="col-6 col-lg-4">
+            <div class="col-6 col-xl-2">
                 <div class="card shadow-sm p-3 bg-white rounded-3">
                     <div class="d-flex align-items-center">
-                        <div class="p-3 bg-success bg-opacity-10 text-success rounded-3 me-3"><i class="bi bi-eye fs-3"></i></div>
-                        <div><h4 class="mb-0 fw-bold">${shows}</h4><small class="text-muted">Đang hiển thị công khai</small></div>
+                        <div class="p-3 bg-success bg-opacity-10 text-success rounded-3 me-3"><i class="bi bi-emoji-smile fs-3"></i></div>
+                        <div><h4 class="mb-0 fw-bold">${positive}</h4><small class="text-muted">Tích cực</small></div>
                     </div>
                 </div>
             </div>
-            <div class="col-6 col-lg-4">
+            <div class="col-6 col-xl-2">
                 <div class="card shadow-sm p-3 bg-white rounded-3">
                     <div class="d-flex align-items-center">
-                        <div class="p-3 bg-warning bg-opacity-10 text-warning rounded-3 me-3"><i class="bi bi-eye-slash fs-3"></i></div>
-                        <div><h4 class="mb-0 fw-bold">${hides}</h4><small class="text-muted">Đang tạm ẩn</small></div>
+                        <div class="p-3 bg-warning bg-opacity-10 text-warning rounded-3 me-3"><i class="bi bi-emoji-neutral fs-3"></i></div>
+                        <div><h4 class="mb-0 fw-bold">${neutral}</h4><small class="text-muted">Trung tính</small></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-xl-2">
+                <div class="card shadow-sm p-3 bg-white rounded-3">
+                    <div class="d-flex align-items-center">
+                        <div class="p-3 bg-danger bg-opacity-10 text-danger rounded-3 me-3"><i class="bi bi-emoji-frown fs-3"></i></div>
+                        <div><h4 class="mb-0 fw-bold">${negative}</h4><small class="text-muted">Tiêu cực</small></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-xl-2">
+                <div class="card shadow-sm p-3 bg-white rounded-3">
+                    <div class="d-flex align-items-center">
+                        <div class="p-3 bg-secondary bg-opacity-10 text-secondary rounded-3 me-3"><i class="bi bi-hourglass-split fs-3"></i></div>
+                        <div><h4 class="mb-0 fw-bold">${pending}</h4><small class="text-muted">Chưa phân tích</small></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-xl-2">
+                <div class="card shadow-sm p-3 bg-white rounded-3">
+                    <div class="d-flex align-items-center">
+                        <div class="p-3 bg-danger bg-opacity-10 text-danger rounded-3 me-3"><i class="bi bi-bell-fill fs-3"></i></div>
+                        <div><h4 class="mb-0 fw-bold">${attention}</h4><small class="text-muted">Cần phản hồi</small></div>
                     </div>
                 </div>
             </div>
@@ -106,6 +181,7 @@
                                 <th style="width: 15%;">Điểm & Tương tác</th>
                                 <th style="width: 32%;">Nội dung bình luận</th>
                                 <th style="width: 13%;">Ngày tạo</th>
+                                <th style="width: 15%;">Cảm xúc SVM</th>
                                 <th style="width: 10%;">Trạng thái</th>
                                 <th style="width: 10%; text-align: center;">Thao tác</th>
                             </tr>
@@ -164,6 +240,73 @@
                                     <td class="small text-muted">
                                         <fmt:formatDate value="${fb.created_at}" pattern="dd/MM/yyyy HH:mm"/>
                                     </td>
+                                    <td class="sentiment-cell">
+                                        <c:choose>
+                                            <c:when test="${empty fb.analysis}">
+                                                <span class="d-none">PENDING</span>
+                                                <span class="badge bg-secondary bg-opacity-10 text-secondary">
+                                                    <i class="bi bi-hourglass-split me-1"></i>Chưa phân tích
+                                                </span>
+                                                <form action="${pageContext.request.contextPath}/admin/feedback-action" method="post" class="mt-2">
+                                                    <input type="hidden" name="action" value="reanalyzeOne">
+                                                    <input type="hidden" name="feedbackId" value="${fb.feedback_id}">
+                                                    <button class="btn btn-sm btn-outline-secondary" type="submit"
+                                                            ${!analysisTableReady || !sentimentModelReady ? 'disabled' : ''}>
+                                                        <i class="bi bi-arrow-repeat me-1"></i>Thử lại
+                                                    </button>
+                                                </form>
+                                            </c:when>
+                                            <c:otherwise>
+                                                <span class="d-none">${fb.analysis.effectiveLabel}</span>
+                                                <c:choose>
+                                                    <c:when test="${fb.analysis.effectiveLabel == 'POSITIVE'}">
+                                                        <span class="badge bg-success"><i class="bi bi-emoji-smile me-1"></i>Tích cực</span>
+                                                    </c:when>
+                                                    <c:when test="${fb.analysis.effectiveLabel == 'NEUTRAL'}">
+                                                        <span class="badge bg-warning text-dark"><i class="bi bi-emoji-neutral me-1"></i>Trung tính</span>
+                                                    </c:when>
+                                                    <c:otherwise>
+                                                        <span class="badge bg-danger"><i class="bi bi-emoji-frown me-1"></i>Tiêu cực</span>
+                                                    </c:otherwise>
+                                                </c:choose>
+
+                                                <small class="d-block text-muted mt-1" title="Biên quyết định, không phải xác suất">
+                                                    Biên SVM: <fmt:formatNumber value="${fb.analysis.decisionMargin}" pattern="0.000"/>
+                                                </small>
+                                                <c:if test="${fb.analysis.overridden}">
+                                                    <small class="d-block text-primary"><i class="bi bi-person-check-fill me-1"></i>Admin đã xác nhận</small>
+                                                </c:if>
+                                                <c:if test="${fb.analysis.needsAttention}">
+                                                    <span class="badge bg-danger-subtle text-danger mt-1"><i class="bi bi-bell-fill me-1"></i>Cần phản hồi</span>
+                                                </c:if>
+                                                <c:if test="${(fb.analysis.effectiveLabel == 'NEGATIVE' && fb.rating >= 4) || (fb.analysis.effectiveLabel == 'POSITIVE' && fb.rating <= 2)}">
+                                                    <small class="d-block text-warning fw-semibold mt-1">
+                                                        <i class="bi bi-exclamation-triangle-fill me-1"></i>Sao và nội dung mâu thuẫn
+                                                    </small>
+                                                </c:if>
+
+                                                <form action="${pageContext.request.contextPath}/admin/feedback-action" method="post"
+                                                      class="sentiment-form d-flex gap-1 mt-2">
+                                                    <input type="hidden" name="action" value="overrideSentiment">
+                                                    <input type="hidden" name="feedbackId" value="${fb.feedback_id}">
+                                                    <select name="finalLabel" class="form-select form-select-sm" required>
+                                                        <option value="">Sửa nhãn</option>
+                                                        <option value="POSITIVE">Tích cực</option>
+                                                        <option value="NEUTRAL">Trung tính</option>
+                                                        <option value="NEGATIVE">Tiêu cực</option>
+                                                    </select>
+                                                    <button class="btn btn-sm btn-outline-primary" title="Lưu nhãn admin"><i class="bi bi-check-lg"></i></button>
+                                                </form>
+                                                <c:if test="${fb.analysis.overridden}">
+                                                    <form action="${pageContext.request.contextPath}/admin/feedback-action" method="post" class="mt-1">
+                                                        <input type="hidden" name="action" value="clearSentimentOverride">
+                                                        <input type="hidden" name="feedbackId" value="${fb.feedback_id}">
+                                                        <button class="btn btn-sm btn-link p-0 text-decoration-none" type="submit">Dùng lại nhãn SVM</button>
+                                                    </form>
+                                                </c:if>
+                                            </c:otherwise>
+                                        </c:choose>
+                                    </td>
                                     <td>
                                         <c:choose>
                                             <c:when test="${fb.status_fb == '1'}">
@@ -215,6 +358,7 @@
 
         <div class="mt-4 text-center text-muted small">
             © 2026 Technomous Admin - Quản lý đánh giá khách hàng
+            <c:if test="${sentimentModelReady}"> · SVM ${sentimentModelVersion}</c:if>
         </div>
     </div>
 
@@ -256,7 +400,7 @@
 
     <script>
         $(document).ready(function() {
-            $('#feedbackTable').DataTable({
+            const table = $('#feedbackTable').DataTable({
                 "order": [[ 0, "desc" ]],
                 "language": {
                     "lengthMenu": "Hiển thị _MENU_ dòng mỗi trang",
@@ -270,6 +414,10 @@
                         "previous": "Trước"
                     }
                 }
+            });
+
+            $('#sentimentFilter').on('change', function() {
+                table.column(6).search(this.value).draw();
             });
         });
 

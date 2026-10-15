@@ -12,10 +12,34 @@ import java.text.NumberFormat;
 import java.util.Locale;
 
 public class EmailUtils {
-    private static final String MyEmail = "technomous.coop@gmail.com";
-    private static final String AppPassword = "kkciazsufvghulvh";
+    private static final String DEFAULT_MAIL_USERNAME = "technomous.coop@gmail.com";
+
+    private static String getMailUsername() {
+        String value = System.getenv("MAIL_USERNAME");
+        return value == null || value.isBlank() ? DEFAULT_MAIL_USERNAME : value.trim();
+    }
+
+    private static String getMailAppPassword() {
+        String value = System.getenv("MAIL_APP_PASSWORD");
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        // Gmail app passwords may be displayed with spaces.
+        return value.replaceAll("\\s+", "");
+    }
+
+    private static void logEmailSkippedWhenUnconfigured() {
+        System.err.println("Chưa cấu hình MAIL_APP_PASSWORD; bỏ qua gửi email. Hãy đặt MAIL_USERNAME và MAIL_APP_PASSWORD trong môi trường chạy.");
+    }
 
     public static void sendOrderEmail(User user, Cart cart, int orderId, String address, String paymentMethod, double totalAmount) {
+        String sender = getMailUsername();
+        String appPassword = getMailAppPassword();
+        if (appPassword == null) {
+            logEmailSkippedWhenUnconfigured();
+            return;
+        }
+
         Properties props = new Properties();
         props.put("mail.smtp.host", "smtp.gmail.com");
         props.put("mail.smtp.port", "465");
@@ -30,13 +54,13 @@ public class EmailUtils {
         Session session = Session.getInstance(props, new Authenticator() {
             @Override
             protected PasswordAuthentication getPasswordAuthentication() {
-                return new PasswordAuthentication(MyEmail, AppPassword.trim());
+                return new PasswordAuthentication(sender, appPassword);
             }
         });
 
         try {
             Message message = new MimeMessage(session);
-            message.setFrom(new InternetAddress(MyEmail, "TECHNOMOUS"));
+            message.setFrom(new InternetAddress(sender, "TECHNOMOUS"));
             message.setRecipients(Message.RecipientType.TO, InternetAddress.parse(user.getEmail()));
             message.setSubject("Đơn hàng #" + orderId + " đã được đặt thành công!");
 
@@ -113,6 +137,12 @@ public class EmailUtils {
         }
     }
     public static void sendEmail(String toEmail, String subject, String content) throws MessagingException {
+        String sender = getMailUsername();
+        String appPassword = getMailAppPassword();
+        if (appPassword == null) {
+            throw new MessagingException("Thiếu MAIL_APP_PASSWORD; hãy cấu hình email trong môi trường chạy.");
+        }
+
         Properties props = new Properties();
         props.put("mail.smtp.host", "smtp.gmail.com");
         props.put("mail.smtp.port", "587");
@@ -121,12 +151,12 @@ public class EmailUtils {
 
         Session session = Session.getInstance(props, new Authenticator() {
             protected PasswordAuthentication getPasswordAuthentication() {
-                return new PasswordAuthentication(MyEmail, AppPassword);
+                return new PasswordAuthentication(sender, appPassword);
             }
         });
 
         Message message = new MimeMessage(session);
-        message.setFrom(new InternetAddress(MyEmail));
+        message.setFrom(new InternetAddress(sender));
         message.setRecipients(Message.RecipientType.TO, InternetAddress.parse(toEmail));
         message.setSubject(subject);
         message.setText(content);
@@ -135,6 +165,13 @@ public class EmailUtils {
     }
 
     public static void sendShippingEmail(User user, Cart cart, int orderId, String trackingNumber, String address, String paymentMethod, double totalAmount) {
+        String sender = getMailUsername();
+        String appPassword = getMailAppPassword();
+        if (appPassword == null) {
+            logEmailSkippedWhenUnconfigured();
+            return;
+        }
+
         Properties props = new Properties();
         props.put("mail.smtp.host", "smtp.gmail.com");
         props.put("mail.smtp.port", "587");
@@ -144,13 +181,13 @@ public class EmailUtils {
         Session session = Session.getInstance(props, new Authenticator() {
             @Override
             protected PasswordAuthentication getPasswordAuthentication() {
-                return new PasswordAuthentication(MyEmail, AppPassword);
+                return new PasswordAuthentication(sender, appPassword);
             }
         });
 
         try {
             Message message = new MimeMessage(session);
-            message.setFrom(new InternetAddress(MyEmail, "TECHNOMOUS"));
+            message.setFrom(new InternetAddress(sender, "TECHNOMOUS"));
             message.setRecipients(Message.RecipientType.TO, InternetAddress.parse(user.getEmail()));
             message.setSubject("Đơn hàng #" + orderId + " đang trên đường giao đến bạn!");
 

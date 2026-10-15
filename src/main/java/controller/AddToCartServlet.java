@@ -10,6 +10,8 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
+import service.BehaviorTrackingService;
+
 import java.io.IOException;
 
 @WebServlet(name = "AddToCartServlet", value = "/add-to-cart")
@@ -48,6 +50,15 @@ public class AddToCartServlet extends HttpServlet {
                     cdao.saveCartToDatabase(account.getUser_id(), cart);
                 }
                 // --------------------------------------------
+
+                // Ghi nhận hành vi thật sau khi thao tác add-to-cart thành công.
+                BehaviorTrackingService.trackAddToCart(
+                        request,
+                        id,
+                        1,
+                        cart,
+                        "add-to-cart"
+                );
             }
 
             session.setAttribute("cart", cart);

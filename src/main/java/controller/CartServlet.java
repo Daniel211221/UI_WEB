@@ -10,6 +10,8 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
+import service.BehaviorTrackingService;
+
 import java.io.IOException;
 
 @WebServlet(name = "CartServlet", value = "/cart")
@@ -41,6 +43,9 @@ public class CartServlet extends HttpServlet {
             // Cập nhật lại giỏ hàng đã làm mới vào Session
             session.setAttribute("cart", cart);
         }
+
+        // Ghi nhận mỗi lần người dùng thực sự mở trang giỏ hàng.
+        BehaviorTrackingService.trackCartView(request, cart);
 
         // Chuyển hướng sang giao diện cart.jsp
         request.getRequestDispatcher("cart.jsp").forward(request, response);

@@ -16,57 +16,87 @@ public class OrderDAO extends DBContext {
     // 1. Lưu hóa đơn mới
     // 1. Lưu hóa đơn mới (Phiên bản hỗ trợ tích chọn sản phẩm)
     public int addOrder(User user, List<Item> itemsToBuy, double totalMoney, String address, String paymentMethod) {
+        if (user == null || itemsToBuy == null || itemsToBuy.isEmpty()) {
+            return 0;
+        }
+
         int orderId = 0;
         try {
-            connection.setAutoCommit(false); // Bắt đầu Transaction
+            connection.setAutoCommit(false);
 
-            // ============== BƯỚC 1: INSERT VÀO BẢNG Orders ==============
             String sqlOrder = "INSERT INTO Orders (user_id, order_date, total_money, status_od, shipping_address, payment_method) "
                     + "VALUES (?, GETDATE(), ?, N'Đang chờ xử lý', ?, ?)";
 
-            PreparedStatement stOrder = connection.prepareStatement(sqlOrder, Statement.RETURN_GENERATED_KEYS);
-            stOrder.setInt(1, user.getUser_id());
-            stOrder.setDouble(2, totalMoney); // Sử dụng tổng tiền của các món ĐƯỢC CHỌN
-            stOrder.setNString(3, address);
-            stOrder.setNString(4, paymentMethod);
+            try (PreparedStatement stOrder = connection.prepareStatement(sqlOrder, Statement.RETURN_GENERATED_KEYS)) {
+                stOrder.setInt(1, user.getUser_id());
+                stOrder.setDouble(2, totalMoney);
+                stOrder.setNString(3, address);
+                stOrder.setNString(4, paymentMethod);
+                stOrder.executeUpdate();
 
-            stOrder.executeUpdate();
+                try (ResultSet rs = stOrder.getGeneratedKeys()) {
+                    if (!rs.next()) {
+                        throw new java.sql.SQLException("Không lấy được order_id sau khi tạo đơn hàng.");
+                    }
+                    orderId = rs.getInt(1);
+                }
+            }
 
-            ResultSet rs = stOrder.getGeneratedKeys();
-            if (rs.next()) {
-                orderId = rs.getInt(1);
+            String sqlStock = "UPDATE Products SET quantity = quantity - ? "
+                    + "WHERE product_id = ? AND quantity >= ?";
+            String sqlDetail = "INSERT INTO OrderDetails (order_id, product_id, price, quantity) VALUES (?, ?, ?, ?)";
 
-                // ============== BƯỚC 2: INSERT VÀO BẢNG OrderDetails ==============
-                String sqlDetail = "INSERT INTO OrderDetails (order_id, product_id, price, quantity) VALUES (?, ?, ?, ?)";
-                PreparedStatement stDetail = connection.prepareStatement(sqlDetail);
-
+            try (PreparedStatement stStock = connection.prepareStatement(sqlStock);
+                 PreparedStatement stDetail = connection.prepareStatement(sqlDetail)) {
 
                 for (Item i : itemsToBuy) {
-                    // TÍNH TOÁN GIÁ SAU KHI GIẢM GIÁ
+                    int productId = i.getProduct().getProduct_id();
+                    int quantity = i.getQuantity();
+
+                    stStock.setInt(1, quantity);
+                    stStock.setInt(2, productId);
+                    stStock.setInt(3, quantity);
+                    int updatedRows = stStock.executeUpdate();
+
+                    if (updatedRows != 1) {
+                        throw new java.sql.SQLException(
+                                "Sản phẩm ID " + productId + " không đủ tồn kho để đặt hàng."
+                        );
+                    }
+
                     double discount = i.getProduct().getDiscount_percent();
-                    double salePrice = i.getPrice() * (1 - discount / 100);
+                    double salePrice = i.getPrice() * (1 - discount / 100.0);
 
                     stDetail.setInt(1, orderId);
-                    stDetail.setInt(2, i.getProduct().getProduct_id());
-
-                    // LƯU GIÁ ĐÃ GIẢM (salePrice) THAY VÌ GIÁ GỐC (i.getPrice())
+                    stDetail.setInt(2, productId);
                     stDetail.setDouble(3, salePrice);
-
-                    stDetail.setInt(4, i.getQuantity());
+                    stDetail.setInt(4, quantity);
                     stDetail.executeUpdate();
                 }
             }
 
-            connection.commit(); // Thành công thì lưu
+            connection.commit();
             return orderId;
 
         } catch (Exception e) {
-            try { if (connection != null) connection.rollback(); } catch (Exception ex) { }
+            try {
+                if (connection != null) {
+                    connection.rollback();
+                }
+            } catch (Exception rollbackError) {
+                rollbackError.printStackTrace();
+            }
             e.printStackTrace();
+            return 0;
         } finally {
-            try { if (connection != null) connection.setAutoCommit(true); } catch (Exception e) { }
+            try {
+                if (connection != null) {
+                    connection.setAutoCommit(true);
+                }
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
         }
-        return 0;
     }
 
     // 2. Lấy danh sách đơn hàng của User

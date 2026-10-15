@@ -1,0 +1,174 @@
+{
+  "model_version": "behavior-svm-prefix-v4c-candidate",
+  "algorithm": "RBF_SVM",
+  "features": [
+    "duration_sec",
+    "event_count",
+    "view_count",
+    "addtocart_count",
+    "unique_items",
+    "unique_view_items",
+    "unique_cart_items",
+    "time_to_first_cart_sec",
+    "views_after_first_cart",
+    "time_since_first_cart_sec",
+    "last_event_is_cart",
+    "mean_gap_sec",
+    "max_gap_sec",
+    "weekend",
+    "is_returning",
+    "cart_event_ratio",
+    "cart_repeat_count",
+    "log1p_duration_sec",
+    "log1p_mean_gap_sec",
+    "log1p_max_gap_sec",
+    "log1p_time_to_first_cart_sec",
+    "log1p_time_since_first_cart_sec",
+    "view_repeat_count",
+    "item_repeat_count",
+    "unique_item_ratio",
+    "views_per_sec",
+    "cart_position_ratio"
+  ],
+  "C": 0.5,
+  "gamma": 0.037037037037037035,
+  "class_weight": {
+    "CART_NO_PURCHASE": 1.25,
+    "PURCHASE": 1.25
+  },
+  "training_rows": 9000,
+  "training_rows_per_class": {
+    "PURCHASE": 3000,
+    "CART_NO_PURCHASE": 3000,
+    "BROWSING": 3000
+  },
+  "training_seed": 2401,
+  "train_sampling": "3000 rows per class from eligible_prefix_train.csv",
+  "validation_rows": 6165,
+  "test_rows": 6015,
+  "validation": {
+    "accuracy": 0.7330089213300892,
+    "macro_f1": 0.7251794381059228,
+    "macro_precision": 0.7262338623841922,
+    "macro_recall": 0.7330089213300891,
+    "confusion_matrix": [
+      [
+        1994,
+        7,
+        54
+      ],
+      [
+        0,
+        1518,
+        537
+      ],
+      [
+        200,
+        848,
+        1007
+      ]
+    ],
+    "classification_report": {
+      "BROWSING": {
+        "precision": 0.9088422971741112,
+        "recall": 0.970316301703163,
+        "f1-score": 0.9385737820663685,
+        "support": 2055.0
+      },
+      "CART_NO_PURCHASE": {
+        "precision": 0.6396965865992414,
+        "recall": 0.7386861313868613,
+        "f1-score": 0.6856368563685636,
+        "support": 2055.0
+      },
+      "PURCHASE": {
+        "precision": 0.630162703379224,
+        "recall": 0.49002433090024333,
+        "f1-score": 0.551327675882836,
+        "support": 2055.0
+      },
+      "accuracy": 0.7330089213300892,
+      "macro avg": {
+        "precision": 0.7262338623841922,
+        "recall": 0.7330089213300891,
+        "f1-score": 0.7251794381059228,
+        "support": 6165.0
+      },
+      "weighted avg": {
+        "precision": 0.7262338623841922,
+        "recall": 0.7330089213300892,
+        "f1-score": 0.7251794381059228,
+        "support": 6165.0
+      }
+    },
+    "cart_no_purchase_precision": 0.6396965865992414,
+    "cart_no_purchase_recall": 0.7386861313868613,
+    "cart_no_purchase_f1": 0.6856368563685636,
+    "purchase_precision": 0.630162703379224,
+    "purchase_recall": 0.49002433090024333,
+    "purchase_f1": 0.551327675882836
+  },
+  "test": {
+    "accuracy": 0.7293433083956775,
+    "macro_f1": 0.720452797015355,
+    "macro_precision": 0.7216515111990057,
+    "macro_recall": 0.7293433083956775,
+    "confusion_matrix": [
+      [
+        1955,
+        1,
+        49
+      ],
+      [
+        0,
+        1479,
+        526
+      ],
+      [
+        201,
+        851,
+        953
+      ]
+    ],
+    "classification_report": {
+      "BROWSING": {
+        "precision": 0.9067717996289425,
+        "recall": 0.9750623441396509,
+        "f1-score": 0.9396779620283585,
+        "support": 2005.0
+      },
+      "CART_NO_PURCHASE": {
+        "precision": 0.6344916344916345,
+        "recall": 0.7376558603491272,
+        "f1-score": 0.6821955719557196,
+        "support": 2005.0
+      },
+      "PURCHASE": {
+        "precision": 0.6236910994764397,
+        "recall": 0.47531172069825434,
+        "f1-score": 0.539484857061987,
+        "support": 2005.0
+      },
+      "accuracy": 0.7293433083956775,
+      "macro avg": {
+        "precision": 0.7216515111990057,
+        "recall": 0.7293433083956775,
+        "f1-score": 0.720452797015355,
+        "support": 6015.0
+      },
+      "weighted avg": {
+        "precision": 0.7216515111990056,
+        "recall": 0.7293433083956775,
+        "f1-score": 0.7204527970153551,
+        "support": 6015.0
+      }
+    },
+    "cart_no_purchase_precision": 0.6344916344916345,
+    "cart_no_purchase_recall": 0.7376558603491272,
+    "cart_no_purchase_f1": 0.6821955719557196,
+    "purchase_precision": 0.6236910994764397,
+    "purchase_recall": 0.47531172069825434,
+    "purchase_f1": 0.539484857061987
+  },
+  "evaluation_note": "Validation used for selection. Test evaluated once after choosing C=0.5, gamma=1/27, and equal 1.25 weights on CART_NO_PURCHASE/PURCHASE. Both snapshots are balanced and visitor-disjoint, not time-separated."
+}
