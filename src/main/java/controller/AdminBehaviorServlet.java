@@ -24,7 +24,7 @@ public class AdminBehaviorServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        HttpSession session = request.getSession();
+        HttpSession session = request.getSession();1
         User admin = (User) session.getAttribute("acc");
 
         if (admin == null || admin.getRole_id() != 1) {
