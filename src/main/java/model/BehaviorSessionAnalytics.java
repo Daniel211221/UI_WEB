@@ -23,6 +23,7 @@ public class BehaviorSessionAnalytics {
     private final String observedLabel;
     private final boolean finalized;
     private final Boolean predictionMatchesOutcome;
+    private final String inferenceSource;
 
     public BehaviorSessionAnalytics(long sessionId,
                                     String sessionKey,
@@ -44,6 +45,33 @@ public class BehaviorSessionAnalytics {
                                     String observedLabel,
                                     boolean finalized,
                                     Boolean predictionMatchesOutcome) {
+        this(sessionId, sessionKey, userId, username, fullname, startedAt, lastActivityAt,
+                eventCount, viewCount, addToCartCount, removeFromCartCount, purchaseOccurred,
+                orderId, selectedPredictionId, latestPrediction, latestPredictionAt, featureSnapshot,
+                observedLabel, finalized, predictionMatchesOutcome, null);
+    }
+
+    public BehaviorSessionAnalytics(long sessionId,
+                                    String sessionKey,
+                                    Integer userId,
+                                    String username,
+                                    String fullname,
+                                    Timestamp startedAt,
+                                    Timestamp lastActivityAt,
+                                    int eventCount,
+                                    int viewCount,
+                                    int addToCartCount,
+                                    int removeFromCartCount,
+                                    boolean purchaseOccurred,
+                                    Integer orderId,
+                                    Long selectedPredictionId,
+                                    String latestPrediction,
+                                    Timestamp latestPredictionAt,
+                                    String featureSnapshot,
+                                    String observedLabel,
+                                    boolean finalized,
+                                    Boolean predictionMatchesOutcome,
+                                    String inferenceSource) {
         this.sessionId = sessionId;
         this.sessionKey = sessionKey;
         this.userId = userId;
@@ -64,6 +92,11 @@ public class BehaviorSessionAnalytics {
         this.observedLabel = observedLabel;
         this.finalized = finalized;
         this.predictionMatchesOutcome = predictionMatchesOutcome;
+        this.inferenceSource = inferenceSource;
+    }
+
+    public String getInferenceSource() {
+        return inferenceSource;
     }
 
     public long getSessionId() { return sessionId; }

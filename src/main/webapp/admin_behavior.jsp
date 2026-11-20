@@ -139,6 +139,63 @@
             </div>
         </div>
 
+        <%-- BIỂU ĐỒ 2 (NV3.7, NV3.8): Tỷ lệ 3 phân nhóm hành vi khách hàng (Doughnut Chart + Polling 5s) --%>
+        <div class="row g-3 mb-4">
+            <div class="col-lg-5">
+                <div class="card panel h-100 border-0">
+                    <div class="card-header bg-white border-0 pt-4 px-4 d-flex justify-content-between align-items-center">
+                        <h5 class="fw-bold mb-0"><i class="bi bi-pie-chart-fill text-primary me-2"></i>Tỷ Lệ 3 Nhóm Hành Vi</h5>
+                        <div class="d-flex align-items-center gap-2">
+                            <button type="button" class="btn btn-sm btn-success rounded-pill px-2.5" id="behaviorPollToggle" onclick="toggleBehaviorPolling()">
+                                <i class="bi bi-play-circle me-1"></i>Tự động cập nhật: BẬT
+                            </button>
+                            <button class="btn btn-sm btn-outline-primary rounded-pill px-2.5" onclick="refreshBehaviorChart()">
+                                <i class="bi bi-arrow-clockwise me-1"></i>Làm mới
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body d-flex flex-column align-items-center justify-content-center p-4">
+                        <div style="position: relative; height: 260px; width: 100%; max-width: 320px;">
+                            <canvas id="behaviorDoughnutChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-7">
+                <div class="card panel h-100 border-0">
+                    <div class="card-header bg-white border-0 pt-4 px-4">
+                        <h5 class="fw-bold mb-1"><i class="bi bi-lightbulb-fill text-warning me-2"></i>Phân Tích Chuyển Đổi & Ý Nghĩa SVM V4D</h5>
+                        <div class="text-muted small">Mô hình RBF SVM phân tách phiên người dùng thành 3 trạng thái hành vi chuẩn RetailRocket.</div>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <div class="p-3 rounded-3 bg-light border-start border-primary border-4 h-100">
+                                    <div class="text-primary fw-bold mb-1"><i class="bi bi-eye me-1"></i>LƯỚT XEM</div>
+                                    <div class="fs-4 fw-bold text-dark" id="statBrowsing">${summary.browsingPredictions}</div>
+                                    <div class="small text-muted mt-1">Khách xem sản phẩm, tỷ lệ chuyển đổi thấp, cần gợi ý sản phẩm liên quan.</div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="p-3 rounded-3 bg-light border-start border-warning border-4 h-100">
+                                    <div class="text-warning fw-bold mb-1"><i class="bi bi-cart-x me-1"></i>THÊM GIỎ CHƯA MUA</div>
+                                    <div class="fs-4 fw-bold text-dark" id="statCartNoPurchase">${summary.cartNoPurchasePredictions}</div>
+                                    <div class="small text-muted mt-1">Khách đang đắn đo, có ý định mua cao, cần kích hoạt khuyến mãi / flash sale.</div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="p-3 rounded-3 bg-light border-start border-success border-4 h-100">
+                                    <div class="text-success fw-bold mb-1"><i class="bi bi-bag-check me-1"></i>XU HƯỚNG MUA</div>
+                                    <div class="fs-4 fw-bold text-dark" id="statPurchase">${summary.purchasePredictions}</div>
+                                    <div class="small text-muted mt-1">Khách hàng chốt đơn hoặc hành vi chuẩn bị thanh toán, ưu tiên hỗ trợ vận chuyển.</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <div class="card panel mb-4">
             <div class="card-header bg-white border-0 pt-4 px-4">
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
@@ -172,7 +229,7 @@
                         <thead class="table-light">
                         <tr>
                             <th>Phiên</th><th>Khách hàng</th><th>Lượt xem</th><th>Thêm giỏ</th><th>Xóa khỏi giỏ</th>
-                            <th>Dự đoán đối chiếu</th><th>Kết quả quan sát</th><th>So khớp</th><th>Hoạt động cuối</th><th></th>
+                            <th>Dự đoán đối chiếu</th><th>Nguồn</th><th>Kết quả quan sát</th><th>So khớp</th><th>Hoạt động cuối</th><th></th>
                         </tr>
                         </thead>
                         <tbody>
@@ -189,6 +246,22 @@
                                         <c:when test="${s.latestPrediction == 'CART_NO_PURCHASE'}"><span class="badge badge-cart">THÊM GIỎ CHƯA MUA</span></c:when>
                                         <c:when test="${s.latestPrediction == 'PURCHASE'}"><span class="badge badge-purchase">XU HƯỚNG MUA</span></c:when>
                                         <c:otherwise><span class="badge badge-unknown">Chưa dự đoán</span></c:otherwise>
+                                    </c:choose>
+                                </td>
+                                <td>
+                                    <c:choose>
+                                        <c:when test="${s.inferenceSource == 'PYTHON_API'}">
+                                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill font-monospace" style="font-size: 11px;">PYTHON_API</span>
+                                        </c:when>
+                                        <c:when test="${s.inferenceSource == 'IN_JVM_FALLBACK'}">
+                                            <span class="badge bg-warning-subtle text-warning border border-warning-subtle rounded-pill font-monospace" style="font-size: 11px;">FALLBACK</span>
+                                        </c:when>
+                                        <c:when test="${s.inferenceSource == 'IN_JVM'}">
+                                            <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle rounded-pill font-monospace" style="font-size: 11px;">IN_JVM</span>
+                                        </c:when>
+                                        <c:otherwise>
+                                            <span class="text-muted small">—</span>
+                                        </c:otherwise>
                                     </c:choose>
                                 </td>
                                 <td>
@@ -510,6 +583,107 @@
         });
     }
 })();
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+    let behaviorChart = null;
+    let behaviorPollInterval = null;
+    let isBehaviorPollingActive = true;
+
+    function initOrUpdateBehaviorChart(data) {
+        const ctx = document.getElementById('behaviorDoughnutChart');
+        if (!ctx) return;
+
+        const chartData = {
+            labels: ['Lướt xem', 'Thêm giỏ chưa mua', 'Xu hướng mua', 'Chưa có dự đoán'],
+            datasets: [{
+                data: [
+                    data.browsing || 0,
+                    data.cartNoPurchase || 0,
+                    data.purchase || 0,
+                    data.unpredicted || 0
+                ],
+                backgroundColor: ['#0d6efd', '#ffc107', '#198754', '#6c757d'],
+                hoverOffset: 6,
+                borderWidth: 2
+            }]
+        };
+
+        if (!behaviorChart) {
+            behaviorChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: chartData,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom' }
+                    },
+                    cutout: '68%'
+                }
+            });
+        } else {
+            behaviorChart.data.labels = chartData.labels;
+            behaviorChart.data.datasets[0].data = chartData.datasets[0].data;
+            behaviorChart.update();
+        }
+
+        const elB = document.getElementById('statBrowsing');
+        if (elB && data.browsing !== undefined) elB.textContent = data.browsing;
+        const elC = document.getElementById('statCartNoPurchase');
+        if (elC && data.cartNoPurchase !== undefined) elC.textContent = data.cartNoPurchase;
+        const elP = document.getElementById('statPurchase');
+        if (elP && data.purchase !== undefined) elP.textContent = data.purchase;
+    }
+
+    function refreshBehaviorChart() {
+        fetch('${pageContext.request.contextPath}/api/admin/behavior-chart')
+            .then(res => res.json())
+            .then(data => {
+                if (data && data.status === 'ok') {
+                    initOrUpdateBehaviorChart(data);
+                }
+            })
+            .catch(err => console.warn('Lỗi cập nhật biểu đồ behavior:', err));
+    }
+
+    function toggleBehaviorPolling() {
+        const btn = document.getElementById('behaviorPollToggle');
+        if (isBehaviorPollingActive) {
+            if (behaviorPollInterval) clearInterval(behaviorPollInterval);
+            behaviorPollInterval = null;
+            isBehaviorPollingActive = false;
+            if (btn) {
+                btn.className = 'btn btn-sm btn-outline-secondary rounded-pill px-2.5';
+                btn.innerHTML = '<i class="bi bi-pause-circle me-1"></i>Tự động cập nhật: TẮT';
+            }
+        } else {
+            refreshBehaviorChart();
+            behaviorPollInterval = setInterval(refreshBehaviorChart, 5000);
+            isBehaviorPollingActive = true;
+            if (btn) {
+                btn.className = 'btn btn-sm btn-success rounded-pill px-2.5';
+                btn.innerHTML = '<i class="bi bi-play-circle me-1"></i>Tự động cập nhật: BẬT';
+            }
+        }
+    }
+
+    refreshBehaviorChart();
+    behaviorPollInterval = setInterval(refreshBehaviorChart, 5000);
+
+    // Tự động tạm dừng khi tab ẩn để tiết kiệm tài nguyên (Page Visibility API)
+    document.addEventListener('visibilitychange', function() {
+        if (document.hidden) {
+            if (behaviorPollInterval) clearInterval(behaviorPollInterval);
+            behaviorPollInterval = null;
+        } else {
+            if (isBehaviorPollingActive && !behaviorPollInterval) {
+                refreshBehaviorChart();
+                behaviorPollInterval = setInterval(refreshBehaviorChart, 5000);
+            }
+        }
+    });
 </script>
 </body>
 </html>

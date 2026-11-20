@@ -31,3 +31,28 @@ replay_pid*
 .env
 .env.*
 !.env.example
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Nhiệm vụ 1 (dữ liệu seed, script sinh/duyệt nhãn, dataset thô): chưa làm xong, không đưa lên repo nhóm
+ml/data/
+
+# Cấu hình IDE / build cục bộ
+.idea/
+.settings/
+.classpath
+.project
+.smarttomcat/
+out/
+
+# Tài liệu kế hoạch và script cá nhân, không đưa lên repo
+/Ke-hoach-ho-tro.md
+/Ke-hoach-lam-viec.md
+/Danh-gia-tien-do.md
+/Giai-thich-thuat-ngu-du-an.md
+/Ke-hoach-tien-do-ml-service.md
+/Ke-hoach-nhiem-vu-3-tich-hop-java.md
+/inspect_model.py

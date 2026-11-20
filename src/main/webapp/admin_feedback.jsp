@@ -169,6 +169,29 @@
             </div>
         </div>
 
+        <%-- BIỂU ĐỒ 1 (NV3.6, NV3.8): Phân bố cảm xúc theo thương hiệu (Chart.js + AJAX Polling 5s) --%>
+        <div class="card shadow-sm rounded-3 mb-4 border-0">
+            <div class="card-header bg-white border-0 pt-4 px-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <div>
+                    <h5 class="fw-bold mb-1"><i class="bi bi-bar-chart-fill text-primary me-2"></i>Phân Bố Cảm Xúc Theo Thương Hiệu (SVM Sentiment)</h5>
+                    <div class="text-muted small">Tỷ lệ đánh giá Tích cực, Trung tính và Tiêu cực được phân loại tự động bởi mô hình SVM.</div>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <button type="button" class="btn btn-sm btn-success rounded-pill px-2.5" id="sentimentPollToggle" onclick="toggleSentimentPolling()">
+                        <i class="bi bi-play-circle me-1"></i>Tự động cập nhật: BẬT
+                    </button>
+                    <button class="btn btn-sm btn-outline-primary rounded-pill px-3" onclick="refreshSentimentChart()">
+                        <i class="bi bi-arrow-clockwise me-1"></i>Làm mới
+                    </button>
+                </div>
+            </div>
+            <div class="card-body px-4 pb-4">
+                <div style="position: relative; height: 280px; width: 100%;">
+                    <canvas id="brandSentimentChart"></canvas>
+                </div>
+            </div>
+        </div>
+
         <div class="card shadow-sm rounded-3">
             <div class="card-body p-4">
                 <div class="table-responsive">
@@ -397,8 +420,116 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
     <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
     <script>
+        let sentimentChart = null;
+        let sentimentPollInterval = null;
+        let isSentimentPollingActive = true;
+
+        function initOrUpdateSentimentChart(data) {
+            const ctx = document.getElementById('brandSentimentChart');
+            if (!ctx) return;
+
+            const chartData = {
+                labels: data.labels && data.labels.length > 0 ? data.labels : ['Chưa có dữ liệu'],
+                datasets: [
+                    {
+                        label: 'Tích cực',
+                        data: data.positive && data.positive.length > 0 ? data.positive : [0],
+                        backgroundColor: '#198754',
+                        borderRadius: 6
+                    },
+                    {
+                        label: 'Trung tính',
+                        data: data.neutral && data.neutral.length > 0 ? data.neutral : [0],
+                        backgroundColor: '#ffc107',
+                        borderRadius: 6
+                    },
+                    {
+                        label: 'Tiêu cực',
+                        data: data.negative && data.negative.length > 0 ? data.negative : [0],
+                        backgroundColor: '#dc3545',
+                        borderRadius: 6
+                    }
+                ]
+            };
+
+            if (!sentimentChart) {
+                sentimentChart = new Chart(ctx, {
+                    type: 'bar',
+                    data: chartData,
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            x: { stacked: true },
+                            y: { stacked: true, beginAtZero: true, ticks: { stepSize: 1 } }
+                        },
+                        plugins: {
+                            legend: { position: 'top' },
+                            tooltip: { mode: 'index', intersect: false }
+                        }
+                    }
+                });
+            } else {
+                sentimentChart.data.labels = chartData.labels;
+                sentimentChart.data.datasets[0].data = chartData.datasets[0].data;
+                sentimentChart.data.datasets[1].data = chartData.datasets[1].data;
+                sentimentChart.data.datasets[2].data = chartData.datasets[2].data;
+                sentimentChart.update();
+            }
+        }
+
+        function refreshSentimentChart() {
+            fetch('${pageContext.request.contextPath}/api/admin/sentiment-chart')
+                .then(res => res.json())
+                .then(data => {
+                    if (data && data.status === 'ok') {
+                        initOrUpdateSentimentChart(data);
+                    }
+                })
+                .catch(err => console.warn('Lỗi cập nhật biểu đồ sentiment:', err));
+        }
+
+        function toggleSentimentPolling() {
+            const btn = document.getElementById('sentimentPollToggle');
+            if (isSentimentPollingActive) {
+                if (sentimentPollInterval) clearInterval(sentimentPollInterval);
+                sentimentPollInterval = null;
+                isSentimentPollingActive = false;
+                if (btn) {
+                    btn.className = 'btn btn-sm btn-outline-secondary rounded-pill px-2.5';
+                    btn.innerHTML = '<i class="bi bi-pause-circle me-1"></i>Tự động cập nhật: TẮT';
+                }
+            } else {
+                refreshSentimentChart();
+                sentimentPollInterval = setInterval(refreshSentimentChart, 5000);
+                isSentimentPollingActive = true;
+                if (btn) {
+                    btn.className = 'btn btn-sm btn-success rounded-pill px-2.5';
+                    btn.innerHTML = '<i class="bi bi-play-circle me-1"></i>Tự động cập nhật: BẬT';
+                }
+            }
+        }
+
+        // Tự động cập nhật mỗi 5 giây (NV3.8)
+        refreshSentimentChart();
+        sentimentPollInterval = setInterval(refreshSentimentChart, 5000);
+
+        // Tự động tạm dừng khi tab ẩn để tiết kiệm tài nguyên (Page Visibility API)
+        document.addEventListener('visibilitychange', function() {
+            if (document.hidden) {
+                if (sentimentPollInterval) clearInterval(sentimentPollInterval);
+                sentimentPollInterval = null;
+            } else {
+                if (isSentimentPollingActive && !sentimentPollInterval) {
+                    refreshSentimentChart();
+                    sentimentPollInterval = setInterval(refreshSentimentChart, 5000);
+                }
+            }
+        });
+
         $(document).ready(function() {
             const table = $('#feedbackTable').DataTable({
                 "order": [[ 0, "desc" ]],
