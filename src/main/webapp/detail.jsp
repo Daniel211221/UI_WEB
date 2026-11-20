@@ -1,6 +1,7 @@
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <%@taglib prefix="c" uri="jakarta.tags.core" %>
 <%@taglib prefix="fmt" uri="jakarta.tags.fmt" %>
+<%@taglib prefix="fn" uri="jakarta.tags.functions" %>
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -173,6 +174,88 @@
         }
         .related-product-card:hover .card-img-top {
             transform: scale(1.06);
+        }
+        /* --- AI REVIEW & FEEDBACK MINIMALIST DESIGN --- */
+        .ai-summary-card {
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 16px 18px;
+        }
+        .ai-progress-bar {
+            height: 6px;
+            border-radius: 3px;
+            background-color: #e2e8f0;
+            overflow: hidden;
+            display: flex;
+        }
+        .ai-aspect-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 3px 8px;
+            font-size: 11.5px;
+            color: #334155;
+        }
+        .feedback-card-item {
+            background: #ffffff;
+            border: 1px solid #e9ecef;
+            border-radius: 10px;
+            padding: 16px 18px;
+            margin-bottom: 12px;
+        }
+        .user-avatar-circle {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background-color: #f1f5f9;
+            color: #475569;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 14px;
+            flex-shrink: 0;
+            border: 1px solid #e2e8f0;
+        }
+        .badge-sentiment-pos {
+            background-color: #f0fdf4;
+            color: #15803d;
+            border: 1px solid #bbf7d0;
+            font-size: 11px;
+            font-weight: 500;
+            padding: 2px 7px;
+            border-radius: 4px;
+        }
+        .badge-sentiment-neg {
+            background-color: #fef2f2;
+            color: #b91c1c;
+            border: 1px solid #fecaca;
+            font-size: 11px;
+            font-weight: 500;
+            padding: 2px 7px;
+            border-radius: 4px;
+        }
+        .badge-sentiment-neu {
+            background-color: #f8fafc;
+            color: #475569;
+            border: 1px solid #e2e8f0;
+            font-size: 11px;
+            font-weight: 500;
+            padding: 2px 7px;
+            border-radius: 4px;
+        }
+        .badge-source-tag {
+            font-family: SFMono-Regular, Consolas, Menlo, monospace;
+            font-size: 10px;
+            color: #64748b;
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            padding: 1px 6px;
+            border-radius: 4px;
         }
     </style>
 </head>
@@ -399,8 +482,8 @@
     <!-- ĐÁNH GIÁ & PHẢN HỒI -->
     <div class="row g-4 mt-4" id="feedback-section">
         <div class="col-md-4">
-            <div class="card border-0 shadow-sm p-4 rounded-4 bg-white sticky-md-top" style="top: 20px;">
-                <h5 class="fw-bold text-dark mb-3" style="font-size: 16px;"><i class="bi bi-bar-chart-fill text-primary me-2"></i>Tổng Quan Đánh Giá</h5>
+            <div class="card border shadow-sm p-4 rounded-3 bg-white sticky-md-top" style="top: 20px; border-color: #eaecf0 !important;">
+                <h5 class="fw-bold text-dark mb-3" style="font-size: 16px;">Tổng quan đánh giá</h5>
 
                 <div class="text-center py-3 bg-light rounded-3 mb-4">
                     <h1 class="display-4 fw-bold text-dark mb-0">${totalFb > 0 ? String.format("%.1f", avgRating) : "5.0"}</h1>
@@ -443,70 +526,65 @@
                 <div class="border-top pt-4 mt-4 text-center">
                     <h4 class="section-title-custom mb-2">Đã mua sản phẩm này?</h4>
                     <p class="text-muted mb-3">Hãy chia sẻ trải nghiệm thực tế của bạn để giúp đỡ những người mua sau.</p>
-                    <button class="btn btn-primary rounded-pill px-4 py-2 fw-medium w-100 shadow-sm text-content-custom" onclick="toggleFeedbackForm()">
-                        <i class="bi bi-pencil-square me-2"></i>Viết đánh giá của bạn
+                    <button class="btn btn-primary rounded-3 px-4 py-2 fw-medium w-100 shadow-sm text-content-custom" onclick="toggleFeedbackForm()">
+                        Viết đánh giá của bạn
                     </button>
                 </div>
             </div>
         </div>
 
         <div class="col-md-8">
-            <div class="card border-0 shadow-sm p-4 rounded-4 bg-white mb-4">
-                <h5 class="fw-bold text-dark mb-4" style="font-size: 16px;"><i class="bi bi-list-stars text-primary me-2"></i>Danh Sách Bình Luận & Nhận Xét</h5>
+            <div class="card border shadow-sm p-4 rounded-3 bg-white mb-4" style="border-color: #eaecf0 !important;">
+                <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                    <h5 class="fw-bold text-dark mb-0" style="font-size: 16px;">Đánh giá từ khách hàng</h5>
+                </div>
 
-                <%-- Hộp tóm tắt đánh giá bằng SVM AI (NV3.9) --%>
+                <%-- Hộp tóm tắt đánh giá bằng SVM AI tinh giản chuẩn mực --%>
                 <c:if test="${sentimentAnalyzedTotal > 0}">
-                    <div class="card border-0 bg-light p-3 rounded-4 mb-4 shadow-sm border-start border-primary border-4">
-                        <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
-                            <span class="fw-bold text-dark small"><i class="bi bi-stars text-primary me-1"></i>Tóm tắt cảm xúc đánh giá (SVM AI):</span>
-                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle fw-medium small">
-                                Mức độ hài lòng: ${sentimentPositiveRate}%
+                    <div class="ai-summary-card mb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-2.5 flex-wrap gap-2">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="fw-semibold text-dark" style="font-size: 13.5px;">Phân tích đánh giá bằng AI</span>
+                                <span class="badge bg-white text-secondary border" style="font-size: 10.5px; font-weight: 500;">SVM</span>
+                            </div>
+                            <span class="text-success fw-semibold" style="font-size: 13px;">
+                                ${sentimentPositiveRate}% hài lòng
                             </span>
                         </div>
-                        <div class="progress mb-2" style="height: 10px; border-radius: 6px;">
-                            <div class="progress-bar bg-success" role="progressbar" 
-                                 style="width: ${(sentimentStats['POSITIVE'] * 100.0) / sentimentAnalyzedTotal}%" 
-                                 title="Tích cực: ${sentimentStats['POSITIVE']} lượt"></div>
-                            <div class="progress-bar bg-secondary" role="progressbar" 
-                                 style="width: ${(sentimentStats['NEUTRAL'] * 100.0) / sentimentAnalyzedTotal}%" 
-                                 title="Trung lập: ${sentimentStats['NEUTRAL']} lượt"></div>
-                            <div class="progress-bar bg-danger" role="progressbar" 
-                                 style="width: ${(sentimentStats['NEGATIVE'] * 100.0) / sentimentAnalyzedTotal}%" 
-                                 title="Tiêu cực: ${sentimentStats['NEGATIVE']} lượt"></div>
-                        </div>
-                        <div class="d-flex justify-content-between text-muted small flex-wrap gap-2" style="font-size: 12px;">
-                            <span><i class="bi bi-emoji-smile-fill text-success me-1"></i>Tích cực: <strong>${sentimentStats['POSITIVE']}</strong></span>
-                            <span><i class="bi bi-emoji-neutral-fill text-secondary me-1"></i>Trung lập: <strong>${sentimentStats['NEUTRAL']}</strong></span>
-                            <span><i class="bi bi-emoji-frown-fill text-danger me-1"></i>Cần lưu ý: <strong>${sentimentStats['NEGATIVE']}</strong></span>
-                            <span class="text-secondary">Đã phân tích: <strong>${sentimentAnalyzedTotal}</strong> bình luận</span>
+
+                        <div class="ai-progress-bar mb-2">
+                            <div class="bg-success" role="progressbar" 
+                                 style="width: ${(sentimentStats['POSITIVE'] * 100.0) / sentimentAnalyzedTotal}%;" 
+                                 title="Tích cực: ${sentimentStats['POSITIVE']}"></div>
+                            <div class="bg-secondary opacity-50" role="progressbar" 
+                                 style="width: ${(sentimentStats['NEUTRAL'] * 100.0) / sentimentAnalyzedTotal}%;" 
+                                 title="Trung lập: ${sentimentStats['NEUTRAL']}"></div>
+                            <div class="bg-danger" role="progressbar" 
+                                 style="width: ${(sentimentStats['NEGATIVE'] * 100.0) / sentimentAnalyzedTotal}%;" 
+                                 title="Tiêu cực: ${sentimentStats['NEGATIVE']}"></div>
                         </div>
 
-                        <%-- Khía cạnh nổi bật Aspect Keywords (Kế hoạch v2.0 - NV3.9 theo Q2) --%>
+                        <div class="d-flex justify-content-between text-muted" style="font-size: 12px;">
+                            <span>Tích cực: <strong class="text-success">${sentimentStats['POSITIVE']}</strong></span>
+                            <span>Trung lập: <strong class="text-secondary">${sentimentStats['NEUTRAL']}</strong></span>
+                            <span>Tiêu cực: <strong class="text-danger">${sentimentStats['NEGATIVE']}</strong></span>
+                            <span>Tổng: <strong>${sentimentAnalyzedTotal}</strong></span>
+                        </div>
+
                         <c:if test="${not empty aspectHighlights}">
-                            <div class="mt-3 pt-2 border-top">
-                                <div class="small fw-semibold text-dark mb-1.5">
-                                    <i class="bi bi-tags-fill text-primary me-1"></i>Khía cạnh được quan tâm:
-                                </div>
-                                <div class="d-flex flex-wrap gap-2">
-                                    <c:forEach var="ah" items="${aspectHighlights}">
-                                        <div class="p-1.5 px-2.5 rounded-3 bg-white border small d-flex align-items-center gap-1.5 shadow-xs">
-                                            <span class="fw-medium text-dark">${ah.aspectName}:</span>
-                                            <c:if test="${ah.positiveCount > 0}">
-                                                <span class="badge bg-success-subtle text-success border border-success-subtle px-1.5 py-0.5 rounded-pill" style="font-size: 10px;">
-                                                    <i class="bi bi-hand-thumbs-up-fill me-0.5"></i>${ah.positiveCount} khen
-                                                </span>
-                                            </c:if>
-                                            <c:if test="${ah.negativeCount > 0}">
-                                                <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-1.5 py-0.5 rounded-pill" style="font-size: 10px;">
-                                                    <i class="bi bi-hand-thumbs-down-fill me-0.5"></i>${ah.negativeCount} chê
-                                                </span>
-                                            </c:if>
-                                        </div>
-                                    </c:forEach>
-                                </div>
-                                <div class="text-muted mt-1.5" style="font-size: 11px; font-style: italic;">
-                                    * Phân tích khía cạnh được trích xuất bằng bộ lọc từ khóa kết hợp nhãn cảm xúc SVM của từng đánh giá.
-                                </div>
+                            <div class="pt-2 mt-2.5 border-top d-flex align-items-center gap-1.5 flex-wrap">
+                                <span class="text-muted" style="font-size: 12px; margin-right: 4px;">Khía cạnh:</span>
+                                <c:forEach var="ah" items="${aspectHighlights}">
+                                    <div class="ai-aspect-pill">
+                                        <span>${ah.aspectName}</span>
+                                        <c:if test="${ah.positiveCount > 0}">
+                                            <span class="text-success fw-semibold">+${ah.positiveCount}</span>
+                                        </c:if>
+                                        <c:if test="${ah.negativeCount > 0}">
+                                            <span class="text-danger fw-semibold">-${ah.negativeCount}</span>
+                                        </c:if>
+                                    </div>
+                                </c:forEach>
                             </div>
                         </c:if>
                     </div>
@@ -521,66 +599,65 @@
                     </c:when>
                     <c:otherwise>
                         <c:forEach var="fb" items="${feedbackList}">
-                            <div class="pb-3 mb-3 border-bottom feedback-text-content">
-                                <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
-                                    <div>
-                                        <span class="fw-bold text-dark me-2" style="font-size: 13px;">${fb.fullname}</span>
-                                        <c:choose>
-                                            <c:when test="${fb.purchased}">
-                                                <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-0.5 rounded-pill" style="font-size: 11px;"><i class="bi bi-patch-check-fill me-1"></i>Đã mua hàng</span>
-                                            </c:when>
-                                            <c:otherwise>
-                                                <span class="badge bg-light text-muted border px-2 py-0.5 rounded-pill" style="font-size: 11px;">Chưa mua hàng</span>
-                                            </c:otherwise>
-                                        </c:choose>
-
-                                        <%-- Badge cảm xúc SVM trực quan (Kế hoạch v2.0 - NV3.3) --%>
-                                        <c:choose>
-                                            <c:when test="${fb.analysis != null}">
-                                                <c:set var="svmLabel" value="${not empty fb.analysis.finalLabel ? fb.analysis.finalLabel : fb.analysis.predictedLabel}"/>
+                            <div class="feedback-card-item">
+                                <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
+                                    <div class="d-flex align-items-center gap-2.5">
+                                        <div class="user-avatar-circle">
+                                            ${not empty fb.fullname ? fn:substring(fb.fullname, 0, 1) : 'U'}
+                                        </div>
+                                        <div>
+                                            <div class="d-flex align-items-center gap-2 flex-wrap">
+                                                <span class="fw-semibold text-dark" style="font-size: 13.5px;">${fb.fullname}</span>
                                                 <c:choose>
-                                                    <c:when test="${svmLabel == 'POSITIVE'}">
-                                                        <span class="badge bg-success-subtle text-success border border-success px-2 py-0.5 rounded-pill ms-1" style="font-size: 11px;" title="Phân tích cảm xúc: Tích cực">
-                                                            <i class="bi bi-emoji-smile-fill me-1"></i>Tích cực
-                                                        </span>
+                                                    <c:when test="${fb.purchased}">
+                                                        <span class="badge bg-light text-success border px-2 py-0.5" style="font-size: 10.5px; font-weight: 500;">Đã mua hàng</span>
                                                     </c:when>
-                                                    <c:when test="${svmLabel == 'NEGATIVE'}">
-                                                        <span class="badge bg-danger-subtle text-danger border border-danger px-2 py-0.5 rounded-pill ms-1" style="font-size: 11px;" title="Phân tích cảm xúc: Tiêu cực/Cần lưu ý">
-                                                            <i class="bi bi-emoji-frown-fill me-1"></i>Cần lưu ý
-                                                        </span>
-                                                    </c:when>
-                                                    <c:when test="${svmLabel == 'NEUTRAL'}">
-                                                        <span class="badge bg-secondary-subtle text-secondary border border-secondary px-2 py-0.5 rounded-pill ms-1" style="font-size: 11px;" title="Phân tích cảm xúc: Trung lập">
-                                                            <i class="bi bi-emoji-neutral-fill me-1"></i>Trung lập
-                                                        </span>
-                                                    </c:when>
+                                                    <c:otherwise>
+                                                        <span class="badge bg-light text-muted border px-2 py-0.5" style="font-size: 10.5px; font-weight: 500;">Chưa mua hàng</span>
+                                                    </c:otherwise>
                                                 </c:choose>
-                                            </c:when>
-                                            <c:otherwise>
-                                                <span class="badge bg-light text-muted border px-2 py-0.5 rounded-pill ms-1" style="font-size: 11px;" title="Đang chờ phân tích cảm xúc">
-                                                    <i class="bi bi-hourglass-split me-1"></i>Đang phân tích
-                                                </span>
-                                            </c:otherwise>
-                                        </c:choose>
+
+                                                <%-- Nhãn phân loại cảm xúc SVM tinh gọn chuẩn UX --%>
+                                                <c:if test="${fb.analysis != null}">
+                                                    <c:set var="svmLabel" value="${not empty fb.analysis.finalLabel ? fb.analysis.finalLabel : fb.analysis.predictedLabel}"/>
+                                                    <c:choose>
+                                                        <c:when test="${svmLabel == 'POSITIVE'}">
+                                                            <span class="badge-sentiment-pos" title="Mô hình SVM: Tích cực">Tích cực</span>
+                                                        </c:when>
+                                                        <c:when test="${svmLabel == 'NEGATIVE'}">
+                                                            <span class="badge-sentiment-neg" title="Mô hình SVM: Tiêu cực">Tiêu cực</span>
+                                                        </c:when>
+                                                        <c:when test="${svmLabel == 'NEUTRAL'}">
+                                                            <span class="badge-sentiment-neu" title="Mô hình SVM: Trung lập">Trung lập</span>
+                                                        </c:when>
+                                                    </c:choose>
+
+                                                    <c:if test="${not empty fb.analysis.inferenceSource}">
+                                                        <span class="badge-source-tag">${fb.analysis.inferenceSource}</span>
+                                                    </c:if>
+                                                </c:if>
+                                            </div>
+
+                                            <div class="d-flex align-items-center gap-2 mt-1">
+                                                <div class="d-inline-flex">
+                                                    <c:forEach var="i" begin="1" end="5">
+                                                        <i class="bi bi-star-fill ${i <= fb.rating ? 'star-rating-orange' : 'star-rating-gray'}" style="font-size: 11.5px;"></i>
+                                                    </c:forEach>
+                                                </div>
+                                                <small class="text-muted" style="font-size: 11px;">• <fmt:formatDate value="${fb.created_at}" pattern="dd/MM/yyyy HH:mm"/></small>
+                                            </div>
+                                        </div>
                                     </div>
-                                    <small class="text-muted"><fmt:formatDate value="${fb.created_at}" pattern="dd/MM/yyyy HH:mm"/></small>
                                 </div>
 
-                                <div class="my-1.5">
-                                    <c:forEach var="i" begin="1" end="5">
-                                        <i class="bi bi-star-fill ${i <= fb.rating ? 'star-rating-orange' : 'star-rating-gray'} small"></i>
-                                    </c:forEach>
-                                </div>
+                                <p class="text-dark my-2 ps-0.5" style="word-break: break-word; white-space: pre-line; font-size: 13.5px; line-height: 1.6;">${fb.comment}</p>
 
-                                <p class="text-dark my-2" style="word-break: break-word; white-space: pre-line;">${fb.comment}</p>
-
-                                <br>
                                 <c:set var="mediaList" value="${mediaMap[fb.feedback_id]}"/>
                                 <c:if test="${not empty mediaList}">
-                                    <div class="d-flex gap-2 flex-wrap my-3">
+                                    <div class="d-flex gap-2 flex-wrap my-2.5 ps-0.5">
                                         <c:forEach var="media" items="${mediaList}">
                                             <div class="position-relative border rounded overflow-hidden shadow-sm bg-light"
-                                                 style="width: 75px; height: 75px; cursor: pointer;"
+                                                 style="width: 70px; height: 70px; cursor: pointer;"
                                                  onclick="viewMediaFull('${pageContext.request.contextPath}/${media.media_url}', '${media.media_type}')">
                                                 <c:choose>
                                                     <c:when test="${media.media_type == 'image'}">
@@ -589,7 +666,7 @@
                                                     <c:otherwise>
                                                         <div class="w-100 h-100 d-flex align-items-center justify-content-center position-relative">
                                                             <video src="${pageContext.request.contextPath}/${media.media_url}" class="w-100 h-100" style="object-fit: cover;"></video>
-                                                            <i class="bi bi-play-circle-fill text-white position-absolute fs-4" style="text-shadow: 0 2px 4px rgba(0,0,0,0.5);"></i>
+                                                            <i class="bi bi-play-circle-fill text-white position-absolute fs-5"></i>
                                                         </div>
                                                     </c:otherwise>
                                                 </c:choose>
@@ -600,18 +677,19 @@
 
                                 <c:set var="reply" value="${replyMap[fb.feedback_id]}"/>
                                 <c:if test="${not empty reply}">
-                                    <div class="p-2.5 bg-light border-start border-primary border-3 rounded-end mb-3 small text-muted">
-                                        <div class="fw-bold text-primary mb-1"><i class="bi bi-reply-fill me-1"></i>Phản hồi từ cửa hàng:</div>
+                                    <div class="p-2.5 bg-light border-start border-primary border-2 rounded-end my-2 ms-0.5 small text-muted">
+                                        <div class="fw-semibold text-primary mb-1">Phản hồi từ cửa hàng:</div>
                                         <div style="white-space: pre-line;">${reply.reply_text}</div>
                                         <div class="text-end text-muted opacity-75" style="font-size: 11px;"><fmt:formatDate value="${reply.replied_at}" pattern="dd/MM/yyyy HH:mm"/></div>
                                     </div>
                                 </c:if>
 
-                                <div class="d-flex align-items-center gap-2 mt-2">
+                                <div class="d-flex align-items-center gap-2 mt-2 pt-2 border-top">
                                     <button type="button"
                                             class="btn btn-sm py-1 px-2.5 reaction-btn like-btn ${fb.userReaction == 1 ? 'btn-primary text-white' : 'btn-outline-secondary'}"
                                             data-id="${fb.feedback_id}"
-                                            onclick="handleReaction(this, 1)">
+                                            onclick="handleReaction(this, 1)"
+                                            style="font-size: 12px;">
                                         <i class="bi ${fb.userReaction == 1 ? 'bi-hand-thumbs-up-fill' : 'bi-hand-thumbs-up'}"></i>
                                         Thích (<span class="like-count">${fb.likes}</span>)
                                     </button>
@@ -619,16 +697,18 @@
                                     <button type="button"
                                             class="btn btn-sm py-1 px-2.5 reaction-btn dislike-btn ${fb.userReaction == -1 ? 'btn-danger text-white' : 'btn-outline-secondary'}"
                                             data-id="${fb.feedback_id}"
-                                            onclick="handleReaction(this, -1)">
+                                            onclick="handleReaction(this, -1)"
+                                            style="font-size: 12px;">
                                         <i class="bi ${fb.userReaction == -1 ? 'bi-hand-thumbs-down-fill' : 'bi-hand-thumbs-down'}"></i>
                                         Không thích (<span class="dislike-count">${fb.dislikes}</span>)
                                     </button>
 
                                     <c:if test="${sessionScope.acc != null && sessionScope.acc.user_id == fb.user_id}">
-                                        <button class="btn btn-sm btn-outline-warning py-1 px-2 ms-auto"
+                                        <button class="btn btn-sm btn-outline-warning py-1 px-2.5 ms-auto rounded"
                                                 data-id="${fb.feedback_id}" data-rating="${fb.rating}" data-comment="${fb.comment}"
-                                                onclick="openEditModalWithData(this)">
-                                            <i class="bi bi-pencil-square"></i> Sửa
+                                                onclick="openEditModalWithData(this)"
+                                                style="font-size: 12px;">
+                                            Sửa
                                         </button>
                                     </c:if>
                                 </div>
@@ -638,8 +718,8 @@
                 </c:choose>
             </div>
 
-            <div class="card border-0 shadow-sm p-4 rounded-4 bg-white" id="form-feedback-container" style="display: none;">
-                <h5 class="fw-bold text-dark mb-3" style="font-size: 16px;"><i class="bi bi-plus-circle-fill text-primary me-2"></i>Gửi Đánh Giá Của Bạn</h5>
+            <div class="card border shadow-sm p-4 rounded-3 bg-white" id="form-feedback-container" style="display: none; border-color: #eaecf0 !important;">
+                <h5 class="fw-bold text-dark mb-3" style="font-size: 16px;">Gửi đánh giá của bạn</h5>
 
                 <c:choose>
                     <c:when test="${empty sessionScope.acc}">
@@ -673,16 +753,16 @@
 
                             <div class="row g-3 mb-4">
                                 <div class="col-md-6">
-                                    <label class="form-label fw-semibold text-dark small"><i class="bi bi-images me-1 text-primary"></i>Đính kèm hình ảnh (Tối đa 3 ảnh):</label>
+                                    <label class="form-label fw-semibold text-dark small">Đính kèm hình ảnh (Tối đa 3 ảnh):</label>
                                     <input type="file" class="form-control" name="imageFiles" id="imageFilesInput" accept="image/*" multiple style="font-size: 13px;">
                                 </div>
                                 <div class="col-md-6">
-                                    <label class="form-label fw-semibold text-dark small"><i class="bi bi-video-fill me-1 text-primary"></i>Đính kèm Clip ngắn (Tối đa 1 video):</label>
+                                    <label class="form-label fw-semibold text-dark small">Đính kèm Clip ngắn (Tối đa 1 video):</label>
                                     <input type="file" class="form-control" name="videoFile" id="videoFileInput" accept="video/*" style="font-size: 13px;">
                                 </div>
                             </div>
 
-                            <button type="submit" class="btn btn-primary w-100 rounded-pill py-2 fw-bold shadow-sm" style="font-size: 14px;">Gửi nhận xét công khai</button>
+                            <button type="submit" class="btn btn-primary w-100 rounded-3 py-2 fw-semibold shadow-sm" style="font-size: 14px;">Gửi nhận xét</button>
                         </form>
                     </c:otherwise>
                 </c:choose>
@@ -699,8 +779,8 @@
                 <input type="hidden" name="productId" value="${detail.product_id}">
                 <input type="hidden" name="feedbackId" id="editFbId">
 
-                <div class="modal-header bg-warning text-dark fw-bold">
-                    <h5 class="modal-title small fw-bold"><i class="bi bi-pencil-square me-2"></i>Cập nhật nội dung đánh giá</h5>
+                <div class="modal-header border-bottom py-3">
+                    <h5 class="modal-title small fw-semibold text-dark">Chỉnh sửa đánh giá</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body small text-content-custom">
@@ -719,9 +799,9 @@
                         <textarea class="form-control" name="comment" id="editFbComment" rows="4" required style="font-size: 13px;"></textarea>
                     </div>
                 </div>
-                <div class="modal-footer bg-light py-2">
-                    <button type="button" class="btn btn-sm btn-secondary rounded-pill px-3" data-bs-dismiss="modal">Hủy bỏ</button>
-                    <button type="submit" class="btn btn-sm btn-warning rounded-pill px-4 fw-bold">Lưu thay đổi</button>
+                <div class="modal-footer border-top py-2.5">
+                    <button type="button" class="btn btn-sm btn-outline-secondary rounded-2 px-3" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-sm btn-primary rounded-2 px-3 fw-medium">Lưu thay đổi</button>
                 </div>
             </form>
         </div>

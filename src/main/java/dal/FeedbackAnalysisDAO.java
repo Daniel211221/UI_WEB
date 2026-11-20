@@ -97,7 +97,7 @@ public class FeedbackAnalysisDAO extends DBContext {
         }
 
         String sql = "SELECT feedback_id, predicted_label, decision_margin, final_label, "
-                + "model_version, analyzed_at, needs_attention FROM dbo.FeedbackAnalysis";
+                + "model_version, analyzed_at, needs_attention, inference_source FROM dbo.FeedbackAnalysis";
         try (PreparedStatement st = connection.prepareStatement(sql);
              ResultSet rs = st.executeQuery()) {
             while (rs.next()) {
@@ -110,6 +110,12 @@ public class FeedbackAnalysisDAO extends DBContext {
                 analysis.setModelVersion(rs.getString("model_version"));
                 analysis.setAnalyzedAt(rs.getTimestamp("analyzed_at"));
                 analysis.setNeedsAttention(rs.getBoolean("needs_attention"));
+                try {
+                    String source = rs.getString("inference_source");
+                    if (source != null && !source.isEmpty()) {
+                        analysis.setInferenceSource(source);
+                    }
+                } catch (Exception ignored) {}
                 result.put(analysis.getFeedbackId(), analysis);
             }
         } catch (SQLException ex) {

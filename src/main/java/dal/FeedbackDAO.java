@@ -191,7 +191,7 @@ public class FeedbackDAO extends DBContext {
         List<Feedback> list = new ArrayList<>();
         String sql = "SELECT f.*, u.fullname, r.reply_text, "
                 + "ISNULL(fr.reaction_type, 0) AS user_reaction, "
-                + "fa.predicted_label, fa.final_label, fa.decision_margin, fa.needs_attention, fa.model_version, fa.analyzed_at "
+                + "fa.predicted_label, fa.final_label, fa.decision_margin, fa.needs_attention, fa.model_version, fa.analyzed_at, fa.inference_source "
                 + "FROM Feedback f "
                 + "JOIN Users u ON f.user_id = u.user_id "
                 + "LEFT JOIN FeedbackAnalysis fa ON f.feedback_id = fa.feedback_id "
@@ -221,7 +221,7 @@ public class FeedbackDAO extends DBContext {
         List<Feedback> list = new ArrayList<>();
         String sql = "SELECT f.*, u.fullname, r.reply_text, "
                 + "ISNULL(fr.reaction_type, 0) AS user_reaction, "
-                + "fa.predicted_label, fa.final_label, fa.decision_margin, fa.needs_attention, fa.model_version, fa.analyzed_at "
+                + "fa.predicted_label, fa.final_label, fa.decision_margin, fa.needs_attention, fa.model_version, fa.analyzed_at, fa.inference_source "
                 + "FROM Feedback f "
                 + "JOIN Users u ON f.user_id = u.user_id "
                 + "LEFT JOIN FeedbackAnalysis fa ON f.feedback_id = fa.feedback_id "
@@ -493,6 +493,12 @@ public class FeedbackDAO extends DBContext {
                 fa.setNeedsAttention(rs.getBoolean("needs_attention"));
                 fa.setModelVersion(rs.getString("model_version"));
                 fa.setAnalyzedAt(rs.getTimestamp("analyzed_at"));
+                try {
+                    String source = rs.getString("inference_source");
+                    if (source != null && !source.isEmpty()) {
+                        fa.setInferenceSource(source);
+                    }
+                } catch (Exception ignored) {}
                 fb.setAnalysis(fa);
             }
         } catch (Exception ignored) {}
