@@ -10,8 +10,10 @@ import model.FeedbackAnalysis;
 import model.SentimentPrediction;
 
 /**
- * Điều phối suy luận và lưu kết quả. Mọi lỗi AI đều được cô lập để không làm
- * thất bại thao tác thêm/sửa feedback vốn có của website.
+ * Điều phối suy luận và lưu kết quả cảm xúc đánh giá (Kế hoạch v2.0):
+ * - Giữ luồng ĐỒNG BỘ với timeout ngắn để khách hàng thấy nhãn ngay sau khi gửi (NV3.3).
+ * - Ghi rõ inference_source: 'PYTHON_API' khi gọi qua mạng, 'IN_JVM_FALLBACK' khi dùng in-JVM.
+ * - Cô lập lỗi hoàn toàn để không ảnh hưởng nghiệp vụ website.
  */
 public final class FeedbackSentimentCoordinator {
     private static final Logger LOGGER = Logger.getLogger(FeedbackSentimentCoordinator.class.getName());
@@ -21,7 +23,28 @@ public final class FeedbackSentimentCoordinator {
 
     public static boolean analyzeAndStore(int feedbackId, String comment) {
         try {
-            Optional<SentimentPrediction> prediction = SentimentService.getInstance().predict(comment);
+            Optional<SentimentPrediction> prediction = Optional.empty();
+            String source = "IN_JVM";
+
+            // 1. Ưu tiên gọi dịch vụ Python ML Service qua cổng 8000 (đồng bộ, timeout ngắn)
+            MlServiceClient client = MlServiceClient.getInstance();
+            if (client.isEnabled() && !client.isCircuitOpen()) {
+                try {
+                    prediction = client.classifyReview(comment);
+                    if (prediction.isPresent()) {
+                        source = "PYTHON_API";
+                    }
+                } catch (Exception ex) {
+                    LOGGER.log(Level.WARNING, "Lỗi khi gọi MlServiceClient classifyReview: {0}", ex.getMessage());
+                }
+            }
+
+            // 2. Cơ chế Fallback in-JVM an toàn (Fail-Safe)
+            if (prediction.isEmpty()) {
+                prediction = SentimentService.getInstance().predict(comment);
+                source = client.isEnabled() ? "IN_JVM_FALLBACK" : "IN_JVM";
+            }
+
             if (prediction.isEmpty()) {
                 return false;
             }
@@ -33,11 +56,12 @@ public final class FeedbackSentimentCoordinator {
             analysis.setDecisionMargin(result.getDecisionMargin());
             analysis.setModelVersion(result.getModelVersion());
             analysis.setNeedsAttention("NEGATIVE".equals(result.getLabel()));
+            analysis.setInferenceSource(source);
 
             return new FeedbackAnalysisDAO().savePrediction(analysis);
         } catch (RuntimeException ex) {
             LOGGER.log(Level.WARNING,
-                    "Không thể phân tích feedback #{0}; feedback gốc vẫn được giữ nguyên.", feedbackId);
+                    "Không thể phân tích feedback #{0}; feedback gốc vẫn được giữ nguyên an toàn.", feedbackId);
             return false;
         }
     }

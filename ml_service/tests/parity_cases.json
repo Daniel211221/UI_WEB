@@ -1,0 +1,1517 @@
+[
+  {
+    "text": "tốt",
+    "expected_label": "POSITIVE",
+    "expected_margin": 8.298583
+  },
+  {
+    "text": "đẹp",
+    "expected_label": "POSITIVE",
+    "expected_margin": 4.563316
+  },
+  {
+    "text": "xịn",
+    "expected_label": "POSITIVE",
+    "expected_margin": 1.472599
+  },
+  {
+    "text": "ok",
+    "expected_label": "POSITIVE",
+    "expected_margin": 8.110707
+  },
+  {
+    "text": "oke",
+    "expected_label": "POSITIVE",
+    "expected_margin": 8.110707
+  },
+  {
+    "text": "oki",
+    "expected_label": "POSITIVE",
+    "expected_margin": 8.110707
+  },
+  {
+    "text": "tuyệt",
+    "expected_label": "POSITIVE",
+    "expected_margin": 3.577995
+  },
+  {
+    "text": "thích",
+    "expected_label": "POSITIVE",
+    "expected_margin": 1.735443
+  },
+  {
+    "text": "ngon",
+    "expected_label": "POSITIVE",
+    "expected_margin": 5.409934
+  },
+  {
+    "text": "mượt",
+    "expected_label": "POSITIVE",
+    "expected_margin": 3.421905
+  },
+  {
+    "text": "chuẩn",
+    "expected_label": "POSITIVE",
+    "expected_margin": 1.914519
+  },
+  {
+    "text": "ổn",
+    "expected_label": "POSITIVE",
+    "expected_margin": 4.672307
+  },
+  {
+    "text": "đỉnh",
+    "expected_label": "POSITIVE",
+    "expected_margin": 1.117624
+  },
+  {
+    "text": "chất",
+    "expected_label": "POSITIVE",
+    "expected_margin": 0.519248
+  },
+  {
+    "text": "tệ",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 4.264015
+  },
+  {
+    "text": "dở",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 0.509086
+  },
+  {
+    "text": "chán",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 3.240557
+  },
+  {
+    "text": "kém",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 3.052238
+  },
+  {
+    "text": "hỏng",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 1.64776
+  },
+  {
+    "text": "lag",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 1.987921
+  },
+  {
+    "text": "nóng",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 2.054558
+  },
+  {
+    "text": "chậm",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 2.523947
+  },
+  {
+    "text": "ức",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 1.130705
+  },
+  {
+    "text": "bực",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 1.115336
+  },
+  {
+    "text": "lừa",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 1.514014
+  },
+  {
+    "text": "vứt",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 0.450243
+  },
+  {
+    "text": "tạm",
+    "expected_label": "NEUTRAL",
+    "expected_margin": 4.817372
+  },
+  {
+    "text": "tùy",
+    "expected_label": "POSITIVE",
+    "expected_margin": 0.02435
+  },
+  {
+    "text": "Máy xịn quá nha",
+    "expected_label": "POSITIVE",
+    "expected_margin": 1.626959
+  },
+  {
+    "text": "Giao hàng siêu nhanh",
+    "expected_label": "POSITIVE",
+    "expected_margin": 1.308947
+  },
+  {
+    "text": "Dùng cực kỳ thích luôn",
+    "expected_label": "POSITIVE",
+    "expected_margin": 0.831445
+  },
+  {
+    "text": "Đóng gói rất chắc chắn",
+    "expected_label": "POSITIVE",
+    "expected_margin": 1.4564
+  },
+  {
+    "text": "Nhân viên hỗ trợ nhiệt tình",
+    "expected_label": "POSITIVE",
+    "expected_margin": 1.690523
+  },
+  {
+    "text": "Giá cả hợp lý phải chăng",
+    "expected_label": "POSITIVE",
+    "expected_margin": 1.302954
+  },
+  {
+    "text": "Màu sắc rất sang trọng",
+    "expected_label": "POSITIVE",
+    "expected_margin": 1.685947
+  },
+  {
+    "text": "Chất lượng vượt mong đợi",
+    "expected_label": "POSITIVE",
+    "expected_margin": 0.172303
+  },
+  {
+    "text": "Màn hình nét căng",
+    "expected_label": "POSITIVE",
+    "expected_margin": 0.723591
+  },
+  {
+    "text": "Âm thanh nghe rất hay",
+    "expected_label": "POSITIVE",
+    "expected_margin": 0.138137
+  },
+  {
+    "text": "Bàn phím bấm êm tay",
+    "expected_label": "POSITIVE",
+    "expected_margin": 0.974129
+  },
+  {
+    "text": "Pin dùng cả ngày không hết",
+    "expected_label": "POSITIVE",
+    "expected_margin": 0.210405
+  },
+  {
+    "text": "Mở máy lên chạy vèo vèo",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 0.220395
+  },
+  {
+    "text": "Thiết kế mỏng nhẹ tiện lợi",
+    "expected_label": "POSITIVE",
+    "expected_margin": 2.739248
+  },
+  {
+    "text": "Shop uy tín lắm mọi người nên mua",
+    "expected_label": "POSITIVE",
+    "expected_margin": 0.764626
+  },
+  {
+    "text": "Rất đáng tiền mua nha",
+    "expected_label": "POSITIVE",
+    "expected_margin": 1.682782
+  },
+  {
+    "text": "Hài lòng 100%",
+    "expected_label": "POSITIVE",
+    "expected_margin": 1.849697
+  },
+  {
+    "text": "Trải nghiệm tuyệt vời",
+    "expected_label": "POSITIVE",
+    "expected_margin": 3.551081
+  },
+  {
+    "text": "Sản phẩm chuẩn chính hãng",
+    "expected_label": "POSITIVE",
+    "expected_margin": 2.456745
+  },
+  {
+    "text": "Tặng kèm nhiều quà đẹp",
+    "expected_label": "POSITIVE",
+    "expected_margin": 1.569538
+  },
+  {
+    "text": "Máy dùng rất chán",
+    "expected_label": "POSITIVE",
+    "expected_margin": 0.485382
+  },
+  {
+    "text": "Pin tụt như tụt dốc",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 0.67468
+  },
+  {
+    "text": "Mới mua 2 ngày đã lỗi",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 1.792043
+  },
+  {
+    "text": "Chạy ứng dụng bị giật lag",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 0.982706
+  },
+  {
+    "text": "Thất vọng toàn tập",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 2.93091
+  },
+  {
+    "text": "Quạt gió kêu to như máy cày",
+    "expected_label": "POSITIVE",
+    "expected_margin": 0.531965
+  },
+  {
+    "text": "Giao hàng quá chậm trễ",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 2.119099
+  },
+  {
+    "text": "Hộp bị móp méo rách nát",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 1.335682
+  },
+  {
+    "text": "Nhân viên thái độ lồi lõm",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 0.243423
+  },
+  {
+    "text": "Bảo hành tắc trách",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 1.1793
+  },
+  {
+    "text": "Không đáng một xu",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 1.042873
+  },
+  {
+    "text": "Màn hình bị ám vàng",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 1.453214
+  },
+  {
+    "text": "Loa rè kinh khủng",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 1.578757
+  },
+  {
+    "text": "Bàn phím bị liệt nút cách",
+    "expected_label": "NEUTRAL",
+    "expected_margin": 0.162664
+  },
+  {
+    "text": "Cắm sạc không vào điện",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 2.106598
+  },
+  {
+    "text": "Hàng lỗi không đổi trả được",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 1.132749
+  },
+  {
+    "text": "Quá thất vọng về dịch vụ",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 1.589103
+  },
+  {
+    "text": "Chất lượng quá kém",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 2.023497
+  },
+  {
+    "text": "Lừa đảo khách hàng",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 1.039717
+  },
+  {
+    "text": "Đừng ai dại dột mua",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 0.702104
+  },
+  {
+    "text": "Máy dùng ở mức trung bình",
+    "expected_label": "NEUTRAL",
+    "expected_margin": 1.668316
+  },
+  {
+    "text": "Không có gì quá nổi bật",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 0.061159
+  },
+  {
+    "text": "Đúng như quảng cáo thôi",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 0.600443
+  },
+  {
+    "text": "Tạm chấp nhận được trong tầm giá",
+    "expected_label": "NEUTRAL",
+    "expected_margin": 2.450561
+  },
+  {
+    "text": "Cấu hình i5 ram 8gb ssd 512gb",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 0.257779
+  },
+  {
+    "text": "Máy màu xám bạc trọng lượng 1.4kg",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 0.198106
+  },
+  {
+    "text": "Thời lượng pin tầm 4 tiếng",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 0.179415
+  },
+  {
+    "text": "Màn hình kích thước 14 inch",
+    "expected_label": "POSITIVE",
+    "expected_margin": 1.147237
+  },
+  {
+    "text": "Bình thường không khen không chê",
+    "expected_label": "NEUTRAL",
+    "expected_margin": 0.749279
+  },
+  {
+    "text": "Phụ kiện đi kèm có củ sạc và dây",
+    "expected_label": "POSITIVE",
+    "expected_margin": 0.179574
+  },
+  {
+    "text": "Chưa dùng nhiều nên chưa rõ độ bền",
+    "expected_label": "POSITIVE",
+    "expected_margin": 0.012852
+  },
+  {
+    "text": "Độ hoàn thiện vừa phải",
+    "expected_label": "POSITIVE",
+    "expected_margin": 0.305751
+  },
+  {
+    "text": "Để xem thời gian tới dùng thế nào",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 0.366132
+  },
+  {
+    "text": "Giao hàng đúng hẹn tiêu chuẩn",
+    "expected_label": "POSITIVE",
+    "expected_margin": 0.296529
+  },
+  {
+    "text": "Cần thêm thời gian trải nghiệm",
+    "expected_label": "POSITIVE",
+    "expected_margin": 0.62284
+  },
+  {
+    "text": "Sản phẩm giống ảnh mô tả",
+    "expected_label": "POSITIVE",
+    "expected_margin": 1.082304
+  },
+  {
+    "text": "Mua hộ người quen nên không đánh giá sâu",
+    "expected_label": "NEUTRAL",
+    "expected_margin": 0.128878
+  },
+  {
+    "text": "Tạm ổn trong phân khúc phổ thông",
+    "expected_label": "NEUTRAL",
+    "expected_margin": 0.486302
+  },
+  {
+    "text": "Vừa nhận hàng sáng nay",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 0.331265
+  },
+  {
+    "text": "Mức giá tầm trung cấu hình trung bình",
+    "expected_label": "NEUTRAL",
+    "expected_margin": 0.367935
+  },
+  {
+    "text": "sp này dùng oke lắm nha mọi người",
+    "expected_label": "POSITIVE",
+    "expected_margin": 3.019566
+  },
+  {
+    "text": "máy xài rất mượt khum có điểm gì chê hết",
+    "expected_label": "POSITIVE",
+    "expected_margin": 2.37559
+  },
+  {
+    "text": "k hài lòng chút nào, máy lag kinh khủng",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 1.949804
+  },
+  {
+    "text": "ko nên mua nha phí tiền lắm",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 2.364591
+  },
+  {
+    "text": "sp giao nhanh đóng gói cẩn thận, oki luôn",
+    "expected_label": "POSITIVE",
+    "expected_margin": 1.817652
+  },
+  {
+    "text": "đt với laptop đồng bộ tiện lợi ghê",
+    "expected_label": "POSITIVE",
+    "expected_margin": 1.129688
+  },
+  {
+    "text": "dt pin trâu cấu hình cao xài thích",
+    "expected_label": "POSITIVE",
+    "expected_margin": 1.486024
+  },
+  {
+    "text": "nv tư vấn nhiệt tình chu đáo 10 điểm",
+    "expected_label": "POSITIVE",
+    "expected_margin": 1.861794
+  },
+  {
+    "text": "nv hỗ trợ tệ hại nói chuyện cộc lốc",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 1.348635
+  },
+  {
+    "text": "chế độ bh ở đây cực kỳ yên tâm",
+    "expected_label": "POSITIVE",
+    "expected_margin": 1.716827
+  },
+  {
+    "text": "bh quá chậm chạp cả tháng chưa xong máy",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 1.013341
+  },
+  {
+    "text": "máy dùng ổn áp hông có lỗi lầm gì",
+    "expected_label": "POSITIVE",
+    "expected_margin": 2.038492
+  },
+  {
+    "text": "hông biết pin xài lâu có bị chai hok nữa",
+    "expected_label": "NEUTRAL",
+    "expected_margin": 0.218691
+  },
+  {
+    "text": "máy đẹp khum tì vết luôn nha",
+    "expected_label": "POSITIVE",
+    "expected_margin": 0.993715
+  },
+  {
+    "text": "sp này k tốt như mong đợi",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 0.035495
+  },
+  {
+    "text": "nv giao hàng thân thiện, oke la",
+    "expected_label": "POSITIVE",
+    "expected_margin": 0.833758
+  },
+  {
+    "text": "hok thích màn hình này lắm nhìn hơi mỏi mắt",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 0.330952
+  },
+  {
+    "text": "ko có gì phàn nàn, chấm 5 sao",
+    "expected_label": "POSITIVE",
+    "expected_margin": 0.107284
+  },
+  {
+    "text": "k thể chấp nhận được cách làm việc của shop",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 0.172369
+  },
+  {
+    "text": "sp chất lượng oke, dùng văn phòng rất mượt",
+    "expected_label": "POSITIVE",
+    "expected_margin": 2.187271
+  },
+  {
+    "text": "Máy đẹp quáaaaaaaa trời",
+    "expected_label": "POSITIVE",
+    "expected_margin": 2.178246
+  },
+  {
+    "text": "Pin trâuuuuuuuu dùng mãi không hết",
+    "expected_label": "POSITIVE",
+    "expected_margin": 0.603965
+  },
+  {
+    "text": "Shop phục vụ tốt quá điiiiiiii",
+    "expected_label": "POSITIVE",
+    "expected_margin": 2.072469
+  },
+  {
+    "text": "Dùng thíchhhhhh mê ly luôn",
+    "expected_label": "POSITIVE",
+    "expected_margin": 0.919752
+  },
+  {
+    "text": "Nónggg ran cả bàn phím, chánnnn",
+    "expected_label": "POSITIVE",
+    "expected_margin": 0.353383
+  },
+  {
+    "text": "Tốtttttt hơn mong đợi rất nhiều",
+    "expected_label": "POSITIVE",
+    "expected_margin": 0.267809
+  },
+  {
+    "text": "Quáaaaa tệ hại, thất vọng tràn trề",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 3.347323
+  },
+  {
+    "text": "Lagg vãi chưởngggggg",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 0.009081
+  },
+  {
+    "text": "Dở tệeeeeeeee",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 0.509086
+  },
+  {
+    "text": "Xịn xòooooooo",
+    "expected_label": "POSITIVE",
+    "expected_margin": 1.472599
+  },
+  {
+    "text": "Mượt màaaaa ghê",
+    "expected_label": "POSITIVE",
+    "expected_margin": 1.009976
+  },
+  {
+    "text": "Giao hàng lâuuuuuuu phát bực",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 0.720769
+  },
+  {
+    "text": "Đẹpppp xuất sắc luôn ạ",
+    "expected_label": "POSITIVE",
+    "expected_margin": 0.40745
+  },
+  {
+    "text": "Uiiiiiii máy đẹp mê ly",
+    "expected_label": "POSITIVE",
+    "expected_margin": 1.560829
+  },
+  {
+    "text": "Ghét thật sựuuuuuu",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 0.455016
+  },
+  {
+    "text": "Máy xịn lắm nha 😍🥰",
+    "expected_label": "POSITIVE",
+    "expected_margin": 2.38745
+  },
+  {
+    "text": "Cực kỳ hài lòng luôn 😊😁",
+    "expected_label": "POSITIVE",
+    "expected_margin": 1.850664
+  },
+  {
+    "text": "Đóng gói 10 điểm 👍💯",
+    "expected_label": "POSITIVE",
+    "expected_margin": 1.55219
+  },
+  {
+    "text": "Chất lượng hoàn hảo 👌",
+    "expected_label": "POSITIVE",
+    "expected_margin": 1.195362
+  },
+  {
+    "text": "Shop uy tín quá ❤",
+    "expected_label": "POSITIVE",
+    "expected_margin": 1.046218
+  },
+  {
+    "text": "Yêu chiếc máy này ghê ❤️",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 0.532734
+  },
+  {
+    "text": "Tuyệt vời ông mặt trời 👍️",
+    "expected_label": "POSITIVE",
+    "expected_margin": 2.307687
+  },
+  {
+    "text": "Hàng chuẩn đét ❤️👍️",
+    "expected_label": "POSITIVE",
+    "expected_margin": 1.947372
+  },
+  {
+    "text": "Máy lỗi liên tục bực mình 😡🤬",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 2.670539
+  },
+  {
+    "text": "Thất vọng tràn trề 😞😢",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 2.495431
+  },
+  {
+    "text": "Tiền mất tật mang khóc ròng 😭💔",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 2.015852
+  },
+  {
+    "text": "Dịch vụ quá tệ 👎",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 1.418373
+  },
+  {
+    "text": "Tránh xa shop này ra 😡👎",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 1.930413
+  },
+  {
+    "text": "Giao sai mẫu mã thất vọng 😞💔",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 2.825338
+  },
+  {
+    "text": "Vừa mở hộp máy đã xước 😭🤬",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 1.239927
+  },
+  {
+    "text": "Tặng shop 5 sao nè 🥰💯",
+    "expected_label": "POSITIVE",
+    "expected_margin": 1.872596
+  },
+  {
+    "text": "Cảm ơn shop nhiều nha ❤️",
+    "expected_label": "POSITIVE",
+    "expected_margin": 1.601324
+  },
+  {
+    "text": "Đúng chuẩn máy xịn 👍💯👌",
+    "expected_label": "POSITIVE",
+    "expected_margin": 2.4818
+  },
+  {
+    "text": "Không bao giờ quay lại 👎💔",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 1.326977
+  },
+  {
+    "text": "Thái độ phục vụ quá tệ 😡",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 1.414278
+  },
+  {
+    "text": "Máy dùng rất tốt và mượt mà",
+    "expected_label": "POSITIVE",
+    "expected_margin": 4.875039
+  },
+  {
+    "text": "Chất lượng sản phẩm quá tệ hại",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 1.861274
+  },
+  {
+    "text": "Hàng bình thường không có gì đặc sắc",
+    "expected_label": "NEUTRAL",
+    "expected_margin": 1.804928
+  },
+  {
+    "text": "Bàn phím gõ êm, màn hình hiển thị sắc nét",
+    "expected_label": "NEUTRAL",
+    "expected_margin": 0.05214
+  },
+  {
+    "text": "Thời lượng pin quá kém tụt nhanh không tưởng",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 2.490753
+  },
+  {
+    "text": "Giao hàng nhanh đóng gói cẩn thận chu đáo",
+    "expected_label": "POSITIVE",
+    "expected_margin": 1.324053
+  },
+  {
+    "text": "Nhân viên chăm sóc khách hàng cực kỳ nhiệt tình",
+    "expected_label": "POSITIVE",
+    "expected_margin": 1.254056
+  },
+  {
+    "text": "Mới dùng thử một buổi thấy máy hơi ấm",
+    "expected_label": "POSITIVE",
+    "expected_margin": 0.5253
+  },
+  {
+    "text": "Giá cả vừa túi tiền học sinh sinh viên",
+    "expected_label": "POSITIVE",
+    "expected_margin": 1.029325
+  },
+  {
+    "text": "Thiết kế mỏng nhẹ tiện mang đi làm hàng ngày",
+    "expected_label": "POSITIVE",
+    "expected_margin": 1.996761
+  },
+  {
+    "text": "Xem chi tiết cấu hình tại https://technomous.com/laptop rất đáng mua",
+    "expected_label": "POSITIVE",
+    "expected_margin": 1.219617
+  },
+  {
+    "text": "Đánh giá chi tiết ở www.youtube.com/review máy chạy bao êm",
+    "expected_label": "POSITIVE",
+    "expected_margin": 1.021324
+  },
+  {
+    "text": "Link bảo hành https://support.dell.com/service làm ăn rất chậm",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 1.265761
+  },
+  {
+    "text": "Tham khảo bài viết www.tinhte.vn thấy máy này bình thường",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 0.043028
+  },
+  {
+    "text": "<p>Máy dùng rất tốt</p> giao hàng đúng hẹn",
+    "expected_label": "POSITIVE",
+    "expected_margin": 3.233803
+  },
+  {
+    "text": "<b>Sản phẩm quá tệ</b> không nên phí tiền",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 3.143774
+  },
+  {
+    "text": "<span>Màu sắc đẹp</span> thiết kế trang nhã",
+    "expected_label": "POSITIVE",
+    "expected_margin": 1.28904
+  },
+  {
+    "text": "Dùng tạm được <br/> không có lỗi gì lớn",
+    "expected_label": "NEUTRAL",
+    "expected_margin": 3.092839
+  },
+  {
+    "text": "<div>Chất lượng phục vụ 10 điểm</div> uy tín",
+    "expected_label": "POSITIVE",
+    "expected_margin": 1.344628
+  },
+  {
+    "text": "Máy bị lỗi màn hình <a href='https://error.com'>xem ảnh</a>",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 1.775185
+  },
+  {
+    "text": "Máy đạt 100% kỳ vọng của mình luôn!!!",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 0.577917
+  },
+  {
+    "text": "Cho 5 sao không cần suy nghĩ...",
+    "expected_label": "POSITIVE",
+    "expected_margin": 0.925082
+  },
+  {
+    "text": "Chấm điểm 9/10 cho độ mượt mà và thiết kế",
+    "expected_label": "POSITIVE",
+    "expected_margin": 0.847241
+  },
+  {
+    "text": "Dùng 3 tháng rồi vẫn chạy phà phà, quá đã",
+    "expected_label": "POSITIVE",
+    "expected_margin": 0.436654
+  },
+  {
+    "text": "Pin 5000mAh dùng liên tục 8 tiếng thoải mái",
+    "expected_label": "POSITIVE",
+    "expected_margin": 0.169876
+  },
+  {
+    "text": "Hàng dỏm??? Mới bật nguồn 5 phút đã sập nguồn???",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 1.127999
+  },
+  {
+    "text": "Tại sao lại giao hàng trễ 3 ngày?! Thất vọng!",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 2.579387
+  },
+  {
+    "text": "Giá 15 triệu mà chất lượng như 5 triệu... tệ!",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 1.821254
+  },
+  {
+    "text": "Máy    dùng     khá      ổn     áp",
+    "expected_label": "POSITIVE",
+    "expected_margin": 3.437318
+  },
+  {
+    "text": "Giao hàng nhanh.\nĐóng gói đẹp.\nMáy xài mượt.",
+    "expected_label": "POSITIVE",
+    "expected_margin": 2.083697
+  },
+  {
+    "text": "Bảo hành chậm...\nNhân viên cộc cằn...\nSẽ không quay lại!",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 1.31044
+  },
+  {
+    "text": "Cấu hình 16GB RAM + 512GB SSD giá 12.500.000đ",
+    "expected_label": "POSITIVE",
+    "expected_margin": 0.244647
+  },
+  {
+    "text": "1 2 3 4 5 sao cho shop",
+    "expected_label": "POSITIVE",
+    "expected_margin": 0.312764
+  },
+  {
+    "text": "Lỗi số 404... màn hình xanh chết chóc!",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 0.513678
+  },
+  {
+    "text": "Độ phân giải 2K 120Hz mượt mà xem phim cực đã",
+    "expected_label": "POSITIVE",
+    "expected_margin": 0.716236
+  },
+  {
+    "text": "may dung rat muot ma, pin trau, gia hop ly",
+    "expected_label": "POSITIVE",
+    "expected_margin": 0.48694
+  },
+  {
+    "text": "san pham qua te, moi mua da hong, khong nen mua",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 0.709919
+  },
+  {
+    "text": "giao hang nhanh dong goi chac chan can than",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 0.156985
+  },
+  {
+    "text": "may nong ran quat keu to dung rat kho chiu",
+    "expected_label": "POSITIVE",
+    "expected_margin": 0.212846
+  },
+  {
+    "text": "nhan vien tu van nhiet tinh chu dao lam nha",
+    "expected_label": "POSITIVE",
+    "expected_margin": 0.553519
+  },
+  {
+    "text": "man hinh dep ban phim go suong tay",
+    "expected_label": "POSITIVE",
+    "expected_margin": 0.120372
+  },
+  {
+    "text": "binh thuong khong co gi dac biet ca",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 0.483655
+  },
+  {
+    "text": "hang dung tam duoc trong tam gia tien",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 0.160806
+  },
+  {
+    "text": "may lag giat choi game tut fps buc minh",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 0.25991
+  },
+  {
+    "text": "rat hai long se ung ho shop lau dai",
+    "expected_label": "POSITIVE",
+    "expected_margin": 0.860674
+  },
+  {
+    "text": "khong dang tien ti nao that vong tran tre",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 0.319376
+  },
+  {
+    "text": "sp xai oke lam nha ba con",
+    "expected_label": "POSITIVE",
+    "expected_margin": 2.916687
+  },
+  {
+    "text": "thiet ke dep nhe nhang de mang di lai",
+    "expected_label": "POSITIVE",
+    "expected_margin": 0.66179
+  },
+  {
+    "text": "loa re kinh khung nghe nhac dau ca tai",
+    "expected_label": "POSITIVE",
+    "expected_margin": 0.086459
+  },
+  {
+    "text": "cam on shop da ho tro nhiet tinh nhe",
+    "expected_label": "POSITIVE",
+    "expected_margin": 0.500859
+  },
+  {
+    "text": "Sau một tuần sử dụng mình thấy chiếc laptop này đáp ứng hoàn hảo các nhu cầu văn phòng từ Word, Excel đến lướt web mở hàng chục tab vẫn rất mượt mà. Màn hình sắc nét, độ sáng cao làm việc ngoài trời tốt. Điểm cộng lớn nhất là thời lượng pin trâu kéo dài từ sáng tới chiều mà không cần cắm sạc. Rất đáng đồng tiền bát gạo!",
+    "expected_label": "POSITIVE",
+    "expected_margin": 3.198069
+  },
+  {
+    "text": "Trải nghiệm mua hàng cực kỳ tồi tệ. Đặt hàng từ tuần trước mà shop hẹn lần hẹn lữa mới giao tới nơi. Khi mở hộp thì seal đã bị rách, vỏ máy có vết trầy xước nhẹ ở góc viền. Bật máy lên kiểm tra thấy quạt kêu rè rè rất khó chịu và máy nóng lên rất nhanh chỉ sau vài phút khởi động. Liên hệ chăm sóc khách hàng thì đùn đẩy trách nhiệm.",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 2.020512
+  },
+  {
+    "text": "Chiếc máy này nằm ở mức vừa phải trong tầm giá phổ thông. Điểm mạnh là cấu hình vi xử lý đời mới đủ dùng cho các tác vụ thường ngày, trọng lượng vừa tay dễ mang vác. Tuy nhiên vỏ nhựa dễ bám vân tay và hệ thống loa ngoài nghe hơi mỏng, ít bass. Nếu bạn chỉ cần một thiết bị ổn định để học tập thì đây là một lựa chọn hợp lý.",
+    "expected_label": "POSITIVE",
+    "expected_margin": 1.607469
+  },
+  {
+    "text": "Bàn phím gõ rất đầm tay, hành trình phím sâu cho cảm giác soạn thảo văn bản thoải mái cả ngày không mỏi cổ tay. Touchpad rộng rãi, tracking chuẩn xác không cần cắm chuột rời. Điểm trừ duy nhất là củ sạc đi kèm hơi to và nặng, hy vọng các bản sau sẽ đổi sang củ sạc GaN nhỏ gọn hơn.",
+    "expected_label": "POSITIVE",
+    "expected_margin": 1.731307
+  },
+  {
+    "text": "Máy bị lỗi màn hình sọc ngang ngay ngày thứ 3 sử dụng. Gửi máy đi bảo hành thì nhân viên báo chờ thẩm định linh kiện 2 đến 3 tuần mà không có phương án cho mượn máy thay thế để làm việc. Dịch vụ sau bán hàng như thế này thì chắc chắn không bao giờ mình dám quay lại mua lần thứ hai.",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 1.278944
+  },
+  {
+    "text": "Về hiệu năng thì máy chơi các tựa game Esport rất mượt, nhiệt độ CPU và GPU duy trì ở mức an toàn khoảng 70 đến 75 độ. Thiết kế hầm hố đậm chất gaming với dải led RGB tùy biến được theo ý thích. Tóm lại trong tầm giá 20 triệu thì đây là con máy đáng mua nhất thời điểm hiện tại.",
+    "expected_label": "POSITIVE",
+    "expected_margin": 1.442224
+  },
+  {
+    "text": "Màn hình màu sắc trung tính, góc nhìn rộng IPS rõ ràng. Độ sáng 300 nits đủ dùng trong phòng làm việc. Máy có đầy đủ các cổng kết nối USB-A, Type-C, HDMI và jack tai nghe 3.5mm nên không cần phải mua thêm hub chuyển đổi rườm rà.",
+    "expected_label": "POSITIVE",
+    "expected_margin": 0.750035
+  },
+  {
+    "text": "Máy khởi động siêu nhanh chỉ mất 5 giây là vào thẳng Windows. Khả năng đa nhiệm ấn tượng nhờ 16GB RAM sẵn, mở Photoshop và Illustrator cùng lúc vẫn thao tác trơn tru không hề bị delay hay tràn bộ nhớ.",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 0.642957
+  },
+  {
+    "text": "Quá thất vọng vì cổng USB bị lỏng tiếp xúc chập chờn lúc nhận lúc không. Cắm chuột vào cứ bị ngắt kết nối liên tục làm ảnh hưởng nghiêm trọng tới công việc. Shop cần kiểm tra kỹ sản phẩm trước khi xuất kho cho khách.",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 1.631827
+  },
+  {
+    "text": "Tổng thể chiếc máy này ở mức khá. Vỏ nhôm hoàn thiện chắc chắn không bị flex khi ấn mạnh vào bàn phím. Pin ở mức trung bình khoảng 4 đến 5 tiếng tùy độ sáng màn hình. Mức giá này thì không thể đòi hỏi gì thêm.",
+    "expected_label": "NEUTRAL",
+    "expected_margin": 0.559404
+  },
+  {
+    "text": "MÁY RẤT ĐẸP VÀ MƯỢT MÀ",
+    "expected_label": "POSITIVE",
+    "expected_margin": 3.266814
+  },
+  {
+    "text": "CHẤT LƯỢNG QUÁ KÉM THẤT VỌNG",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 3.241814
+  },
+  {
+    "text": "GIAO HÀNG SIÊU NHANH 5 SAO",
+    "expected_label": "POSITIVE",
+    "expected_margin": 1.621642
+  },
+  {
+    "text": "KHÔNG NÊN MUA PHÍ TIỀN",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 3.060723
+  },
+  {
+    "text": "SẢN PHẨM DÙNG TẠM ĐƯỢC",
+    "expected_label": "NEUTRAL",
+    "expected_margin": 4.375406
+  },
+  {
+    "text": "SHOP PHỤC VỤ CỰC KỲ CHU ĐÁO",
+    "expected_label": "POSITIVE",
+    "expected_margin": 1.761897
+  },
+  {
+    "text": "PIN TỤT NHANH MÁY NÓNG RAN",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 1.694079
+  },
+  {
+    "text": "RẤT ĐÁNG TIỀN NÊN MUA NHÉ",
+    "expected_label": "POSITIVE",
+    "expected_margin": 1.004244
+  },
+  {
+    "text": "LỪA ĐẢO KHÁCH HÀNG TẨY CHAY",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 1.416971
+  },
+  {
+    "text": "BÌNH THƯỜNG KHÔNG ẤN TƯỢNG",
+    "expected_label": "NEUTRAL",
+    "expected_margin": 0.61168
+  },
+  {
+    "text": "Màn hình IPS độ phân giải Full HD 1920x1080",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 0.766706
+  },
+  {
+    "text": "Trọng lượng máy 1.7kg kèm sạc 65W",
+    "expected_label": "POSITIVE",
+    "expected_margin": 0.07757
+  },
+  {
+    "text": "Máy có 2 cổng USB 3.2 và 1 cổng Type C",
+    "expected_label": "POSITIVE",
+    "expected_margin": 0.664836
+  },
+  {
+    "text": "Pin dung lượng 45Wh thời gian sử dụng tùy tác vụ",
+    "expected_label": "NEUTRAL",
+    "expected_margin": 0.204156
+  },
+  {
+    "text": "Vỏ ngoài làm bằng hợp kim nhôm màu xám",
+    "expected_label": "POSITIVE",
+    "expected_margin": 0.334242
+  },
+  {
+    "text": "Bản lề mở gập tối đa 135 độ",
+    "expected_label": "POSITIVE",
+    "expected_margin": 0.530688
+  },
+  {
+    "text": "Máy trang bị chip Core i5 thế hệ thứ 12",
+    "expected_label": "POSITIVE",
+    "expected_margin": 0.058901
+  },
+  {
+    "text": "Có khe đọc thẻ nhớ SD và cổng LAN RJ45",
+    "expected_label": "POSITIVE",
+    "expected_margin": 0.898125
+  },
+  {
+    "text": "Bàn phím có đèn nền màu trắng đơn sắc",
+    "expected_label": "POSITIVE",
+    "expected_margin": 0.389585
+  },
+  {
+    "text": "Hệ điều hành Windows 11 Home bản quyền cài sẵn",
+    "expected_label": "POSITIVE",
+    "expected_margin": 0.227946
+  },
+  {
+    "text": "Sản phẩm được bảo hành chính hãng 12 tháng",
+    "expected_label": "POSITIVE",
+    "expected_margin": 0.453412
+  },
+  {
+    "text": "Hộp đựng bao gồm thân máy, củ sạc và sách hướng dẫn",
+    "expected_label": "POSITIVE",
+    "expected_margin": 0.189973
+  },
+  {
+    "text": "Kích thước 35.8 x 23.6 x 1.9 cm",
+    "expected_label": "POSITIVE",
+    "expected_margin": 0.507264
+  },
+  {
+    "text": "Máy dùng chuẩn RAM DDR4 bus 3200MHz",
+    "expected_label": "POSITIVE",
+    "expected_margin": 1.254448
+  },
+  {
+    "text": "Ổ cứng SSD chuẩn M2 NVMe PCIe Gen 4",
+    "expected_label": "POSITIVE",
+    "expected_margin": 1.200347
+  },
+  {
+    "text": "Âm thanh trang bị công nghệ Dolby Audio",
+    "expected_label": "POSITIVE",
+    "expected_margin": 0.425251
+  },
+  {
+    "text": "Có camera webcam kèm cần gạt khóa bảo mật",
+    "expected_label": "POSITIVE",
+    "expected_margin": 0.04605
+  },
+  {
+    "text": "Chuẩn kết nối không dây Wi-Fi 6 và Bluetooth 5.2",
+    "expected_label": "POSITIVE",
+    "expected_margin": 0.135254
+  },
+  {
+    "text": "Chưa dùng lâu nên chưa đánh giá được thời lượng pin",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 0.263811
+  },
+  {
+    "text": "Nhận hàng lúc chiều, kiểm tra thấy đủ phụ kiện",
+    "expected_label": "POSITIVE",
+    "expected_margin": 0.327286
+  },
+  {
+    "text": "Giao hàng tiêu chuẩn trong vòng 3 ngày làm việc",
+    "expected_label": "POSITIVE",
+    "expected_margin": 0.800821
+  },
+  {
+    "text": "Được nhân viên bưu tá gọi điện trước khi giao",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 1.015316
+  },
+  {
+    "text": "Màu sắc bên ngoài thực tế giống trên website",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 0.538566
+  },
+  {
+    "text": "Máy ở mức đủ dùng cho sinh viên học online",
+    "expected_label": "NEUTRAL",
+    "expected_margin": 0.298158
+  },
+  {
+    "text": "Cần test thêm phần mềm lập trình để xem độ ổn định",
+    "expected_label": "POSITIVE",
+    "expected_margin": 0.474527
+  },
+  {
+    "text": "Cấu hình này phù hợp các tác vụ văn phòng cơ bản",
+    "expected_label": "POSITIVE",
+    "expected_margin": 0.060562
+  },
+  {
+    "text": "Mức giá tầm trung cho một chiếc laptop học tập",
+    "expected_label": "POSITIVE",
+    "expected_margin": 0.371367
+  },
+  {
+    "text": "Ngoại hình máy bình thường, không quá bắt mắt",
+    "expected_label": "NEUTRAL",
+    "expected_margin": 1.213795
+  },
+  {
+    "text": "Để dùng thêm vài tuần rồi mới nhận xét chi tiết",
+    "expected_label": "POSITIVE",
+    "expected_margin": 0.266172
+  },
+  {
+    "text": "Mới nhận chưa có thời gian trải nghiệm nhiều",
+    "expected_label": "POSITIVE",
+    "expected_margin": 0.123317
+  },
+  {
+    "text": "Màn hình OLED 120Hz nhìn cực kỳ thích mắt ❤️",
+    "expected_label": "POSITIVE",
+    "expected_margin": 1.136105
+  },
+  {
+    "text": "Card đồ họa RTX 4060 chiến game siêu mượt mà",
+    "expected_label": "POSITIVE",
+    "expected_margin": 3.196591
+  },
+  {
+    "text": "Tản nhiệt 2 quạt làm mát rất hiệu quả 👍️",
+    "expected_label": "POSITIVE",
+    "expected_margin": 2.113055
+  },
+  {
+    "text": "Loa kép nghe nhạc xem phim rất sống động",
+    "expected_label": "POSITIVE",
+    "expected_margin": 0.041242
+  },
+  {
+    "text": "Vỏ kim loại cầm chắc chắn và đầm tay",
+    "expected_label": "POSITIVE",
+    "expected_margin": 0.25452
+  },
+  {
+    "text": "Khởi động máy trong chớp mắt, quá đỉnh 💯",
+    "expected_label": "POSITIVE",
+    "expected_margin": 0.125482
+  },
+  {
+    "text": "Mở 30 tab Chrome không hề bị reload hay lag",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 1.379656
+  },
+  {
+    "text": "Camera sắc nét họp online nhìn rõ mặt",
+    "expected_label": "POSITIVE",
+    "expected_margin": 0.306084
+  },
+  {
+    "text": "Hàng nguyên seal chuẩn chỉ 100% 👍",
+    "expected_label": "POSITIVE",
+    "expected_margin": 1.523959
+  },
+  {
+    "text": "Shop đóng hộp xốp chống sốc rất cẩn thận",
+    "expected_label": "POSITIVE",
+    "expected_margin": 0.145607
+  },
+  {
+    "text": "Giá khuyến mãi quá hời cho một siêu phẩm",
+    "expected_label": "POSITIVE",
+    "expected_margin": 1.575985
+  },
+  {
+    "text": "Bàn phím gõ êm ái thích hợp làm việc ban đêm",
+    "expected_label": "NEUTRAL",
+    "expected_margin": 0.092066
+  },
+  {
+    "text": "Màu bạc ánh kim rất sang chảnh và tinh tế",
+    "expected_label": "POSITIVE",
+    "expected_margin": 1.180751
+  },
+  {
+    "text": "Pin dùng liên tục từ sáng đến chiều vẫn còn 25%",
+    "expected_label": "POSITIVE",
+    "expected_margin": 0.705678
+  },
+  {
+    "text": "Bảo hành điện tử kích hoạt nhanh chóng thuận tiện",
+    "expected_label": "POSITIVE",
+    "expected_margin": 0.246421
+  },
+  {
+    "text": "Nhân viên kỹ thuật hướng dẫn cài win rất tận tình",
+    "expected_label": "POSITIVE",
+    "expected_margin": 1.349446
+  },
+  {
+    "text": "Giao hỏa tốc 2 tiếng nhận được ngay",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 1.023986
+  },
+  {
+    "text": "Rất ưng ý với sự lựa chọn lần này 😍",
+    "expected_label": "POSITIVE",
+    "expected_margin": 1.623282
+  },
+  {
+    "text": "Xứng đáng từng đồng tiền bát gạo bỏ ra 👌",
+    "expected_label": "POSITIVE",
+    "expected_margin": 1.500389
+  },
+  {
+    "text": "Máy mát rượi chạy cả ngày không bị nóng",
+    "expected_label": "POSITIVE",
+    "expected_margin": 0.803823
+  },
+  {
+    "text": "Bàn phím bị flex ọp ẹp khi gõ phím",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 0.799522
+  },
+  {
+    "text": "Bản lề lỏng lẻo mở nắp máy cứ bị rung lắc",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 1.595935
+  },
+  {
+    "text": "Màn hình bị hở sáng nặng ở 4 góc viền 😡",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 1.370477
+  },
+  {
+    "text": "Màu sắc nhợt nhạt góc nhìn kém gây mỏi mắt",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 0.917423
+  },
+  {
+    "text": "Touchpad bị kẹt nút bấm không nhạy",
+    "expected_label": "POSITIVE",
+    "expected_margin": 0.339134
+  },
+  {
+    "text": "Pin chai nhanh, mới 1 tháng đã mất 15% dung lượng",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 1.421946
+  },
+  {
+    "text": "Củ sạc phát ra tiếng kêu rè rè khi cắm điện",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 1.282732
+  },
+  {
+    "text": "Bảo hành quá lâu, hẹn 7 ngày mà 1 tháng chưa xong",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 1.032878
+  },
+  {
+    "text": "Nhân viên gọi điện cãi nhau tay đôi với khách 🤬",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 0.234374
+  },
+  {
+    "text": "Giao hàng trễ hẹn làm lỡ hết công việc của mình",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 0.535838
+  },
+  {
+    "text": "Thùng carton bị rách toác, máy có vết xước sâu",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 0.404228
+  },
+  {
+    "text": "Hàng dỏm đừng ai mua kẻo ôm hận 👎",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 1.474686
+  },
+  {
+    "text": "Chạy đồ họa một lúc là sập nguồn tự khởi động lại",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 0.486687
+  },
+  {
+    "text": "Quạt kêu như máy bay phản lực cực kỳ nhức đầu",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 0.587768
+  },
+  {
+    "text": "Cắm tai nghe vào có tiếng rít khó chịu",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 1.347148
+  },
+  {
+    "text": "Vỏ máy bám dính vân tay lau mãi không sạch",
+    "expected_label": "POSITIVE",
+    "expected_margin": 0.385034
+  },
+  {
+    "text": "Mới hết hạn bảo hành 1 tuần là hỏng main",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 1.283835
+  },
+  {
+    "text": "Dịch vụ quá kém cỏi, không bao giờ quay lại 💔",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 1.574991
+  },
+  {
+    "text": "Mua máy mới mà trong máy có sẵn file người khác 😡",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 1.246689
+  },
+  {
+    "text": "Đổi trả thì làm khó dễ bắt đủ thứ giấy tờ",
+    "expected_label": "POSITIVE",
+    "expected_margin": 0.34864
+  },
+  {
+    "text": "máy xịn xò khum có gì để chê luôn á",
+    "expected_label": "POSITIVE",
+    "expected_margin": 1.360306
+  },
+  {
+    "text": "sp này oke phết, chạy mượt mà ổn định",
+    "expected_label": "POSITIVE",
+    "expected_margin": 3.748121
+  },
+  {
+    "text": "dt và laptop kết nối siêu nhanh, duyệt nha",
+    "expected_label": "POSITIVE",
+    "expected_margin": 1.323928
+  },
+  {
+    "text": "k thích cách đóng gói của shop, hộp móp méo",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 0.691241
+  },
+  {
+    "text": "nv tư vấn cực kỳ dễ thương và nhiệt tình nè",
+    "expected_label": "POSITIVE",
+    "expected_margin": 1.310471
+  },
+  {
+    "text": "bh ở shop này siêu nhanh, 2 ngày là nhận lại máy",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 0.076745
+  },
+  {
+    "text": "sp chất lượng như mô tả, 5 sao cho shop",
+    "expected_label": "POSITIVE",
+    "expected_margin": 0.689694
+  },
+  {
+    "text": "ko bao giờ mua ở đây nữa, làm ăn quá chán",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 1.559686
+  },
+  {
+    "text": "máy đẹp lung linh khum tì vết luôn",
+    "expected_label": "POSITIVE",
+    "expected_margin": 0.37194
+  },
+  {
+    "text": "hông ngờ máy lại nhẹ như vậy, mang đi học tiện ghê",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 0.898125
+  },
+  {
+    "text": "hok thấy tặng kèm chuột như trên ảnh quảng cáo",
+    "expected_label": "POSITIVE",
+    "expected_margin": 0.24555
+  },
+  {
+    "text": "nv giao hàng thân thiện, đúng giờ oke",
+    "expected_label": "POSITIVE",
+    "expected_margin": 0.732904
+  },
+  {
+    "text": "sp dùng mượt, pin trâu khum lo hết pin",
+    "expected_label": "POSITIVE",
+    "expected_margin": 2.85793
+  },
+  {
+    "text": "k nhận được bảo hành điện tử, shop hỗ trợ gấp",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 1.309801
+  },
+  {
+    "text": "máy xài oke trong tầm giá sinh viên",
+    "expected_label": "POSITIVE",
+    "expected_margin": 3.791809
+  },
+  {
+    "text": "đt hết pin sạc qua cổng type c của laptop rất tiện",
+    "expected_label": "POSITIVE",
+    "expected_margin": 1.49001
+  },
+  {
+    "text": "bh nhiệt tình, nhân viên sửa máy có tâm",
+    "expected_label": "POSITIVE",
+    "expected_margin": 1.44481
+  },
+  {
+    "text": "sp giao nhanh, đặt hôm qua nay đã có hàng",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 0.247298
+  },
+  {
+    "text": "ko có quà tặng kèm hơi buồn một xíu",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 0.138974
+  },
+  {
+    "text": "khum hối hận khi chọn mua em máy này ❤️",
+    "expected_label": "NEGATIVE",
+    "expected_margin": 0.97797
+  }
+]

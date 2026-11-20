@@ -160,7 +160,7 @@ public final class BehaviorTrackingService {
                     sessionId, eventType, productId, orderId, quantity, cartValue, eventData
             );
             if (recorded && shouldRefreshPrediction(eventType)) {
-                BehaviorSessionPredictionCoordinator.predictAndStore(sessionId);
+                BehaviorSessionPredictionCoordinator.predictAndStoreAsync(sessionId);
             }
         } catch (Exception ex) {
             LOGGER.log(Level.WARNING,

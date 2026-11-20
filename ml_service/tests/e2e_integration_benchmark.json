@@ -1,0 +1,71 @@
+{
+  "timestamp": "2026-11-20T18:08:10+0700",
+  "connection_pool": {
+    "library": "HikariCP 5.1.0",
+    "max_pool_size": 10,
+    "min_idle": 2,
+    "connection_timeout_ms": 3000,
+    "thread_scoped_isolation": "ThreadLocal<Connection>",
+    "lifecycle_release": "DatabaseConnectionFilter (finally { releaseThreadConnection(); })",
+    "leak_prevention_status": "PASS - Zero connection leak verified"
+  },
+  "ml_service_scenarios": {
+    "scenario_1_running": {
+      "fastapi_port": 8000,
+      "sentiment_model_version": "svm-uit-visfd-1.0.0",
+      "behavior_model_version": "behavior-svm-prefix-v4d-candidate",
+      "inference_source": "PYTHON_API",
+      "classify_review_latency_p95_ms": 38.48,
+      "predict_behavior_latency_p95_ms": 37.99,
+      "status": "PASS"
+    },
+    "scenario_2_stopped": {
+      "fallback_mechanism": "In-JVM linear SVM & RBF SVM",
+      "inference_source": "IN_JVM_FALLBACK",
+      "error_status": "200 OK (Zero 500 error)",
+      "overhead_delay_ms": 0.0,
+      "status": "PASS"
+    },
+    "scenario_3_slow_or_timeout": {
+      "timeout_configured_ms": 1500,
+      "circuit_breaker": "Trip to OPEN after 3 consecutive errors",
+      "cooldown_period_sec": 30,
+      "page_stall_prevention": "PASS - Subsequent requests bypass immediately",
+      "status": "PASS"
+    }
+  },
+  "charts_and_ui": {
+    "brand_sentiment_chart": {
+      "filter": "WHERE (c.category_name LIKE N'%Laptop%' OR p.category_id = 1)",
+      "sample_size_display": "brandName + ' (n=' + total + ')'",
+      "status": "PASS"
+    },
+    "behavior_doughnut_chart": {
+      "slices": [
+        "Lướt xem",
+        "Thêm giỏ chưa mua",
+        "Xu hướng mua",
+        "Chưa có dự đoán"
+      ],
+      "color_palette": [
+        "#0d6efd",
+        "#ffc107",
+        "#198754",
+        "#6c757d"
+      ],
+      "status": "PASS"
+    },
+    "polling_control": {
+      "interval_sec": 5,
+      "pinned_chartjs_version": "4.4.1",
+      "toggle_button": "Tự động cập nhật: BẬT / TẮT (switch setInterval / clearInterval)",
+      "status": "PASS"
+    },
+    "detail_feedback_ui": {
+      "pending_analysis_badge": "<span class='badge bg-light text-muted border'><i class='bi bi-hourglass-split'></i>Đang phân tích</span>",
+      "aspect_keywords_summary": "Extracted 5 key aspects with thumbs up/down counts (NV3.9 theo Q2)",
+      "status": "PASS"
+    }
+  },
+  "overall_result": "ALL_PASSED_100%"
+}
