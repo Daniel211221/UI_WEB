@@ -106,6 +106,31 @@
             border: 1px solid #e2e8f0;
         }
 
+        /* Nút vi chỉnh sửa nhãn cảm xúc cân đối */
+        .btn-edit-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 22px;
+            height: 22px;
+            padding: 0;
+            border-radius: 5px;
+            border: 1px solid #e2e8f0;
+            background-color: #ffffff;
+            color: #64748b;
+            font-size: 11px;
+            line-height: 1;
+            transition: all 0.15s ease-in-out;
+            cursor: pointer;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+        }
+        .btn-edit-badge:hover {
+            background-color: #f1f5f9;
+            color: #1e293b;
+            border-color: #cbd5e1;
+            transform: translateY(-0.5px);
+        }
+
         /* Nguồn suy luận mô hình SVM */
         .badge-source {
             font-family: SFMono-Regular, Consolas, Menlo, monospace;
@@ -560,14 +585,14 @@
                                     <c:choose>
                                         <c:when test="${empty fb.analysis}">
                                             <span class="d-none">PENDING</span>
-                                            <div class="d-flex align-items-center gap-1.5">
+                                            <div class="d-inline-flex align-items-center" style="gap: 6px;">
                                                 <span class="badge-sentiment pending">Chưa phân tích</span>
                                                 <form action="${pageContext.request.contextPath}/admin/feedback-action" method="post" class="d-inline m-0">
                                                     <input type="hidden" name="action" value="reanalyzeOne">
                                                     <input type="hidden" name="feedbackId" value="${fb.feedback_id}">
-                                                    <button class="btn btn-link p-0 text-muted" type="submit"
-                                                            ${!analysisTableReady || !sentimentModelReady ? 'disabled' : ''} title="Phân tích lại">
-                                                        <i class="bi bi-arrow-clockwise small"></i>
+                                                    <button class="btn-edit-badge" type="submit"
+                                                            ${!analysisTableReady || !sentimentModelReady ? 'disabled' : ''} title="Phân tích ngay bằng SVM">
+                                                        <i class="bi bi-arrow-clockwise"></i>
                                                     </button>
                                                 </form>
                                             </div>
@@ -575,8 +600,8 @@
                                         <c:otherwise>
                                             <span class="d-none">${fb.analysis.effectiveLabel}</span>
 
-                                            <%-- Nhãn cảm xúc + Dropdown bút chì nhỏ gọn --%>
-                                            <div class="d-flex align-items-center gap-1.5">
+                                            <%-- Nhãn cảm xúc + Nút bút chì cân đối chuẩn tỉ lệ --%>
+                                            <div class="d-inline-flex align-items-center" style="gap: 6px;">
                                                 <c:choose>
                                                     <c:when test="${fb.analysis.effectiveLabel == 'POSITIVE'}">
                                                         <span class="badge-sentiment positive">Tích cực</span>
@@ -590,8 +615,8 @@
                                                 </c:choose>
 
                                                 <div class="dropdown d-inline">
-                                                    <button class="btn btn-link p-0 text-muted text-decoration-none" type="button" data-bs-toggle="dropdown" title="Thay đổi nhãn">
-                                                        <i class="bi bi-pencil" style="font-size: 11px;"></i>
+                                                    <button class="btn-edit-badge" type="button" data-bs-toggle="dropdown" title="Thay đổi nhãn cảm xúc">
+                                                        <i class="bi bi-pencil"></i>
                                                     </button>
                                                     <ul class="dropdown-menu dropdown-menu-end shadow-sm" style="font-size: 12px; min-width: 130px; border-radius: 8px;">
                                                         <li><h6 class="dropdown-header py-1" style="font-size: 10.5px;">Ghi đè nhãn:</h6></li>
@@ -643,10 +668,10 @@
                                             <c:if test="${fb.analysis.overridden || fb.analysis.needsAttention}">
                                                 <div class="d-flex align-items-center gap-1.5 mt-0.5">
                                                     <c:if test="${fb.analysis.overridden}">
-                                                        <span class="text-primary" style="font-size: 10px; font-weight: 500;">• Đã sửa</span>
+                                                        <span class="text-primary" style="font-size: 10px; font-weight: 500;" title="Nhãn do quản trị viên điều chỉnh thủ công">• Đã sửa</span>
                                                     </c:if>
                                                     <c:if test="${fb.analysis.needsAttention}">
-                                                        <span class="text-danger" style="font-size: 10px; font-weight: 500;">• Cần CSKH</span>
+                                                        <span class="text-danger" style="font-size: 10px; font-weight: 500;" title="Đánh giá tiêu cực: Cần đội ngũ CSKH liên hệ hỗ trợ hoặc bấm nút Phản hồi để hoàn tất xử lý">• Cần CSKH</span>
                                                     </c:if>
                                                 </div>
                                             </c:if>

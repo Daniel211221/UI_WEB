@@ -248,15 +248,6 @@
             padding: 2px 7px;
             border-radius: 4px;
         }
-        .badge-source-tag {
-            font-family: SFMono-Regular, Consolas, Menlo, monospace;
-            font-size: 10px;
-            color: #64748b;
-            background-color: #f8fafc;
-            border: 1px solid #e2e8f0;
-            padding: 1px 6px;
-            border-radius: 4px;
-        }
     </style>
 </head>
 <body>
@@ -631,10 +622,6 @@
                                                             <span class="badge-sentiment-neu" title="Mô hình SVM: Trung lập">Trung lập</span>
                                                         </c:when>
                                                     </c:choose>
-
-                                                    <c:if test="${not empty fb.analysis.inferenceSource}">
-                                                        <span class="badge-source-tag">${fb.analysis.inferenceSource}</span>
-                                                    </c:if>
                                                 </c:if>
                                             </div>
 
