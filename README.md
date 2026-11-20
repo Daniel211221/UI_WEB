@@ -234,6 +234,10 @@ Các tài khoản dưới đây đã được cấu hình sẵn trong cơ sở d
 > [!NOTE]
 > Hệ thống áp dụng quy định: **Mỗi tài khoản chỉ được gửi đánh giá 1 lần trên mỗi sản phẩm** (nếu gửi lần 2 sẽ thành chỉnh sửa). Nếu muốn gửi đánh giá mới tinh trên cùng sản phẩm, hãy luân chuyển giữa các tài khoản `tranvanb` và `phamthic` hoặc bấm vào các sản phẩm khác (`pid=2`, `pid=3`...).
 
+> [!WARNING]
+> **Khuyến cáo bảo mật môi trường thực tế (Production):**
+> Các tài khoản mẫu trên đây chỉ phục vụ môi trường phát triển (Development) và kiểm thử cục bộ (Local Testing). Khi triển khai lên môi trường máy chủ hoặc mạng nội bộ/công cộng, người quản trị bắt buộc phải thay đổi toàn bộ mật khẩu mặc định qua giao diện quản trị hoặc lệnh SQL `UPDATE Account SET password = ...`.
+
 ---
 
 ## 5. Hướng dẫn Cài đặt & Cấu hình Chi tiết cho Máy Mới

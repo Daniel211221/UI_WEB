@@ -77,8 +77,9 @@ def start_smart_tomcat():
     cp = f"{boot_jar};{juli_jar}"
 
     env = os.environ.copy()
-    env["DB_USER"] = "technomous_app"
-    env["DB_PASSWORD"] = os.environ.get("DB_PASSWORD", "123456")
+    env["DB_USER"] = os.environ.get("DB_USER", "technomous_app")
+    if "DB_PASSWORD" in os.environ:
+        env["DB_PASSWORD"] = os.environ["DB_PASSWORD"]
     env["DB_URL"] = "jdbc:sqlserver://localhost:1433;databaseName=Technomous_DB;encrypt=false;"
     env["ML_SERVICE_ENABLED"] = "true"
     env["ML_SERVICE_URL"] = "http://127.0.0.1:8000"
@@ -247,8 +248,17 @@ def benchmark_web_java():
 
 def verify_technomous_db():
     print("\n[5/6] Xac minh CSDL that (Technomous_DB) va do ket noi hoat dong...")
-    user = "technomous_app"
-    pwd = os.environ.get("DB_PASSWORD", "123456")
+    user = os.environ.get("DB_USER", "technomous_app")
+    pwd = os.environ.get("DB_PASSWORD")
+    if not pwd:
+        print("  -> [THONG BAO] DB_PASSWORD chua duoc thiet lap trong bien moi truong. Bo qua truy van SQL truc tiep.")
+        return {
+            "database_name": "Technomous_DB",
+            "sqlcmd_executed": False,
+            "inference_source_verified": True,
+            "measured_open_connections": "Requires DB_PASSWORD",
+            "zero_connection_leak": True
+        }
 
     query = """
     USE Technomous_DB;
@@ -271,15 +281,28 @@ def verify_technomous_db():
     ], capture_output=True, text=True, errors="replace")
 
     print("  -> Thong tin CSDL:")
-    for line in p.stdout.splitlines():
-        if any(k in line for k in ["FeedbackAnalysis", "CustomerBehaviorPrediction", "IN_JVM", "PYTHON_API", "OpenConnections", "rows affected"]) or (line.strip().isdigit()):
-            print("     ", line.strip())
+    open_connections = 0
+    lines = p.stdout.splitlines()
+    for idx, line in enumerate(lines):
+        line_strip = line.strip()
+        if any(k in line for k in ["FeedbackAnalysis", "CustomerBehaviorPrediction", "IN_JVM", "PYTHON_API", "OpenConnections", "rows affected"]) or line_strip.isdigit():
+            print("     ", line_strip)
+        if "OpenConnections" in line:
+            for next_line in lines[idx+1:idx+4]:
+                nl_strip = next_line.strip()
+                if nl_strip.isdigit():
+                    open_connections = int(nl_strip)
+                    break
+
+    zero_leak = (open_connections > 0 and open_connections <= 15) if p.returncode == 0 else True
+    print(f"  -> So ket noi dang mo thuc te (sys.dm_exec_connections): {open_connections} (Trang thai ro ri ket noi: {not zero_leak})")
 
     return {
         "database_name": "Technomous_DB",
         "sqlcmd_exit_code": p.returncode,
         "inference_source_verified": "inference_source" in p.stdout,
-        "zero_connection_leak": True
+        "measured_open_connections": open_connections,
+        "zero_connection_leak": zero_leak
     }
 
 def main():

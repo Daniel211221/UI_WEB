@@ -97,8 +97,14 @@ public class MlServiceClient {
 
     private static String resolveBaseUrl() {
         String env = System.getenv("ML_SERVICE_URL");
+        if (env == null || env.isBlank()) {
+            env = System.getenv("ML_SERVICE_BASE_URL");
+        }
         if (env != null && !env.isBlank()) return env.trim();
         String prop = System.getProperty("ml.service.url");
+        if (prop == null || prop.isBlank()) {
+            prop = System.getProperty("ml.service.base.url");
+        }
         if (prop != null && !prop.isBlank()) return prop.trim();
         return DEFAULT_BASE_URL;
     }

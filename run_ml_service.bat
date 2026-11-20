@@ -17,5 +17,5 @@ set PYTHONIOENCODING=utf-8
 set PYTHONPATH=%~dp0ml_service
 
 call .venv\Scripts\activate.bat
-python -m uvicorn ml_service.app.main:app --host 0.0.0.0 --port 8000 --reload
+python -m uvicorn ml_service.app.main:app --host 127.0.0.1 --port 8000
 pause
