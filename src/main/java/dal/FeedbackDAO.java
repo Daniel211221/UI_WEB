@@ -9,6 +9,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import model.Feedback;
+import model.FeedbackAnalysis;
 import model.FeedbackMedia;
 import model.FeedbackReply;
 
@@ -189,9 +190,11 @@ public class FeedbackDAO extends DBContext {
     public List<Feedback> getFeedbacksByProductId(int productId, int currentUserId) {
         List<Feedback> list = new ArrayList<>();
         String sql = "SELECT f.*, u.fullname, r.reply_text, "
-                + "ISNULL(fr.reaction_type, 0) AS user_reaction "
+                + "ISNULL(fr.reaction_type, 0) AS user_reaction, "
+                + "fa.predicted_label, fa.final_label, fa.decision_margin, fa.needs_attention, fa.model_version, fa.analyzed_at "
                 + "FROM Feedback f "
                 + "JOIN Users u ON f.user_id = u.user_id "
+                + "LEFT JOIN FeedbackAnalysis fa ON f.feedback_id = fa.feedback_id "
                 + "LEFT JOIN FeedbackReplies r ON f.feedback_id = r.feedback_id "
                 + "LEFT JOIN FeedbackReactions fr ON f.feedback_id = fr.feedback_id AND fr.user_id = ? "
                 + "WHERE f.product_id = ? AND f.status_fb = ? "
@@ -217,9 +220,11 @@ public class FeedbackDAO extends DBContext {
     public List<Feedback> getFeedbacksByProductIdAndStar(int productId, int star, int currentUserId) {
         List<Feedback> list = new ArrayList<>();
         String sql = "SELECT f.*, u.fullname, r.reply_text, "
-                + "ISNULL(fr.reaction_type, 0) AS user_reaction "
+                + "ISNULL(fr.reaction_type, 0) AS user_reaction, "
+                + "fa.predicted_label, fa.final_label, fa.decision_margin, fa.needs_attention, fa.model_version, fa.analyzed_at "
                 + "FROM Feedback f "
                 + "JOIN Users u ON f.user_id = u.user_id "
+                + "LEFT JOIN FeedbackAnalysis fa ON f.feedback_id = fa.feedback_id "
                 + "LEFT JOIN FeedbackReplies r ON f.feedback_id = r.feedback_id "
                 + "LEFT JOIN FeedbackReactions fr ON f.feedback_id = fr.feedback_id AND fr.user_id = ? "
                 + "WHERE f.product_id = ? AND f.rating = ? AND f.status_fb = ? "
@@ -476,6 +481,53 @@ public class FeedbackDAO extends DBContext {
         try { fb.setReply_text(rs.getString("reply_text")); } catch (Exception e) {}
         try { fb.setUserReaction(rs.getInt("user_reaction")); } catch (Exception e) {}
 
+        try {
+            String predLabel = rs.getString("predicted_label");
+            if (predLabel != null) {
+                FeedbackAnalysis fa = new FeedbackAnalysis();
+                fa.setFeedbackId(fb.getFeedback_id());
+                fa.setPredictedLabel(predLabel);
+                fa.setFinalLabel(rs.getString("final_label"));
+                Object marginObj = rs.getObject("decision_margin");
+                fa.setDecisionMargin(marginObj != null ? ((Number) marginObj).doubleValue() : null);
+                fa.setNeedsAttention(rs.getBoolean("needs_attention"));
+                fa.setModelVersion(rs.getString("model_version"));
+                fa.setAnalyzedAt(rs.getTimestamp("analyzed_at"));
+                fb.setAnalysis(fa);
+            }
+        } catch (Exception ignored) {}
+
         return fb;
+    }
+
+    /**
+     * Thống kê cảm xúc của sản phẩm (SVM Sentiment)
+     */
+    public Map<String, Integer> getSentimentStatistics(int productId) {
+        Map<String, Integer> stats = new HashMap<>();
+        stats.put("POSITIVE", 0);
+        stats.put("NEGATIVE", 0);
+        stats.put("NEUTRAL", 0);
+
+        String sql = "SELECT COALESCE(fa.final_label, fa.predicted_label) AS label, COUNT(*) AS cnt "
+                + "FROM Feedback f "
+                + "JOIN FeedbackAnalysis fa ON f.feedback_id = fa.feedback_id "
+                + "WHERE f.product_id = ? AND f.status_fb = ? "
+                + "GROUP BY COALESCE(fa.final_label, fa.predicted_label)";
+        try (PreparedStatement st = connection.prepareStatement(sql)) {
+            st.setInt(1, productId);
+            st.setInt(2, STATUS_SHOW);
+            try (ResultSet rs = st.executeQuery()) {
+                while (rs.next()) {
+                    String label = rs.getString("label");
+                    if (label != null && stats.containsKey(label)) {
+                        stats.put(label, rs.getInt("cnt"));
+                    }
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return stats;
     }
 }

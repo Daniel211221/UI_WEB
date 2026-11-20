@@ -14,6 +14,15 @@ public class FeedbackAnalysis {
     private String modelVersion;
     private Timestamp analyzedAt;
     private boolean needsAttention;
+    private String inferenceSource = "IN_JVM";
+
+    public String getInferenceSource() {
+        return inferenceSource != null ? inferenceSource : "IN_JVM";
+    }
+
+    public void setInferenceSource(String inferenceSource) {
+        this.inferenceSource = inferenceSource;
+    }
 
     public int getFeedbackId() {
         return feedbackId;

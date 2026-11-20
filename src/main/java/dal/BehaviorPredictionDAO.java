@@ -25,27 +25,54 @@ public class BehaviorPredictionDAO extends DBContext {
             return false;
         }
 
+        String sqlWithSource = "INSERT INTO dbo.CustomerBehaviorPrediction "
+                + "(session_id, predicted_label, score_browsing, score_cart_no_purchase, "
+                + "score_purchase, model_version, feature_snapshot, inference_source) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+
+        String source = prediction.getInferenceSource() != null ? prediction.getInferenceSource() : "IN_JVM";
+
+        try (PreparedStatement st = connection.prepareStatement(sqlWithSource)) {
+            st.setLong(1, sessionId);
+            st.setString(2, prediction.getLabel());
+            st.setNull(3, Types.DOUBLE);
+            st.setNull(4, Types.DOUBLE);
+            st.setNull(5, Types.DOUBLE);
+            st.setString(6, prediction.getModelVersion());
+            st.setNString(7, featureSnapshot(features, prediction));
+            st.setString(8, source);
+            return st.executeUpdate() == 1;
+        } catch (SQLException ex) {
+            // Fallback nếu cột inference_source chưa tồn tại trong DB
+            if (ex.getMessage() != null && ex.getMessage().contains("inference_source")) {
+                return insertPredictionLegacy(sessionId, features, prediction);
+            }
+            LOGGER.log(Level.WARNING,
+                    "Không thể lưu Behavior SVM prediction cho session {0}: {1}",
+                    new Object[]{sessionId, ex.getMessage()});
+            return false;
+        }
+    }
+
+    private boolean insertPredictionLegacy(long sessionId,
+                                          BehaviorFeatures features,
+                                          BehaviorPrediction prediction) {
         String sql = "INSERT INTO dbo.CustomerBehaviorPrediction "
                 + "(session_id, predicted_label, score_browsing, score_cart_no_purchase, "
                 + "score_purchase, model_version, feature_snapshot) "
                 + "VALUES (?, ?, ?, ?, ?, ?, ?)";
-
         try (PreparedStatement st = connection.prepareStatement(sql)) {
             st.setLong(1, sessionId);
             st.setString(2, prediction.getLabel());
-
-            // v2 reproduces the exact LIBSVM label. Class score calibration is not
-            // implemented yet, therefore do not invent probability/score values.
             st.setNull(3, Types.DOUBLE);
             st.setNull(4, Types.DOUBLE);
             st.setNull(5, Types.DOUBLE);
-
             st.setString(6, prediction.getModelVersion());
             st.setNString(7, featureSnapshot(features, prediction));
             return st.executeUpdate() == 1;
         } catch (SQLException ex) {
             LOGGER.log(Level.WARNING,
-                    "Không thể lưu Behavior SVM prediction cho session {0}: {1}",
+                    "Không thể lưu Behavior SVM prediction legacy cho session {0}: {1}",
                     new Object[]{sessionId, ex.getMessage()});
             return false;
         }

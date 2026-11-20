@@ -4,7 +4,9 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Types;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -24,11 +26,51 @@ public class FeedbackAnalysisDAO extends DBContext {
                 + "WHEN MATCHED THEN UPDATE SET predicted_label = ?, decision_margin = ?, "
                 + "model_version = ?, analyzed_at = SYSDATETIME(), "
                 + "needs_attention = CASE WHEN target.final_label IS NULL THEN ? "
+                + "WHEN target.final_label = 'NEGATIVE' THEN 1 ELSE 0 END, "
+                + "inference_source = ? "
+                + "WHEN NOT MATCHED THEN INSERT "
+                + "(feedback_id, predicted_label, decision_margin, model_version, analyzed_at, needs_attention, inference_source) "
+                + "VALUES (?, ?, ?, ?, SYSDATETIME(), ?, ?);";
+
+        String source = analysis.getInferenceSource() != null ? analysis.getInferenceSource() : "IN_JVM";
+
+        try (PreparedStatement st = connection.prepareStatement(sql)) {
+            st.setInt(1, analysis.getFeedbackId());
+            st.setString(2, analysis.getPredictedLabel());
+            setNullableDouble(st, 3, analysis.getDecisionMargin());
+            st.setString(4, analysis.getModelVersion());
+            st.setBoolean(5, analysis.isNeedsAttention());
+            st.setString(6, source);
+
+            st.setInt(7, analysis.getFeedbackId());
+            st.setString(8, analysis.getPredictedLabel());
+            setNullableDouble(st, 9, analysis.getDecisionMargin());
+            st.setString(10, analysis.getModelVersion());
+            st.setBoolean(11, analysis.isNeedsAttention());
+            st.setString(12, source);
+            st.executeUpdate();
+            return true;
+        } catch (SQLException ex) {
+            // Fallback nếu cột inference_source chưa tồn tại trong DB
+            if (ex.getMessage() != null && ex.getMessage().contains("inference_source")) {
+                return savePredictionLegacy(analysis);
+            }
+            logDatabaseProblem("lưu dự đoán", ex);
+            return false;
+        }
+    }
+
+    private boolean savePredictionLegacy(FeedbackAnalysis analysis) {
+        String sql = "MERGE dbo.FeedbackAnalysis WITH (HOLDLOCK) AS target "
+                + "USING (SELECT ? AS feedback_id) AS source "
+                + "ON target.feedback_id = source.feedback_id "
+                + "WHEN MATCHED THEN UPDATE SET predicted_label = ?, decision_margin = ?, "
+                + "model_version = ?, analyzed_at = SYSDATETIME(), "
+                + "needs_attention = CASE WHEN target.final_label IS NULL THEN ? "
                 + "WHEN target.final_label = 'NEGATIVE' THEN 1 ELSE 0 END "
                 + "WHEN NOT MATCHED THEN INSERT "
                 + "(feedback_id, predicted_label, decision_margin, model_version, analyzed_at, needs_attention) "
                 + "VALUES (?, ?, ?, ?, SYSDATETIME(), ?);";
-
         try (PreparedStatement st = connection.prepareStatement(sql)) {
             st.setInt(1, analysis.getFeedbackId());
             st.setString(2, analysis.getPredictedLabel());
@@ -43,7 +85,7 @@ public class FeedbackAnalysisDAO extends DBContext {
             st.executeUpdate();
             return true;
         } catch (SQLException ex) {
-            logDatabaseProblem("lưu dự đoán", ex);
+            logDatabaseProblem("lưu dự đoán legacy", ex);
             return false;
         }
     }
@@ -149,6 +191,53 @@ public class FeedbackAnalysisDAO extends DBContext {
         } catch (SQLException ex) {
             return false;
         }
+    }
+
+    /**
+     * Thống kê phân bố cảm xúc theo từng thương hiệu laptop (Kế hoạch v2.0 - NV3.6):
+     * - Chỉ lọc sản phẩm thuộc danh mục Laptop (c.category_name LIKE '%Laptop%' hoặc category_id = 1).
+     * - Tính cỡ mẫu n = positive + neutral + negative cho từng hãng.
+     */
+    public List<Map<String, Object>> getBrandSentimentStats() {
+        List<Map<String, Object>> list = new ArrayList<>();
+        if (connection == null) {
+            return list;
+        }
+
+        String sql = "SELECT b.brand_name, "
+                + "SUM(CASE WHEN COALESCE(fa.final_label, fa.predicted_label) = 'POSITIVE' THEN 1 ELSE 0 END) AS positive_count, "
+                + "SUM(CASE WHEN COALESCE(fa.final_label, fa.predicted_label) = 'NEUTRAL' THEN 1 ELSE 0 END) AS neutral_count, "
+                + "SUM(CASE WHEN COALESCE(fa.final_label, fa.predicted_label) = 'NEGATIVE' THEN 1 ELSE 0 END) AS negative_count "
+                + "FROM dbo.Feedback f "
+                + "JOIN dbo.FeedbackAnalysis fa ON f.feedback_id = fa.feedback_id "
+                + "JOIN dbo.Products p ON f.product_id = p.product_id "
+                + "JOIN dbo.Brands b ON p.brand_id = b.brand_id "
+                + "LEFT JOIN dbo.Categories c ON p.category_id = c.category_id "
+                + "WHERE f.status_fb = 1 AND (c.category_name LIKE N'%Laptop%' OR p.category_id = 1) "
+                + "GROUP BY b.brand_name "
+                + "HAVING SUM(CASE WHEN COALESCE(fa.final_label, fa.predicted_label) IN ('POSITIVE', 'NEUTRAL', 'NEGATIVE') THEN 1 ELSE 0 END) > 0 "
+                + "ORDER BY positive_count DESC, b.brand_name ASC";
+
+        try (PreparedStatement st = connection.prepareStatement(sql);
+             ResultSet rs = st.executeQuery()) {
+            while (rs.next()) {
+                int pos = rs.getInt("positive_count");
+                int neu = rs.getInt("neutral_count");
+                int neg = rs.getInt("negative_count");
+                int total = pos + neu + neg;
+
+                Map<String, Object> row = new HashMap<>();
+                row.put("brandName", rs.getString("brand_name"));
+                row.put("positive", pos);
+                row.put("neutral", neu);
+                row.put("negative", neg);
+                row.put("total", total);
+                list.add(row);
+            }
+        } catch (SQLException ex) {
+            logDatabaseProblem("thống kê cảm xúc theo thương hiệu laptop", ex);
+        }
+        return list;
     }
 
     public static boolean isValidLabel(String label) {
