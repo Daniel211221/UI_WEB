@@ -150,15 +150,22 @@ Kết quả kiểm thử 10/10 test đạt (100% PASS), bao gồm:
 
 ## 5. Quy Trình Thay Đổi / Nâng Cấp Mô Hình (Không Cần Sửa Code API)
 
-Khi có mô hình mới (ví dụ `Sentiment V2` hoặc `Behavior V5`):
-1. **Huấn luyện và xuất gói:** Đóng gói mô hình thành file `.pkl` theo định dạng `dict {"pipeline": pipe, "meta": meta}`.
-2. **Kiểm tra tiêu chí chất lượng:** So sánh với baseline trong `BASELINE.md`.
-3. **Triển khai:**
-   * Chép file mới vào `ml_service/models/` (ví dụ `models/behavior-v5.pkl`).
-   * Cấu hình biến môi trường: `$env:BEHAVIOR_MODEL_PATH="models/behavior-v5.pkl"`.
-   * Khởi động lại uvicorn.
-   * Kiểm tra `GET /health` để xác nhận version mới đã nạp thành công.
-4. **Rollback:** Nếu mô hình mới có vấn đề, chỉ cần xóa biến môi trường hoặc trỏ lại file `.pkl` cũ và khởi động lại API.
+Việc huấn luyện và cải thiện mô hình do thành viên khác phụ trách (dữ liệu dự án gốc). Thành viên đó bàn giao **hai file `.pkl` (joblib)**; mỗi file là một `dict` có hai khóa:
+* `pipeline`: pipeline scikit-learn đã huấn luyện (cảm xúc: TF-IDF + bộ phân loại tuyến tính; hành vi: `StandardScaler` + `SVC`).
+* `meta`: thông tin đi kèm. Bắt buộc: `task_type` (`sentiment_classification` hoặc `behavior_prediction`, API từ chối nếu sai), `version` (hiện ở `/health` và được Java ghi vào DB). Cảm xúc cần thêm `label_codes`; hành vi cần `required_features`. Nên có `sklearn_version`.
+
+**Điều kiện để thay mà không sửa mã:** huấn luyện cùng phiên bản thư viện đã ghim trong `requirements.txt` (scikit-learn 1.7.2, numpy 2.2.6; API hiện không cảnh báo khi lệch phiên bản), giữ nguyên ba nhãn đầu ra, và không đổi tập đặc trưng/cách tiền xử lý. Nếu đổi tiền xử lý (ví dụ tách từ bằng PyVi) thì bước đó phải nằm trong `pipeline` hoặc phải sửa `app/predictors.py`; nếu đổi tập 17 đặc trưng hành vi thì phải sửa cả `predictors.py` và `MlServiceClient.java`.
+
+Các bước:
+1. **Sao lưu** hai file `.pkl` cũ (để rollback).
+2. **Chép file mới** vào `ml_service/models/` (ghi đè `sentiment-v1.pkl`, `behavior-v4d.pkl`, hoặc dùng tên mới và đặt `$env:SENTIMENT_MODEL_PATH` / `$env:BEHAVIOR_MODEL_PATH`).
+3. **Khởi động lại uvicorn**, kiểm tra `GET /health` hiện đúng `version` mới.
+4. **Kiểm định lại:**
+   * `pytest`: bộ `tests/parity_cases.json` (303 câu) và checkpoint hành vi được sinh từ mô hình cũ, nên sẽ báo lệch với mô hình mới; phải sinh lại hoặc xác nhận lệch là do mô hình thay đổi.
+   * Chạy lại luồng gửi review và theo dõi hành vi trên web; chạy lại benchmark mục 6.
+   * Đo Accuracy/F1 trên tập Test do thành viên huấn luyện cung cấp, so với baseline (`ml/data/baseline/BASELINE.md`), rồi ghi vào hồ sơ.
+5. **Mô hình dự phòng trong Java:** khi API tắt, web dùng `src/main/resources/models/*.json.gz` (vẫn là mô hình cũ). Hoặc xuất lại hai file này từ mô hình mới, hoặc ghi rõ trong báo cáo rằng dự phòng là mô hình cũ. Các dòng đã lưu trong DB mang `model_version` cũ.
+6. **Rollback:** nếu mô hình mới có vấn đề, trả lại hai file `.pkl` cũ (hoặc xóa biến môi trường) và khởi động lại API.
 
 ---
 
