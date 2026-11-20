@@ -153,8 +153,7 @@ public class OrderDAO extends DBContext {
     public boolean isOrderBelongToUser(int order_id, int user_id) {
         // Sửa id -> order_id, account_id -> user_id
         String query = "SELECT COUNT(*) FROM Orders WHERE order_id = ? AND user_id = ?";
-        try (Connection conn = new DBContext().connection;
-             PreparedStatement ps = conn.prepareStatement(query)) {
+        try (PreparedStatement ps = connection.prepareStatement(query)) {
             ps.setInt(1, order_id);
             ps.setInt(2, user_id);
             try (ResultSet rs = ps.executeQuery()) {
@@ -167,8 +166,7 @@ public class OrderDAO extends DBContext {
     public void updateOrderStatus(int order_id, String status_od) {
         // Sửa status -> status_od, id -> order_id
         String query = "UPDATE Orders SET status_od = ? WHERE order_id = ?";
-        try (Connection conn = new DBContext().connection;
-             PreparedStatement ps = conn.prepareStatement(query)) {
+        try (PreparedStatement ps = connection.prepareStatement(query)) {
             ps.setString(1, status_od);
             ps.setInt(2, order_id);
             ps.executeUpdate();
@@ -177,8 +175,7 @@ public class OrderDAO extends DBContext {
 
     public void updateStatusAndTracking(int orderId, String status, String tracking) {
         String query = "UPDATE Orders SET status_od = ?, tracking_number = ? WHERE order_id = ?";
-        try (Connection conn = new DBContext().connection;
-             PreparedStatement ps = conn.prepareStatement(query)) {
+        try (PreparedStatement ps = connection.prepareStatement(query)) {
             ps.setString(1, status);
             ps.setString(2, tracking);
             ps.setInt(3, orderId);
