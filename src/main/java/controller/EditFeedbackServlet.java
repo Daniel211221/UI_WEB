@@ -37,7 +37,7 @@ public class EditFeedbackServlet extends HttpServlet {
         if (!isUpdated) {
             session.setAttribute("errorFb", "Bạn chỉ được chỉnh sửa đánh giá tối đa 1 lần!");
         } else {
-            // Nội dung đã đổi nên nhãn AI/admin cũ không còn giá trị.
+            // Nội dung đã thay đổi nên xóa phân tích cảm xúc cũ và dự đoán lại bằng mô hình SVM.
             new FeedbackAnalysisDAO().deleteAnalysis(feedbackId);
             FeedbackSentimentCoordinator.analyzeAndStore(feedbackId, comment);
             session.setAttribute("successFb", "Cập nhật đánh giá thành công!");

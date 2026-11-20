@@ -175,21 +175,21 @@
         .related-product-card:hover .card-img-top {
             transform: scale(1.06);
         }
-        /* --- AI REVIEW & FEEDBACK MINIMALIST DESIGN --- */
-        .ai-summary-card {
+        /* --- SENTIMENT ANALYSIS & FEEDBACK SUMMARY (SVM) --- */
+        .sentiment-summary-card {
             background-color: #f8fafc;
             border: 1px solid #e2e8f0;
             border-radius: 10px;
             padding: 16px 18px;
         }
-        .ai-progress-bar {
+        .sentiment-progress-bar {
             height: 6px;
             border-radius: 3px;
             background-color: #e2e8f0;
             overflow: hidden;
             display: flex;
         }
-        .ai-aspect-pill {
+        .aspect-highlight-pill {
             display: inline-flex;
             align-items: center;
             gap: 5px;
@@ -539,20 +539,20 @@
                     <h5 class="fw-bold text-dark mb-0" style="font-size: 16px;">Đánh giá từ khách hàng</h5>
                 </div>
 
-                <%-- Hộp tóm tắt đánh giá bằng SVM AI tinh giản chuẩn mực --%>
+                <%-- Hộp tổng hợp đánh giá khách hàng bằng mô hình SVM --%>
                 <c:if test="${sentimentAnalyzedTotal > 0}">
-                    <div class="ai-summary-card mb-4">
+                    <div class="sentiment-summary-card mb-4">
                         <div class="d-flex justify-content-between align-items-center mb-2.5 flex-wrap gap-2">
                             <div class="d-flex align-items-center gap-2">
-                                <span class="fw-semibold text-dark" style="font-size: 13.5px;">Phân tích đánh giá bằng AI</span>
-                                <span class="badge bg-white text-secondary border" style="font-size: 10.5px; font-weight: 500;">SVM</span>
+                                <span class="fw-semibold text-dark" style="font-size: 13.5px;">Tổng hợp cảm xúc đánh giá</span>
+                                <span class="badge bg-white text-secondary border" style="font-size: 10.5px; font-weight: 500;">Mô hình SVM</span>
                             </div>
                             <span class="text-success fw-semibold" style="font-size: 13px;">
                                 ${sentimentPositiveRate}% hài lòng
                             </span>
                         </div>
 
-                        <div class="ai-progress-bar mb-2">
+                        <div class="sentiment-progress-bar mb-2">
                             <div class="bg-success" role="progressbar" 
                                  style="width: ${(sentimentStats['POSITIVE'] * 100.0) / sentimentAnalyzedTotal}%;" 
                                  title="Tích cực: ${sentimentStats['POSITIVE']}"></div>
@@ -575,7 +575,7 @@
                             <div class="pt-2 mt-2.5 border-top d-flex align-items-center gap-1.5 flex-wrap">
                                 <span class="text-muted" style="font-size: 12px; margin-right: 4px;">Khía cạnh:</span>
                                 <c:forEach var="ah" items="${aspectHighlights}">
-                                    <div class="ai-aspect-pill">
+                                    <div class="aspect-highlight-pill">
                                         <span>${ah.aspectName}</span>
                                         <c:if test="${ah.positiveCount > 0}">
                                             <span class="text-success fw-semibold">+${ah.positiveCount}</span>

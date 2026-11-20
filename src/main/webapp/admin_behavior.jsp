@@ -195,7 +195,7 @@
             </div>
         </div>
 
-        <%-- KHU VỰC BIỂU ĐỒ & CHIẾN LƯỢC HÀNH ĐỘNG AI --%>
+        <%-- KHU VỰC BIỂU ĐỒ & ĐỀ XUẤT CHUYỂN ĐỔI THEO MÔ HÌNH SVM --%>
         <div class="row g-3 mb-4">
             <div class="col-lg-5">
                 <div class="card panel h-100">
@@ -223,7 +223,7 @@
             <div class="col-lg-7">
                 <div class="card panel h-100">
                     <div class="card-header bg-white border-0 pt-3.5 px-3.5 pb-0">
-                        <h6 class="fw-bold mb-0 text-dark" style="font-size: 14.5px;">Chiến lược chuyển đổi theo hành vi (SVM Insights)</h6>
+                        <h6 class="fw-bold mb-0 text-dark" style="font-size: 14.5px;">Đề xuất chuyển đổi theo cụm hành vi SVM</h6>
                         <small class="text-muted" style="font-size: 11.5px;">Khuyến nghị tự động theo trạng thái phiên của mô hình RBF SVM</small>
                     </div>
                     <div class="card-body p-3.5">
