@@ -13,10 +13,6 @@ Luồng tổng thể: **chọn dataset → tải/đọc dữ liệu → tiền x
 
 Một điều cần phân biệt: mã nguồn và model trong repo cho thấy cách hệ thống được triển khai; báo cáo/metrics ghi lại kết quả đã lưu; còn việc nói “đã chạy thành công” cần có log chạy thực tế tương ứng.
 
-**Phân công cập nhật ngày 20/11/2026:** việc huấn luyện và cải thiện hai mô hình do một thành viên khác thực hiện trên dữ liệu của dự án gốc. Mô hình mới được bàn giao thành hai file `.pkl` và thay vào `ml_service/models/` theo quy trình ở mục 5 của [ml_service/README.md](ml_service/README.md). Bảng trên mô tả hai mô hình **hiện đang đóng gói**.
-
-**Quyết định yêu cầu ngày 10/11/2026:** model/API hành vi dùng ba nhãn `BROWSING`, `CART_NO_PURCHASE`, `PURCHASE`, thay cho mô tả nhị phân Mua/Không mua của kế hoạch ban đầu. `is_purchased` 0/1 có thể được lưu như outcome quan sát để đối chiếu, nhưng không phải target của model. Xem [kế hoạch cập nhật](Ke-hoach-ho-tro.md).
-
 ---
 
 ## 2. Behavior SVM V4D: từ chọn dataset đến model đang chạy

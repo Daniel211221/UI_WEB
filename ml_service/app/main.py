@@ -8,13 +8,7 @@ from __future__ import annotations
 from contextlib import asynccontextmanager
 import os
 from pathlib import Path
-import sys
 from typing import Any, Dict, List, Optional
-
-# Đảm bảo thư mục ml_service nằm trong sys.path để joblib unpickle được module app
-_ml_service_dir = str(Path(__file__).resolve().parent.parent)
-if _ml_service_dir not in sys.path:
-    sys.path.insert(0, _ml_service_dir)
 
 from fastapi import FastAPI, HTTPException, status
 from pydantic import BaseModel, Field
@@ -50,19 +44,19 @@ async def lifespan(app: FastAPI):
         pipe_s, meta_s = load_model_package(sentiment_path, expected_task="sentiment_classification")
         app_state["sentiment_pipeline"] = pipe_s
         app_state["sentiment_meta"] = meta_s
-        print(f"[OK] Loaded Sentiment model: {meta_s.get('version')}")
+        print(f"[OK] Đã nạp Sentiment model: {meta_s.get('version')}")
     except Exception as e:
         app_state["sentiment_error"] = str(e)
-        print(f"[ERROR] Failed to load Sentiment model: {e}")
+        print(f"[ERROR] Không thể nạp Sentiment model: {e}")
 
     try:
         pipe_b, meta_b = load_model_package(behavior_path, expected_task="behavior_prediction")
         app_state["behavior_pipeline"] = pipe_b
         app_state["behavior_meta"] = meta_b
-        print(f"[OK] Loaded Behavior model: {meta_b.get('version')}")
+        print(f"[OK] Đã nạp Behavior model: {meta_b.get('version')}")
     except Exception as e:
         app_state["behavior_error"] = str(e)
-        print(f"[ERROR] Failed to load Behavior model: {e}")
+        print(f"[ERROR] Không thể nạp Behavior model: {e}")
 
     yield
 
