@@ -227,48 +227,61 @@
         }
 
         /* DataTables Toolbar Styling: Cân đối thanh công cụ lọc và tìm kiếm */
+        .feedback-toolbar-wrapper {
+            padding: 0 2px;
+        }
+        .dataTables_wrapper .dataTables_length {
+            padding-left: 0;
+        }
         .dataTables_wrapper .dataTables_length label {
             display: inline-flex;
             align-items: center;
-            gap: 6px;
-            font-size: 12.5px;
-            color: #64748b;
+            gap: 8px;
+            font-size: 13px;
+            color: #475569;
             margin-bottom: 0;
+            font-weight: 500;
         }
         .dataTables_wrapper .dataTables_length select {
-            height: 34px;
+            height: 36px;
             border-radius: 8px;
-            border-color: #cbd5e1;
-            font-size: 12.5px;
+            border: 1px solid #cbd5e1;
+            font-size: 13px;
             padding: 4px 28px 4px 10px;
             box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+            background-color: #ffffff;
         }
         .dataTables_wrapper .dataTables_filter {
             margin-bottom: 0;
+            padding-right: 0;
         }
         .dataTables_wrapper .dataTables_filter label {
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            font-size: 12.5px;
-            color: #64748b;
+            font-size: 13px;
+            color: #475569;
             margin-bottom: 0;
+            width: auto;
         }
         .dataTables_wrapper .dataTables_filter input {
-            height: 34px;
+            height: 36px;
             border-radius: 8px;
-            border-color: #cbd5e1;
-            font-size: 12.5px;
-            padding: 4px 12px;
-            width: 235px;
+            border: 1px solid #cbd5e1;
+            font-size: 13px;
+            padding: 6px 14px;
+            width: 250px;
+            min-width: 220px;
             margin-left: 0 !important;
             box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+            background-color: #ffffff;
         }
         .dataTables_wrapper .dataTables_filter input:focus,
         .dataTables_wrapper .dataTables_length select:focus,
         #sentimentFilter:focus {
             border-color: #2563eb;
             box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+            outline: none;
         }
 
         /* KHÔNG CỐ ĐỊNH BẢNG HAY PHẦN TỬ PHÍA DƯỚI (CUỘN TỰ NHIÊN DƯỚI THANH KPI) */
@@ -558,11 +571,11 @@
             <%-- CỤM BỘ LỌC CẢM XÚC ĐƯỢC CHÈN TRỰC TIẾP VÀO CẠNH Ô TÌM KIẾM DATATABLES --%>
             <div id="sentimentFilterSlot" class="d-none">
                 <div class="d-flex align-items-center me-2">
-                    <div class="input-group input-group-sm" style="width: 180px;">
-                        <span class="input-group-text bg-white border-end-0 text-muted" style="border-radius: 8px 0 0 8px; border-color: #cbd5e1; height: 34px;">
+                    <div class="input-group input-group-sm" style="width: 175px;">
+                        <span class="input-group-text bg-white border-end-0 text-muted" style="border-radius: 8px 0 0 8px; border-color: #cbd5e1; height: 36px;">
                             <i class="bi bi-funnel text-secondary" style="font-size: 12px;"></i>
                         </span>
-                        <select id="sentimentFilter" class="form-select form-select-sm border-start-0 ps-1" style="border-radius: 0 8px 8px 0; border-color: #cbd5e1; font-size: 12.5px; height: 34px; cursor: pointer;">
+                        <select id="sentimentFilter" class="form-select form-select-sm border-start-0 ps-1" style="border-radius: 0 8px 8px 0; border-color: #cbd5e1; font-size: 12.5px; height: 36px; cursor: pointer;">
                             <option value="">Tất cả cảm xúc</option>
                             <option value="POSITIVE">Tích cực</option>
                             <option value="NEUTRAL">Trung tính</option>
@@ -573,8 +586,7 @@
                 </div>
             </div>
 
-            <div class="table-responsive feedback-table-viewport">
-                <table id="feedbackTable" class="table table-hover align-middle mb-0">
+            <table id="feedbackTable" class="table table-hover align-middle mb-0">
                     <thead>
                         <tr>
                             <th style="width: 4%; min-width: 48px;">ID</th>
@@ -831,7 +843,6 @@
                         </c:forEach>
                     </tbody>
                 </table>
-            </div>
         </div>
 
         <div class="mt-4 text-center text-muted small">
@@ -1021,7 +1032,7 @@
             const table = $('#feedbackTable').DataTable({
                 "order": [[ 0, "desc" ]],
                 "autoWidth": false,
-                "dom": '<"row align-items-center g-2 mb-3"<"col-sm-12 col-md-4"l><"col-sm-12 col-md-8 d-flex justify-content-md-end align-items-center gap-2 flex-nowrap"f>>rt<"row align-items-center mt-3"<"col-sm-12 col-md-5"i><"col-sm-12 col-md-7"p>>',
+                "dom": '<"feedback-toolbar-wrapper mb-3 px-1"<"row align-items-center g-2"<"col-sm-12 col-md-4"l><"col-sm-12 col-md-8 d-flex justify-content-md-end align-items-center gap-2 flex-nowrap"f>>><"table-responsive feedback-table-viewport"rt><"feedback-pagination-wrapper mt-3 px-1"<"row align-items-center"<"col-sm-12 col-md-5"i><"col-sm-12 col-md-7"p>>>',
                 "language": {
                     "lengthMenu": "Hiển thị _MENU_ dòng mỗi trang",
                     "zeroRecords": "Không tìm thấy đánh giá nào phù hợp",
@@ -1029,7 +1040,7 @@
                     "infoEmpty": "Không có dữ liệu",
                     "infoFiltered": "(lọc từ _MAX_ đánh giá)",
                     "search": "",
-                    "searchPlaceholder": "Tìm theo khách hàng, nội dung...",
+                    "searchPlaceholder": "Tìm khách hàng, nội dung...",
                     "paginate": {
                         "next": "Sau",
                         "previous": "Trước"
