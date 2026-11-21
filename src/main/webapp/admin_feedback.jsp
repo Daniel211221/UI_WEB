@@ -250,7 +250,7 @@
             border-color: #cbd5e1;
             font-size: 12.5px;
             padding: 4px 12px;
-            width: 210px;
+            width: 235px;
             margin-left: 0 !important;
             box-shadow: 0 1px 2px rgba(0,0,0,0.03);
         }
@@ -548,15 +548,19 @@
 
             <%-- CỤM BỘ LỌC CẢM XÚC ĐƯỢC CHÈN TRỰC TIẾP VÀO CẠNH Ô TÌM KIẾM DATATABLES --%>
             <div id="sentimentFilterSlot" class="d-none">
-                <div class="d-flex align-items-center gap-1.5 me-1">
-                    <label for="sentimentFilter" class="text-muted small text-nowrap mb-0" style="font-size: 12.5px;"><i class="bi bi-funnel me-1"></i>Cảm xúc:</label>
-                    <select id="sentimentFilter" class="form-select form-select-sm" style="width: 160px; font-size: 12.5px; height: 34px; border-radius: 8px; border-color: #cbd5e1; cursor: pointer;">
-                        <option value="">Tất cả cảm xúc</option>
-                        <option value="POSITIVE">Tích cực</option>
-                        <option value="NEUTRAL">Trung tính</option>
-                        <option value="NEGATIVE">Tiêu cực</option>
-                        <option value="PENDING">Chưa phân tích</option>
-                    </select>
+                <div class="d-flex align-items-center me-2">
+                    <div class="input-group input-group-sm" style="width: 180px;">
+                        <span class="input-group-text bg-white border-end-0 text-muted" style="border-radius: 8px 0 0 8px; border-color: #cbd5e1; height: 34px;">
+                            <i class="bi bi-funnel text-secondary" style="font-size: 12px;"></i>
+                        </span>
+                        <select id="sentimentFilter" class="form-select form-select-sm border-start-0 ps-1" style="border-radius: 0 8px 8px 0; border-color: #cbd5e1; font-size: 12.5px; height: 34px; cursor: pointer;">
+                            <option value="">Tất cả cảm xúc</option>
+                            <option value="POSITIVE">Tích cực</option>
+                            <option value="NEUTRAL">Trung tính</option>
+                            <option value="NEGATIVE">Tiêu cực</option>
+                            <option value="PENDING">Chưa phân tích</option>
+                        </select>
+                    </div>
                 </div>
             </div>
 
@@ -1007,14 +1011,15 @@
         $(document).ready(function() {
             const table = $('#feedbackTable').DataTable({
                 "order": [[ 0, "desc" ]],
-                "dom": '<"row align-items-center g-2 mb-3"<"col-sm-12 col-md-4"l><"col-sm-12 col-md-8 d-flex justify-content-md-end align-items-center flex-wrap gap-2"f>>rt<"row align-items-center mt-3"<"col-sm-12 col-md-5"i><"col-sm-12 col-md-7"p>>',
+                "dom": '<"row align-items-center g-2 mb-3"<"col-sm-12 col-md-4"l><"col-sm-12 col-md-8 d-flex justify-content-md-end align-items-center gap-2 flex-nowrap"f>>rt<"row align-items-center mt-3"<"col-sm-12 col-md-5"i><"col-sm-12 col-md-7"p>>',
                 "language": {
                     "lengthMenu": "Hiển thị _MENU_ dòng mỗi trang",
                     "zeroRecords": "Không tìm thấy đánh giá nào phù hợp",
                     "info": "Đang hiển thị _PAGE_ / _PAGES_ trang",
                     "infoEmpty": "Không có dữ liệu",
                     "infoFiltered": "(lọc từ _MAX_ đánh giá)",
-                    "search": "Tìm kiếm nhanh:",
+                    "search": "",
+                    "searchPlaceholder": "Tìm theo khách hàng, nội dung...",
                     "paginate": {
                         "next": "Sau",
                         "previous": "Trước"
@@ -1022,7 +1027,7 @@
                 },
                 "initComplete": function() {
                     const filterContent = $('#sentimentFilterSlot').children();
-                    $('#feedbackTable_filter').addClass('d-flex align-items-center justify-content-md-end gap-2 m-0 flex-wrap');
+                    $('#feedbackTable_filter').addClass('d-flex align-items-center justify-content-md-end gap-2 m-0 flex-nowrap');
                     $('#feedbackTable_filter').prepend(filterContent);
                 }
             });

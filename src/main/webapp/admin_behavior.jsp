@@ -357,12 +357,17 @@
                             <input type="text" id="sessionSearchInput" class="form-control border-start-0 ps-1" placeholder="Tìm theo phiên, tên khách..." style="border-radius: 0 8px 8px 0; border-color: #cbd5e1; font-size: 12.5px; height: 34px;">
                         </div>
                         <form method="get" action="${pageContext.request.contextPath}/admin/behavior" class="d-flex align-items-center m-0">
-                            <select name="prediction" class="form-select form-select-sm" onchange="this.form.submit()" style="width: 175px; border-radius: 8px; border-color: #cbd5e1; font-size: 12.5px; height: 34px; cursor: pointer;">
-                                <option value="ALL" ${predictionFilter == 'ALL' ? 'selected' : ''}>Tất cả nhãn</option>
-                                <option value="BROWSING" ${predictionFilter == 'BROWSING' ? 'selected' : ''}>Lướt xem</option>
-                                <option value="CART_NO_PURCHASE" ${predictionFilter == 'CART_NO_PURCHASE' ? 'selected' : ''}>Thêm giỏ chưa mua</option>
-                                <option value="PURCHASE" ${predictionFilter == 'PURCHASE' ? 'selected' : ''}>Xu hướng mua</option>
-                            </select>
+                            <div class="input-group input-group-sm" style="width: 185px;">
+                                <span class="input-group-text bg-white border-end-0 text-muted" style="border-radius: 8px 0 0 8px; border-color: #cbd5e1; height: 34px;">
+                                    <i class="bi bi-funnel text-secondary" style="font-size: 12px;"></i>
+                                </span>
+                                <select name="prediction" class="form-select form-select-sm border-start-0 ps-1" onchange="this.form.submit()" style="border-radius: 0 8px 8px 0; border-color: #cbd5e1; font-size: 12.5px; height: 34px; cursor: pointer;">
+                                    <option value="ALL" ${predictionFilter == 'ALL' ? 'selected' : ''}>Tất cả nhãn</option>
+                                    <option value="BROWSING" ${predictionFilter == 'BROWSING' ? 'selected' : ''}>Lướt xem</option>
+                                    <option value="CART_NO_PURCHASE" ${predictionFilter == 'CART_NO_PURCHASE' ? 'selected' : ''}>Thêm giỏ chưa mua</option>
+                                    <option value="PURCHASE" ${predictionFilter == 'PURCHASE' ? 'selected' : ''}>Xu hướng mua</option>
+                                </select>
+                            </div>
                         </form>
                     </div>
                 </div>
