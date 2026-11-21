@@ -216,6 +216,51 @@
             padding-top: 4px;
         }
 
+        /* DataTables Toolbar Styling: Cân đối thanh công cụ lọc và tìm kiếm */
+        .dataTables_wrapper .dataTables_length label {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12.5px;
+            color: #64748b;
+            margin-bottom: 0;
+        }
+        .dataTables_wrapper .dataTables_length select {
+            height: 34px;
+            border-radius: 8px;
+            border-color: #cbd5e1;
+            font-size: 12.5px;
+            padding: 4px 28px 4px 10px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+        }
+        .dataTables_wrapper .dataTables_filter {
+            margin-bottom: 0;
+        }
+        .dataTables_wrapper .dataTables_filter label {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12.5px;
+            color: #64748b;
+            margin-bottom: 0;
+        }
+        .dataTables_wrapper .dataTables_filter input {
+            height: 34px;
+            border-radius: 8px;
+            border-color: #cbd5e1;
+            font-size: 12.5px;
+            padding: 4px 12px;
+            width: 210px;
+            margin-left: 0 !important;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+        }
+        .dataTables_wrapper .dataTables_filter input:focus,
+        .dataTables_wrapper .dataTables_length select:focus,
+        #sentimentFilter:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+
         #feedbackTable thead th {
             position: sticky;
             top: 0;
@@ -491,14 +536,21 @@
 
         <%-- BẢNG DỮ LIỆU ĐÁNH GIÁ CHI TIẾT --%>
         <div class="panel p-4">
-            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 pb-3 mb-3 border-bottom sticky-filter-header">
-                <div class="d-flex align-items-center gap-2">
-                    <h6 class="fw-bold mb-0 text-dark">Danh sách đánh giá chi tiết</h6>
-                    <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle" style="font-size: 11px;">${total} đánh giá</span>
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 pb-3 mb-3 border-bottom">
+                <div>
+                    <div class="d-flex align-items-center gap-2">
+                        <h6 class="fw-bold mb-0 text-dark" style="font-size: 15px;">Danh sách đánh giá chi tiết</h6>
+                        <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle" style="font-size: 11px;">${total} đánh giá</span>
+                    </div>
+                    <small class="text-muted" style="font-size: 11.5px;">Theo dõi phản hồi khách hàng và phân tích cảm xúc tự động bằng Linear SVM</small>
                 </div>
-                <div class="d-flex align-items-center gap-2">
-                    <label for="sentimentFilter" class="text-muted small text-nowrap mb-0" style="font-size: 12.5px;"><i class="bi bi-funnel me-1"></i>Bộ lọc cảm xúc:</label>
-                    <select id="sentimentFilter" class="form-select form-select-sm" style="width: 175px; font-size: 12.5px; height: 34px; border-radius: 8px; border-color: #cbd5e1; cursor: pointer;">
+            </div>
+
+            <%-- CỤM BỘ LỌC CẢM XÚC ĐƯỢC CHÈN TRỰC TIẾP VÀO CẠNH Ô TÌM KIẾM DATATABLES --%>
+            <div id="sentimentFilterSlot" class="d-none">
+                <div class="d-flex align-items-center gap-1.5 me-1">
+                    <label for="sentimentFilter" class="text-muted small text-nowrap mb-0" style="font-size: 12.5px;"><i class="bi bi-funnel me-1"></i>Cảm xúc:</label>
+                    <select id="sentimentFilter" class="form-select form-select-sm" style="width: 160px; font-size: 12.5px; height: 34px; border-radius: 8px; border-color: #cbd5e1; cursor: pointer;">
                         <option value="">Tất cả cảm xúc</option>
                         <option value="POSITIVE">Tích cực</option>
                         <option value="NEUTRAL">Trung tính</option>
@@ -955,6 +1007,7 @@
         $(document).ready(function() {
             const table = $('#feedbackTable').DataTable({
                 "order": [[ 0, "desc" ]],
+                "dom": '<"row align-items-center g-2 mb-3"<"col-sm-12 col-md-4"l><"col-sm-12 col-md-8 d-flex justify-content-md-end align-items-center flex-wrap gap-2"f>>rt<"row align-items-center mt-3"<"col-sm-12 col-md-5"i><"col-sm-12 col-md-7"p>>',
                 "language": {
                     "lengthMenu": "Hiển thị _MENU_ dòng mỗi trang",
                     "zeroRecords": "Không tìm thấy đánh giá nào phù hợp",
@@ -966,10 +1019,15 @@
                         "next": "Sau",
                         "previous": "Trước"
                     }
+                },
+                "initComplete": function() {
+                    const filterContent = $('#sentimentFilterSlot').children();
+                    $('#feedbackTable_filter').addClass('d-flex align-items-center justify-content-md-end gap-2 m-0 flex-wrap');
+                    $('#feedbackTable_filter').prepend(filterContent);
                 }
             });
 
-            $('#sentimentFilter').on('change', function() {
+            $(document).on('change', '#sentimentFilter', function() {
                 table.column(6).search(this.value).draw();
             });
         });
