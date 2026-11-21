@@ -38,24 +38,27 @@
         .sessions-table-viewport::-webkit-scrollbar-thumb:hover {
             background: #94a3b8;
         }
-        .session-table thead th {
+        /* CỐ ĐỊNH DUY NHẤT HÀNG 4 THẺ CHỈ SỐ KPI THEO YÊU CẦU */
+        .sticky-kpi-wrapper {
             position: sticky;
             top: 0;
-            z-index: 5;
+            z-index: 1020;
+            background: #f8fafc;
+            padding-top: 10px;
+            padding-bottom: 12px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #e2e8f0;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.03);
+        }
+
+        /* KHÔNG CỐ ĐỊNH TIÊU ĐỀ BẢNG HAY PHẦN TỬ PHÍA DƯỚI (CUỘN TỰ NHIÊN DƯỚI THANH KPI) */
+        .session-table thead th {
             background: #f8fafc;
             font-size: 12px;
             font-weight: 600;
             color: #475569;
             border-bottom: 2px solid #e2e8f0;
             padding: 10px 12px;
-            box-shadow: 0 1px 2px rgba(0,0,0,.05);
-        }
-        .sticky-session-header {
-            position: sticky;
-            top: 0;
-            z-index: 8;
-            background: #ffffff;
-            padding-top: 4px;
         }
         .session-filter-bar {
             flex-shrink: 0;
@@ -171,66 +174,68 @@
     </c:if>
 
     <c:if test="${behaviorSchemaReady}">
-        <%-- 4 THẺ CHỈ SỐ KPI TINH GỌN (EXECUTIVE METRIC CARDS) --%>
-        <div class="row g-3 mb-4">
-            <div class="col-md-6 col-xl-3">
-                <div class="card metric-card h-100">
-                    <div class="card-body p-3.5">
-                        <div class="d-flex justify-content-between align-items-start">
-                            <div>
-                                <div class="text-muted small fw-medium">Tổng phiên truy cập</div>
-                                <div class="fs-3 fw-bold text-dark mt-1">${summary.totalSessions}</div>
-                                <div class="text-muted" style="font-size: 11.5px;">Toàn bộ phiên ghi nhận</div>
+        <%-- CỐ ĐỊNH DUY NHẤT 4 THẺ CHỈ SỐ KPI TINH GỌN KHI CUỘN TRANG --%>
+        <div class="sticky-kpi-wrapper">
+            <div class="row g-3 mb-0">
+                <div class="col-md-6 col-xl-3">
+                    <div class="card metric-card h-100">
+                        <div class="card-body p-3.5">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <div class="text-muted small fw-medium">Tổng phiên truy cập</div>
+                                    <div class="fs-3 fw-bold text-dark mt-1">${summary.totalSessions}</div>
+                                    <div class="text-muted" style="font-size: 11.5px;">Toàn bộ phiên ghi nhận</div>
+                                </div>
+                                <span class="metric-icon bg-primary-subtle text-primary"><i class="bi bi-collection"></i></span>
                             </div>
-                            <span class="metric-icon bg-primary-subtle text-primary"><i class="bi bi-collection"></i></span>
                         </div>
                     </div>
                 </div>
-            </div>
-            <div class="col-md-6 col-xl-3">
-                <div class="card metric-card h-100">
-                    <div class="card-body p-3.5">
-                        <div class="d-flex justify-content-between align-items-start">
-                            <div>
-                                <div class="text-muted small fw-medium">Lướt xem (Browsing)</div>
-                                <div class="fs-3 fw-bold text-primary mt-1">${summary.browsingPredictions}</div>
-                                <div class="text-muted" style="font-size: 11.5px;">
-                                    <strong class="text-primary">${summary.totalSessions > 0 ? String.format("%.1f", (summary.browsingPredictions * 100.0) / summary.totalSessions) : 0}%</strong> tổng số phiên
+                <div class="col-md-6 col-xl-3">
+                    <div class="card metric-card h-100">
+                        <div class="card-body p-3.5">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <div class="text-muted small fw-medium">Lướt xem (Browsing)</div>
+                                    <div class="fs-3 fw-bold text-primary mt-1">${summary.browsingPredictions}</div>
+                                    <div class="text-muted" style="font-size: 11.5px;">
+                                        <strong class="text-primary">${summary.totalSessions > 0 ? String.format("%.1f", (summary.browsingPredictions * 100.0) / summary.totalSessions) : 0}%</strong> tổng số phiên
+                                    </div>
                                 </div>
+                                <span class="metric-icon bg-info-subtle text-info"><i class="bi bi-eye"></i></span>
                             </div>
-                            <span class="metric-icon bg-info-subtle text-info"><i class="bi bi-eye"></i></span>
                         </div>
                     </div>
                 </div>
-            </div>
-            <div class="col-md-6 col-xl-3">
-                <div class="card metric-card h-100">
-                    <div class="card-body p-3.5">
-                        <div class="d-flex justify-content-between align-items-start">
-                            <div>
-                                <div class="text-muted small fw-medium">Bỏ giỏ (Cart No Purchase)</div>
-                                <div class="fs-3 fw-bold text-warning mt-1">${summary.cartNoPurchasePredictions}</div>
-                                <div class="text-muted" style="font-size: 11.5px;">
-                                    <strong class="text-warning">${summary.totalSessions > 0 ? String.format("%.1f", (summary.cartNoPurchasePredictions * 100.0) / summary.totalSessions) : 0}%</strong> tổng số phiên
+                <div class="col-md-6 col-xl-3">
+                    <div class="card metric-card h-100">
+                        <div class="card-body p-3.5">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <div class="text-muted small fw-medium">Bỏ giỏ (Cart No Purchase)</div>
+                                    <div class="fs-3 fw-bold text-warning mt-1">${summary.cartNoPurchasePredictions}</div>
+                                    <div class="text-muted" style="font-size: 11.5px;">
+                                        <strong class="text-warning">${summary.totalSessions > 0 ? String.format("%.1f", (summary.cartNoPurchasePredictions * 100.0) / summary.totalSessions) : 0}%</strong> tổng số phiên
+                                    </div>
                                 </div>
+                                <span class="metric-icon bg-warning-subtle text-warning"><i class="bi bi-cart-x"></i></span>
                             </div>
-                            <span class="metric-icon bg-warning-subtle text-warning"><i class="bi bi-cart-x"></i></span>
                         </div>
                     </div>
                 </div>
-            </div>
-            <div class="col-md-6 col-xl-3">
-                <div class="card metric-card h-100">
-                    <div class="card-body p-3.5">
-                        <div class="d-flex justify-content-between align-items-start">
-                            <div>
-                                <div class="text-muted small fw-medium">Xu hướng mua (Purchase)</div>
-                                <div class="fs-3 fw-bold text-success mt-1">${summary.purchasePredictions}</div>
-                                <div class="text-muted" style="font-size: 11.5px;">
-                                    <strong class="text-success">${summary.totalSessions > 0 ? String.format("%.1f", (summary.purchasePredictions * 100.0) / summary.totalSessions) : 0}%</strong> tổng số phiên
+                <div class="col-md-6 col-xl-3">
+                    <div class="card metric-card h-100">
+                        <div class="card-body p-3.5">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <div class="text-muted small fw-medium">Xu hướng mua (Purchase)</div>
+                                    <div class="fs-3 fw-bold text-success mt-1">${summary.purchasePredictions}</div>
+                                    <div class="text-muted" style="font-size: 11.5px;">
+                                        <strong class="text-success">${summary.totalSessions > 0 ? String.format("%.1f", (summary.purchasePredictions * 100.0) / summary.totalSessions) : 0}%</strong> tổng số phiên
+                                    </div>
                                 </div>
+                                <span class="metric-icon bg-success-subtle text-success"><i class="bi bi-bag-check"></i></span>
                             </div>
-                            <span class="metric-icon bg-success-subtle text-success"><i class="bi bi-bag-check"></i></span>
                         </div>
                     </div>
                 </div>
@@ -343,7 +348,7 @@
 
         <%-- BẢNG DANH SÁCH PHIÊN HIỆN ĐẠI (MODERN SESSIONS TABLE) --%>
         <div class="card panel mb-4">
-            <div class="card-header bg-white border-0 pt-3.5 px-3.5 pb-2 sticky-session-header">
+            <div class="card-header bg-white border-0 pt-3.5 px-3.5 pb-2">
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
                     <div>
                         <h6 class="fw-bold mb-0 text-dark" style="font-size: 15px;">Danh sách phiên truy cập</h6>
