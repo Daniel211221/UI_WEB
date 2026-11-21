@@ -108,11 +108,11 @@
         .session-detail-modal .timeline { max-height: 65vh; overflow-y: auto; padding-right: 6px; }
         .session-detail-modal .prediction-history { max-height: 65vh; overflow-y: auto; padding-right: 6px; }
         body.modal-open { padding-right: 0 !important; }
-        .badge-browsing { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; font-weight: 500; font-size: 11.5px; padding: 3px 8px; border-radius: 6px; }
-        .badge-cart { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; font-weight: 500; font-size: 11.5px; padding: 3px 8px; border-radius: 6px; }
-        .badge-purchase { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; font-weight: 500; font-size: 11.5px; padding: 3px 8px; border-radius: 6px; }
-        .badge-unknown { background: #f8fafc; color: #64748b; border: 1px solid #e2e8f0; font-weight: 500; font-size: 11.5px; padding: 3px 8px; border-radius: 6px; }
-        .badge-source { font-family: SFMono-Regular, Consolas, Menlo, monospace; font-size: 10.5px; padding: 2px 7px; border-radius: 4px; font-weight: 600; display: inline-flex; align-items: center; }
+        .badge-browsing { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; font-weight: 500; font-size: 11.5px; padding: 3px 8px; border-radius: 6px; white-space: nowrap; }
+        .badge-cart { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; font-weight: 500; font-size: 11.5px; padding: 3px 8px; border-radius: 6px; white-space: nowrap; }
+        .badge-purchase { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; font-weight: 500; font-size: 11.5px; padding: 3px 8px; border-radius: 6px; white-space: nowrap; }
+        .badge-unknown { background: #f8fafc; color: #64748b; border: 1px solid #e2e8f0; font-weight: 500; font-size: 11.5px; padding: 3px 8px; border-radius: 6px; white-space: nowrap; }
+        .badge-source { font-family: SFMono-Regular, Consolas, Menlo, monospace; font-size: 10.5px; padding: 2px 7px; border-radius: 4px; font-weight: 600; display: inline-flex; align-items: center; white-space: nowrap; }
         .badge-source.python { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
         .badge-source.jvm { background: #f8fafc; color: #64748b; border: 1px solid #e2e8f0; }
         .badge-source.fallback { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
@@ -376,18 +376,18 @@
                 <div class="sessions-table-viewport" id="sessionsTableViewport" tabindex="0" aria-label="Danh sách phiên có thể cuộn độc lập">
                     <table class="table table-hover session-table align-middle mb-0">
                         <thead>
-                        <tr>
-                            <th>Phiên</th>
-                            <th>Khách hàng</th>
-                            <th class="text-center">Xem</th>
-                            <th class="text-center">Giỏ</th>
-                            <th class="text-center">Xóa</th>
-                            <th>Dự đoán SVM</th>
-                            <th>Nguồn</th>
-                            <th>Thực tế</th>
-                            <th>So khớp</th>
-                            <th>Hoạt động cuối</th>
-                            <th class="text-end">Thao tác</th>
+                        <tr class="text-nowrap">
+                            <th style="min-width: 60px;">Phiên</th>
+                            <th style="min-width: 140px;">Khách hàng</th>
+                            <th class="text-center" style="min-width: 50px;">Xem</th>
+                            <th class="text-center" style="min-width: 50px;">Giỏ</th>
+                            <th class="text-center" style="min-width: 50px;">Xóa</th>
+                            <th style="min-width: 120px;">Dự đoán SVM</th>
+                            <th style="min-width: 80px;">Nguồn</th>
+                            <th style="min-width: 100px;">Thực tế</th>
+                            <th style="min-width: 90px;">So khớp</th>
+                            <th style="min-width: 120px;">Hoạt động cuối</th>
+                            <th class="text-end" style="min-width: 80px;">Thao tác</th>
                         </tr>
                         </thead>
                         <tbody>

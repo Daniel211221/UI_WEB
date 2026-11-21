@@ -79,11 +79,12 @@
         .badge-sentiment {
             font-weight: 500;
             font-size: 11.5px;
-            padding: 3px 8px;
+            padding: 3.5px 9px;
             border-radius: 6px;
             display: inline-flex;
             align-items: center;
             line-height: 1.3;
+            white-space: nowrap; /* Tuyệt đối không để vỡ chữ xuống dòng (vd: Trung / tính) */
         }
         .badge-sentiment.positive {
             background: #ecfdf5;
@@ -123,6 +124,7 @@
             transition: all 0.15s ease-in-out;
             cursor: pointer;
             box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+            flex-shrink: 0;
         }
         .btn-edit-badge:hover {
             background-color: #f1f5f9;
@@ -140,6 +142,7 @@
             font-weight: 600;
             display: inline-flex;
             align-items: center;
+            white-space: nowrap;
         }
         .badge-source.python {
             background: #eff6ff;
@@ -161,6 +164,7 @@
             font-size: 10px;
             padding: 2px 6px;
             border-radius: 4px;
+            white-space: nowrap;
         }
         .badge-not-purchased {
             background: #f8fafc;
@@ -170,6 +174,7 @@
             font-size: 10px;
             padding: 2px 6px;
             border-radius: 4px;
+            white-space: nowrap;
         }
 
         /* Sao đánh giá */
@@ -568,15 +573,15 @@
                 <table id="feedbackTable" class="table table-hover align-middle mb-0">
                     <thead>
                         <tr>
-                            <th style="width: 4%;">ID</th>
-                            <th style="width: 15%;">Khách hàng</th>
-                            <th style="width: 6%;">Sản phẩm</th>
-                            <th style="width: 11%;">Đánh giá</th>
-                            <th style="width: 34%;">Nội dung bình luận</th>
-                            <th style="width: 10%;">Ngày tạo</th>
-                            <th style="width: 10%;">Cảm xúc SVM</th>
-                            <th style="width: 5%;">Trạng thái</th>
-                            <th style="width: 5%; text-align: center;">Thao tác</th>
+                            <th style="width: 4%; min-width: 48px;">ID</th>
+                            <th style="width: 13%; min-width: 125px;">Khách hàng</th>
+                            <th style="width: 6%; min-width: 65px;">Sản phẩm</th>
+                            <th style="width: 9%; min-width: 90px;">Đánh giá</th>
+                            <th style="width: 25%; min-width: 180px;">Nội dung bình luận</th>
+                            <th style="width: 9%; min-width: 105px;">Ngày tạo</th>
+                            <th style="width: 19%; min-width: 165px;">Cảm xúc SVM</th>
+                            <th style="width: 6%; min-width: 75px;">Trạng thái</th>
+                            <th style="width: 9%; min-width: 95px; text-align: center;">Thao tác</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -640,9 +645,9 @@
                                     </c:if>
                                 </td>
 
-                                <%-- Nội dung bình luận: Rộng rãi, dễ đọc --%>
+                                <%-- Nội dung bình luận: Cho phép xuống dòng linh hoạt --%>
                                 <td>
-                                    <div class="text-dark text-wrap" style="line-height: 1.45; font-size: 13px;">
+                                    <div class="text-dark" style="line-height: 1.45; font-size: 13px; word-break: break-word; overflow-wrap: anywhere;">
                                         ${fb.comment}
                                     </div>
                                     <c:if test="${fb.edit_count > 0}">
@@ -663,18 +668,18 @@
                                 </td>
 
                                 <%-- Ngày tạo --%>
-                                <td>
-                                    <span class="text-muted" style="font-size: 12px;">
+                                <td class="text-nowrap">
+                                    <span class="text-muted" style="font-size: 11.5px;">
                                         <fmt:formatDate value="${fb.created_at}" pattern="dd/MM/yyyy HH:mm"/>
                                     </span>
                                 </td>
 
-                                <%-- Cảm xúc SVM: Tối giản, không icon thừa, thông số nhẹ nhàng --%>
-                                <td>
+                                <%-- Cảm xúc SVM: Không gian rộng rãi, không bị đùn hay vỡ nhãn --%>
+                                <td class="text-nowrap">
                                     <c:choose>
                                         <c:when test="${empty fb.analysis}">
                                             <span class="d-none">PENDING</span>
-                                            <div class="d-inline-flex align-items-center" style="gap: 6px;">
+                                            <div class="d-inline-flex align-items-center flex-nowrap" style="gap: 6px;">
                                                 <span class="badge-sentiment pending">Chưa phân tích</span>
                                                 <form action="${pageContext.request.contextPath}/admin/feedback-action" method="post" class="d-inline m-0">
                                                     <input type="hidden" name="action" value="reanalyzeOne">
@@ -690,7 +695,7 @@
                                             <span class="d-none">${fb.analysis.effectiveLabel}</span>
 
                                             <%-- Nhãn cảm xúc + Nút bút chì cân đối chuẩn tỉ lệ --%>
-                                            <div class="d-inline-flex align-items-center" style="gap: 6px;">
+                                            <div class="d-inline-flex align-items-center flex-nowrap" style="gap: 6px;">
                                                 <c:choose>
                                                     <c:when test="${fb.analysis.effectiveLabel == 'POSITIVE'}">
                                                         <span class="badge-sentiment positive">Tích cực</span>
@@ -748,19 +753,19 @@
                                             </div>
 
                                             <%-- Thông số biên và nguồn AI gọn nhẹ --%>
-                                            <div class="text-muted mt-0.5" style="font-size: 11px;">
+                                            <div class="text-muted mt-0.5 text-nowrap" style="font-size: 11px;">
                                                 Biên: <fmt:formatNumber value="${fb.analysis.decisionMargin}" pattern="0.000"/>
                                                 <span class="text-secondary opacity-75">· ${fb.analysis.inferenceSource == 'PYTHON_API' ? 'Python' : 'JVM'}</span>
                                             </div>
 
                                             <%-- Trạng thái phụ (chỉ hiện khi có) --%>
                                             <c:if test="${fb.analysis.overridden || fb.analysis.needsAttention}">
-                                                <div class="d-flex align-items-center gap-1.5 mt-0.5">
+                                                <div class="d-flex align-items-center gap-1.5 mt-0.5 flex-nowrap">
                                                     <c:if test="${fb.analysis.overridden}">
-                                                        <span class="text-primary" style="font-size: 10px; font-weight: 500;" title="Nhãn do quản trị viên điều chỉnh thủ công">• Đã sửa</span>
+                                                        <span class="text-primary text-nowrap" style="font-size: 10px; font-weight: 500;" title="Nhãn do quản trị viên điều chỉnh thủ công">• Đã sửa</span>
                                                     </c:if>
                                                     <c:if test="${fb.analysis.needsAttention}">
-                                                        <span class="text-danger" style="font-size: 10px; font-weight: 500;" title="Đánh giá tiêu cực: Cần đội ngũ CSKH liên hệ hỗ trợ hoặc bấm nút Phản hồi để hoàn tất xử lý">• Cần CSKH</span>
+                                                        <span class="text-danger text-nowrap" style="font-size: 10px; font-weight: 500;" title="Đánh giá tiêu cực: Cần đội ngũ CSKH liên hệ hỗ trợ hoặc bấm nút Phản hồi để hoàn tất xử lý">• Cần CSKH</span>
                                                     </c:if>
                                                 </div>
                                             </c:if>
@@ -769,15 +774,15 @@
                                 </td>
 
                                 <%-- Trạng thái: Thuần text nhã nhặn, bỏ icon con mắt --%>
-                                <td>
+                                <td class="text-nowrap">
                                     <c:choose>
                                         <c:when test="${fb.status_fb == '1'}">
-                                            <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1" style="font-size: 11px;">
+                                            <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1 text-nowrap" style="font-size: 11px;">
                                                 Hiển thị
                                             </span>
                                         </c:when>
                                         <c:otherwise>
-                                            <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle px-2 py-1" style="font-size: 11px;">
+                                            <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle px-2 py-1 text-nowrap" style="font-size: 11px;">
                                                 Đang ẩn
                                             </span>
                                         </c:otherwise>
@@ -785,7 +790,7 @@
                                 </td>
 
                                 <%-- Thao tác: Nhóm nút Segmented Pill hiện đại --%>
-                                <td>
+                                <td class="text-center text-nowrap">
                                     <div class="d-flex justify-content-center">
                                         <div class="action-btn-group">
                                             <button type="button" class="action-btn btn-reply" title="Phản hồi ý kiến"
@@ -1011,6 +1016,7 @@
         $(document).ready(function() {
             const table = $('#feedbackTable').DataTable({
                 "order": [[ 0, "desc" ]],
+                "autoWidth": false,
                 "dom": '<"row align-items-center g-2 mb-3"<"col-sm-12 col-md-4"l><"col-sm-12 col-md-8 d-flex justify-content-md-end align-items-center gap-2 flex-nowrap"f>>rt<"row align-items-center mt-3"<"col-sm-12 col-md-5"i><"col-sm-12 col-md-7"p>>',
                 "language": {
                     "lengthMenu": "Hiển thị _MENU_ dòng mỗi trang",
