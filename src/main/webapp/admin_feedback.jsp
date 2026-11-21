@@ -497,8 +497,8 @@
                     <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle" style="font-size: 11px;">${total} đánh giá</span>
                 </div>
                 <div class="d-flex align-items-center gap-2">
-                    <label for="sentimentFilter" class="text-muted small text-nowrap mb-0" style="font-size: 12px;">Bộ lọc cảm xúc:</label>
-                    <select id="sentimentFilter" class="form-select form-select-sm" style="width: 160px; font-size: 12px; border-radius: 6px;">
+                    <label for="sentimentFilter" class="text-muted small text-nowrap mb-0" style="font-size: 12.5px;"><i class="bi bi-funnel me-1"></i>Bộ lọc cảm xúc:</label>
+                    <select id="sentimentFilter" class="form-select form-select-sm" style="width: 175px; font-size: 12.5px; height: 34px; border-radius: 8px; border-color: #cbd5e1; cursor: pointer;">
                         <option value="">Tất cả cảm xúc</option>
                         <option value="POSITIVE">Tích cực</option>
                         <option value="NEUTRAL">Trung tính</option>

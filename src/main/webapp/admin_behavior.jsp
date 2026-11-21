@@ -57,6 +57,35 @@
             background: #ffffff;
             padding-top: 4px;
         }
+        .session-filter-bar {
+            flex-shrink: 0;
+        }
+        .session-filter-bar .input-group-text,
+        .session-filter-bar .form-control,
+        .session-filter-bar .form-select {
+            border-color: #cbd5e1;
+            font-size: 12.5px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+        }
+        .session-filter-bar .form-control:focus,
+        .session-filter-bar .form-select:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+        @media (max-width: 768px) {
+            .session-filter-bar {
+                width: 100%;
+                justify-content: flex-start;
+                margin-top: 6px;
+            }
+            .session-filter-bar .session-search-box {
+                flex: 1 1 auto;
+                min-width: 0;
+            }
+            .session-filter-bar .form-select {
+                width: 140px !important;
+            }
+        }
         .session-detail-modal .timeline::-webkit-scrollbar,
         .session-detail-modal .prediction-history::-webkit-scrollbar {
             width: 5px;
@@ -320,13 +349,15 @@
                         <h6 class="fw-bold mb-0 text-dark" style="font-size: 15px;">Danh sách phiên truy cập</h6>
                         <small class="text-muted" style="font-size: 11.5px;">Theo dõi thời gian thực hành vi từng phiên khách hàng</small>
                     </div>
-                    <div class="d-flex align-items-center gap-2 flex-wrap">
-                        <div class="input-group input-group-sm" style="max-width: 220px;">
-                            <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-search"></i></span>
-                            <input type="text" id="sessionSearchInput" class="form-control border-start-0 ps-0" placeholder="Tìm theo phiên, tên khách...">
+                    <div class="d-flex align-items-center gap-2 flex-nowrap session-filter-bar">
+                        <div class="input-group input-group-sm session-search-box" style="width: 235px;">
+                            <span class="input-group-text bg-white border-end-0 text-muted" style="border-radius: 8px 0 0 8px; border-color: #cbd5e1; height: 34px;">
+                                <i class="bi bi-search text-secondary" style="font-size: 12px;"></i>
+                            </span>
+                            <input type="text" id="sessionSearchInput" class="form-control border-start-0 ps-1" placeholder="Tìm theo phiên, tên khách..." style="border-radius: 0 8px 8px 0; border-color: #cbd5e1; font-size: 12.5px; height: 34px;">
                         </div>
-                        <form method="get" action="${pageContext.request.contextPath}/admin/behavior" class="d-flex gap-2 m-0">
-                            <select name="prediction" class="form-select form-select-sm" onchange="this.form.submit()">
+                        <form method="get" action="${pageContext.request.contextPath}/admin/behavior" class="d-flex align-items-center m-0">
+                            <select name="prediction" class="form-select form-select-sm" onchange="this.form.submit()" style="width: 175px; border-radius: 8px; border-color: #cbd5e1; font-size: 12.5px; height: 34px; cursor: pointer;">
                                 <option value="ALL" ${predictionFilter == 'ALL' ? 'selected' : ''}>Tất cả nhãn</option>
                                 <option value="BROWSING" ${predictionFilter == 'BROWSING' ? 'selected' : ''}>Lướt xem</option>
                                 <option value="CART_NO_PURCHASE" ${predictionFilter == 'CART_NO_PURCHASE' ? 'selected' : ''}>Thêm giỏ chưa mua</option>
