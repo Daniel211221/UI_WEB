@@ -213,12 +213,17 @@
             background: #94a3b8;
         }
 
-        .sticky-filter-header {
+        /* CỐ ĐỊNH DUY NHẤT HÀNG 5 THẺ CHỈ SỐ KPI THEO YÊU CẦU */
+        .sticky-kpi-wrapper {
             position: sticky;
             top: 0;
-            z-index: 10;
-            background: #ffffff;
-            padding-top: 4px;
+            z-index: 1020;
+            background: #f8fafc;
+            padding-top: 10px;
+            padding-bottom: 12px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #e2e8f0;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.03);
         }
 
         /* DataTables Toolbar Styling: Cân đối thanh công cụ lọc và tìm kiếm */
@@ -266,10 +271,8 @@
             box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
         }
 
+        /* KHÔNG CỐ ĐỊNH BẢNG HAY PHẦN TỬ PHÍA DƯỚI (CUỘN TỰ NHIÊN DƯỚI THANH KPI) */
         #feedbackTable thead th {
-            position: sticky;
-            top: 0;
-            z-index: 5;
             background: #f8fafc;
             font-size: 12px;
             font-weight: 600;
@@ -277,7 +280,6 @@
             border-bottom: 2px solid #e2e8f0;
             padding: 10px 12px;
             vertical-align: middle;
-            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
         }
         #feedbackTable tbody td {
             padding: 10px 12px;
@@ -424,94 +426,96 @@
             </c:if>
         </c:forEach>
 
-        <%-- 5 THẺ CHỈ SỐ KPI ĐIỀU HÀNH (ĐỒNG NHẤT ĐỊNH DẠNG %) --%>
-        <div class="row row-cols-2 row-cols-md-3 row-cols-xl-5 g-3 mb-4">
-            <%-- Thẻ 1: Tổng đánh giá --%>
-            <div class="col">
-                <div class="card metric-card h-100 p-3">
-                    <div class="d-flex justify-content-between align-items-start">
-                        <div>
-                            <div class="text-muted small fw-medium">Tổng đánh giá</div>
-                            <h3 class="fw-bold text-dark mt-1 mb-0">${total}</h3>
-                            <div class="text-muted mt-1" style="font-size: 11.5px;">100% cơ sở dữ liệu</div>
-                        </div>
-                        <div class="metric-icon" style="background: #eff6ff; color: #2563eb;">
-                            <i class="bi bi-chat-left-text fs-5"></i>
+        <%-- CỐ ĐỊNH DUY NHẤT 5 THẺ CHỈ SỐ KPI ĐIỀU HÀNH KHI CUỘN TRANG --%>
+        <div class="sticky-kpi-wrapper">
+            <div class="row row-cols-2 row-cols-md-3 row-cols-xl-5 g-3 mb-0">
+                <%-- Thẻ 1: Tổng đánh giá --%>
+                <div class="col">
+                    <div class="card metric-card h-100 p-3">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <div class="text-muted small fw-medium">Tổng đánh giá</div>
+                                <h3 class="fw-bold text-dark mt-1 mb-0">${total}</h3>
+                                <div class="text-muted mt-1" style="font-size: 11.5px;">100% cơ sở dữ liệu</div>
+                            </div>
+                            <div class="metric-icon" style="background: #eff6ff; color: #2563eb;">
+                                <i class="bi bi-chat-left-text fs-5"></i>
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
 
-            <%-- Thẻ 2: Tích cực --%>
-            <div class="col">
-                <div class="card metric-card h-100 p-3">
-                    <div class="d-flex justify-content-between align-items-start">
-                        <div>
-                            <div class="text-muted small fw-medium">Tích cực</div>
-                            <h3 class="fw-bold text-dark mt-1 mb-0">${positive}</h3>
-                            <div class="text-success mt-1 fw-medium" style="font-size: 11.5px;">
-                                ${total > 0 ? String.format('%.1f', positive * 100.0 / total) : '0.0'}% tổng số
+                <%-- Thẻ 2: Tích cực --%>
+                <div class="col">
+                    <div class="card metric-card h-100 p-3">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <div class="text-muted small fw-medium">Tích cực</div>
+                                <h3 class="fw-bold text-dark mt-1 mb-0">${positive}</h3>
+                                <div class="text-success mt-1 fw-medium" style="font-size: 11.5px;">
+                                    ${total > 0 ? String.format('%.1f', positive * 100.0 / total) : '0.0'}% tổng số
+                                </div>
                             </div>
-                        </div>
-                        <div class="metric-icon" style="background: #ecfdf5; color: #059669;">
-                            <i class="bi bi-emoji-smile fs-5"></i>
+                            <div class="metric-icon" style="background: #ecfdf5; color: #059669;">
+                                <i class="bi bi-emoji-smile fs-5"></i>
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
 
-            <%-- Thẻ 3: Trung tính --%>
-            <div class="col">
-                <div class="card metric-card h-100 p-3">
-                    <div class="d-flex justify-content-between align-items-start">
-                        <div>
-                            <div class="text-muted small fw-medium">Trung tính</div>
-                            <h3 class="fw-bold text-dark mt-1 mb-0">${neutral}</h3>
-                            <div class="text-warning mt-1 fw-medium" style="font-size: 11.5px;">
-                                ${total > 0 ? String.format('%.1f', neutral * 100.0 / total) : '0.0'}% tổng số
+                <%-- Thẻ 3: Trung tính --%>
+                <div class="col">
+                    <div class="card metric-card h-100 p-3">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <div class="text-muted small fw-medium">Trung tính</div>
+                                <h3 class="fw-bold text-dark mt-1 mb-0">${neutral}</h3>
+                                <div class="text-warning mt-1 fw-medium" style="font-size: 11.5px;">
+                                    ${total > 0 ? String.format('%.1f', neutral * 100.0 / total) : '0.0'}% tổng số
+                                </div>
                             </div>
-                        </div>
-                        <div class="metric-icon" style="background: #fffbeb; color: #d97706;">
-                            <i class="bi bi-dash-circle fs-5"></i>
+                            <div class="metric-icon" style="background: #fffbeb; color: #d97706;">
+                                <i class="bi bi-dash-circle fs-5"></i>
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
 
-            <%-- Thẻ 4: Tiêu cực --%>
-            <div class="col">
-                <div class="card metric-card h-100 p-3">
-                    <div class="d-flex justify-content-between align-items-start">
-                        <div>
-                            <div class="text-muted small fw-medium">Tiêu cực</div>
-                            <h3 class="fw-bold text-dark mt-1 mb-0">${negative}</h3>
-                            <div class="text-danger mt-1 fw-medium" style="font-size: 11.5px;">
-                                ${total > 0 ? String.format('%.1f', negative * 100.0 / total) : '0.0'}% tổng số
+                <%-- Thẻ 4: Tiêu cực --%>
+                <div class="col">
+                    <div class="card metric-card h-100 p-3">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <div class="text-muted small fw-medium">Tiêu cực</div>
+                                <h3 class="fw-bold text-dark mt-1 mb-0">${negative}</h3>
+                                <div class="text-danger mt-1 fw-medium" style="font-size: 11.5px;">
+                                    ${total > 0 ? String.format('%.1f', negative * 100.0 / total) : '0.0'}% tổng số
+                                </div>
                             </div>
-                        </div>
-                        <div class="metric-icon" style="background: #fef2f2; color: #dc2626;">
-                            <i class="bi bi-emoji-frown fs-5"></i>
+                            <div class="metric-icon" style="background: #fef2f2; color: #dc2626;">
+                                <i class="bi bi-emoji-frown fs-5"></i>
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
 
-            <%-- Thẻ 5: Cần xử lý / phản hồi --%>
-            <div class="col">
-                <div class="card metric-card h-100 p-3">
-                    <div class="d-flex justify-content-between align-items-start">
-                        <div>
-                            <div class="text-muted small fw-medium">Cần phản hồi</div>
-                            <h3 class="fw-bold text-dark mt-1 mb-0">${attention}</h3>
-                            <div class="text-muted mt-1" style="font-size: 11.5px;">
-                                <c:choose>
-                                    <c:when test="${pending > 0}">${pending} chưa phân tích</c:when>
-                                    <c:otherwise>Cần CSKH chăm sóc</c:otherwise>
-                                </c:choose>
+                <%-- Thẻ 5: Cần xử lý / phản hồi --%>
+                <div class="col">
+                    <div class="card metric-card h-100 p-3">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <div class="text-muted small fw-medium">Cần phản hồi</div>
+                                <h3 class="fw-bold text-dark mt-1 mb-0">${attention}</h3>
+                                <div class="text-muted mt-1" style="font-size: 11.5px;">
+                                    <c:choose>
+                                        <c:when test="${pending > 0}">${pending} chưa phân tích</c:when>
+                                        <c:otherwise>Cần CSKH chăm sóc</c:otherwise>
+                                    </c:choose>
+                                </div>
                             </div>
-                        </div>
-                        <div class="metric-icon" style="background: #fff1f2; color: #e11d48;">
-                            <i class="bi bi-bell fs-5"></i>
+                            <div class="metric-icon" style="background: #fff1f2; color: #e11d48;">
+                                <i class="bi bi-bell fs-5"></i>
+                            </div>
                         </div>
                     </div>
                 </div>
