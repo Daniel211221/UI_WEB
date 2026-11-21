@@ -83,7 +83,7 @@
                 </div>
 
                 <div class="col-md-5">
-                    <div class="card p-4 shadow-sm border-0 sticky-top" style="top: 115px; z-index: 100;">
+                    <div class="card p-4 shadow-sm border-0 sticky-top" style="top: 92px; z-index: 100;">
                         <h4 class="text-blue fw-bold">Tóm tắt đơn hàng</h4>
                         <hr>
                         <c:forEach items="${checkoutItems}" var="i">

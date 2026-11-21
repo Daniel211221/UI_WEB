@@ -60,24 +60,47 @@
         background-color: #007bff !important;
         position: relative;
         z-index: 1032;
+        padding-top: 5px !important;
+        padding-bottom: 5px !important;
     }
     .category-bar {
-        background-color: #007bff !important;
+        background-color: #0070e8 !important;
         position: relative;
         z-index: 1031;
-        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15) !important;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1) !important;
+        border-top: 1px solid rgba(255, 255, 255, 0.12);
     }
 
-    /* KHUNG NỘI DUNG CHÍNH CỦA NAVBAR TRÊN (ĐÃ CHUYỂN SANG GRID ĐỂ CHIA 3 VÙNG) */
+    /* KHUNG NỘI DUNG CHÍNH CỦA NAVBAR TRÊN (FLEX CÂN ĐỐI 3 PHẦN) */
     @media (min-width: 992px) {
         .header-custom-container {
-            display: grid !important;
-            grid-template-columns: 1.5fr 2fr 1.5fr; /* Chia Header làm 3 cột tỉ lệ 25% - 50% - 25% */
+            display: flex !important;
             align-items: center;
+            justify-content: space-between;
+            gap: 20px;
             width: 100%;
             max-width: 1200px;
             margin: 0 auto;
             padding: 0 15px;
+        }
+
+        .header-brand-box {
+            flex: 0 0 auto;
+        }
+
+        .search-wrapper {
+            flex: 1 1 auto;
+            max-width: 520px !important;
+            margin: 0 auto !important;
+            position: relative !important;
+        }
+
+        .header-actions-box {
+            flex: 0 0 auto;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            justify-content: flex-end;
         }
     }
 
@@ -96,23 +119,21 @@
     }
 
     /* ===== CHỮ VÀ ICON TRÊN HEADER  ===== */
-    .nav-icon-text,
-    .category-root > a,
-    .user-nav-trigger span,
-    .user-nav-trigger i,
-    .cart-link-custom i {
-        font-size: 14px !important;
-        color: #e0e0e0 !important;
+    .nav-icon-text {
+        font-size: 13px !important;
+        font-weight: 500 !important;
+        color: #f1f5f9 !important;
         transition: all 0.2s;
     }
 
     /* ===== USER DROPDOWN ===== */
     .user-nav-dropdown { position: relative; display: inline-block; }
     .user-nav-trigger {
-        display: flex; align-items: center; padding: 6px 12px;
+        display: flex; align-items: center; padding: 4px 10px;
         cursor: pointer; transition: 0.2s;
         text-decoration: none;
         border-radius: 8px;
+        gap: 6px;
     }
 
     .user-nav-trigger:hover {
@@ -124,15 +145,15 @@
 
     /* Khung tròn icon tài khoản */
     .user-icon-circle {
-        width: 30px; height: 30px;
+        width: 28px; height: 28px;
         background-color: rgba(255, 255, 255, 0.15) !important;
         border-radius: 50%;
         display: flex; align-items: center; justify-content: center;
-        font-size: 0.95rem !important;
+        font-size: 0.88rem !important;
         border: 1px solid rgba(255, 255, 255, 0.25);
     }
     .user-icon-circle i {
-        color: #e0e0e0 !important;
+        color: #f1f5f9 !important;
     }
 
     /* ===== MENU TÀI KHOẢN  ===== */
@@ -161,20 +182,22 @@
 
     /* CHỈNH SỬA Ô TÌM KIẾM */
     .form-control.rounded-pill {
-        font-size: 14px !important;
-        height: 38px !important;
-        background-color: #fff !important;
-        color: #333 !important;
+        font-size: 13.5px !important;
+        height: 36px !important;
+        background-color: #ffffff !important;
+        color: #1e293b !important;
+        border: none !important;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.06) !important;
     }
-    .pe-5-custom { padding-right: 100px !important; }
+    .pe-5-custom { padding-right: 90px !important; }
 
     /* HIỆU ỨNG CHO NÚT TÌM KIẾM */
     .search-btn-custom {
-        display: flex; align-items: center; gap: 4px; font-size: 13px !important; height: 100%; padding: 0 15px;
+        display: flex; align-items: center; gap: 4px; font-size: 12.5px !important; height: 100%; padding: 0 14px;
         transition: all 0.2s ease-in-out;
     }
     .search-btn-custom i, .search-btn-custom span {
-        color: #757575 !important;
+        color: #64748b !important;
         transition: color 0.2s;
     }
     .search-btn-custom:hover {
@@ -187,33 +210,34 @@
     /* ===== MENU DANH MỤC ===== */
     .category-menu {
         display: flex;
-        justify-content: center; /* Đổi sang center để các cate gom sát lại giữa */
+        justify-content: center;
         align-items: center;
-        gap: 10px; /* Khoảng cách khít nhau giữa các danh mục (Laptop, Điện thoại...) */
+        gap: 4px;
         width: auto;
         margin: 0;
         padding: 0;
     }
 
     .category-root {
-        position: static !important; /* Trả về static để Mega Menu căn chuẩn giữa theo thanh bar */
+        position: static !important;
         text-align: center;
     }
 
     /* HIỆU ỨNG HOVER ĐỔI MÀU NỀN SÁNG */
     .category-root > a {
         display: block;
-        padding: 10px 16px; /* Khoảng đệm vừa vặn cho nút danh mục */
+        padding: 6px 14px;
         text-decoration: none;
         white-space: nowrap;
-        font-size: 14px !important;
+        font-size: 13px !important;
         font-weight: 500 !important;
+        color: #f1f5f9 !important;
         border-radius: 6px;
         transition: all 0.2s ease;
     }
 
     .category-root:hover > a {
-        background-color: rgba(255, 255, 255, 0.15); /* Nền sáng mờ quý phái */
+        background-color: rgba(255, 255, 255, 0.15);
         color: #ffffff !important;
     }
 
@@ -295,7 +319,7 @@
 
     /* ===== NÚT GIỎ HÀNG HOVER ===== */
     .cart-link-custom {
-        display: flex; align-items: center; gap: 8px; text-decoration: none; padding: 6px 12px; border-radius: 8px; transition: 0.2s;
+        display: flex; align-items: center; gap: 6px; text-decoration: none; padding: 4px 10px; border-radius: 8px; transition: 0.2s;
     }
     .cart-link-custom:hover {
         background-color: rgba(255, 255, 255, 0.15);
@@ -307,14 +331,14 @@
 
     /* ===== MOBILE RESPONSIVE ===== */
     @media (max-width: 991px) {
-        .header-custom-container, .category-custom-container { flex-wrap: wrap; padding-top: 8px; padding-bottom: 8px; }
-        .search-wrapper { order: 3; width: 100%; max-width: 100% !important; margin: 8px 0 0 0 !important; }
-        .pe-5-custom { padding-right: 90px !important; }
+        .header-custom-container, .category-custom-container { flex-wrap: wrap; padding-top: 6px; padding-bottom: 6px; }
+        .search-wrapper { order: 3; width: 100%; max-width: 100% !important; margin: 6px 0 0 0 !important; }
+        .pe-5-custom { padding-right: 80px !important; }
         .nav-icon-text { display: none !important; }
         .category-bar { padding: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
         .category-bar::-webkit-scrollbar { display: none; }
-        .category-menu { justify-content: flex-start; padding: 0 15px; gap: 5px; }
-        .category-root > a { padding: 10px 10px; font-size: 13px !important; }
+        .category-menu { justify-content: flex-start; padding: 0 15px; gap: 4px; }
+        .category-root > a { padding: 6px 10px; font-size: 12.5px !important; }
         .mega-menu-container { display: none !important; }
         .user-nav-trigger span, .user-nav-trigger i.bi-chevron-down { display: none; }
     }
@@ -323,13 +347,15 @@
     @media (min-width: 992px) {
         .search-wrapper {
             width: 100% !important;
-            max-width: 500px !important;
+            max-width: 520px !important;
             margin: 0 auto !important;
             position: relative !important;
         }
 
-        /* Đẩy cụm nút Tài khoản và Giỏ hàng dính sát về bên phải màn hình */
-        .header-custom-container .d-flex.gap-1 {
+        .header-actions-box {
+            display: flex;
+            align-items: center;
+            gap: 8px;
             justify-content: flex-end;
         }
     }
@@ -355,22 +381,22 @@
 </script>
 
 <header class="header-sticky-wrapper">
-<nav class="navbar navbar-expand-lg navbar-dark py-2">
+<nav class="navbar navbar-expand-lg navbar-dark py-1">
     <div class="header-custom-container">
 
-        <a class="navbar-brand d-flex align-items-center m-0" href="${pageContext.request.contextPath}/home">
+        <a class="navbar-brand header-brand-box d-flex align-items-center m-0" href="${pageContext.request.contextPath}/home">
             <img src="${pageContext.request.contextPath}/images/logo-2.png"
                  alt="Technomous Logo"
                  style="
-                    height: 38px;
+                    height: 32px;
                     width: auto;
                     border-radius: 4px;
                  ">
         </a>
 
         <div class="search-wrapper">
-            <form action="${pageContext.request.contextPath}/home" method="GET" class="d-flex position-relative">
-                <input type="text" name="txtSearch" value="${txtSearch}" class="form-control rounded-pill ps-4 pe-5-custom shadow-none" placeholder="Bạn tìm gì hôm nay...">
+            <form action="${pageContext.request.contextPath}/home" method="GET" class="d-flex position-relative m-0">
+                <input type="text" name="txtSearch" value="${txtSearch}" class="form-control rounded-pill ps-3.5 pe-5-custom shadow-none" placeholder="Bạn tìm gì hôm nay...">
 
                 <button type="submit" class="btn position-absolute end-0 top-50 translate-middle-y me-1 border-0 bg-transparent search-btn-custom">
                     <i class="bi bi-search"></i>
@@ -379,7 +405,7 @@
             </form>
         </div>
 
-        <div class="d-flex align-items-center gap-1 gap-md-2">
+        <div class="header-actions-box d-flex align-items-center gap-1 gap-md-2">
 
             <c:choose>
                 <c:when test="${not empty sessionScope.acc}">
@@ -441,9 +467,9 @@
             </c:choose>
 
             <a href="${pageContext.request.contextPath}/cart" class="cart-link-custom">
-                <div class="position-relative d-flex align-items-center justify-content-center" style="font-size: 1.3rem; width: 34px; height: 34px;">
+                <div class="position-relative d-flex align-items-center justify-content-center" style="font-size: 1.15rem; width: 30px; height: 30px;">
                     <i class="bi bi-cart3"></i>
-                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger cart-badge" style="font-size: 0.65rem; padding: 3px 6px;">
+                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger cart-badge" style="font-size: 0.65rem; padding: 2px 5px;">
                         ${not empty sessionScope.cartSize ? sessionScope.cartSize : 0}
                     </span>
                 </div>

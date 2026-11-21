@@ -178,7 +178,7 @@
                     </div>
 
                     <div class="col-md-4">
-                        <div class="card shadow-sm p-4 sticky-top border-0" style="top: 115px; z-index: 100;">
+                        <div class="card shadow-sm p-4 sticky-top border-0" style="top: 92px; z-index: 100;">
                             <h4 class="mb-3">Tóm tắt đơn hàng</h4>
                             <hr>
                             <div class="d-flex justify-content-between mb-2">
