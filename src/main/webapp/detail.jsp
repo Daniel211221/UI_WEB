@@ -179,26 +179,90 @@
         .sentiment-summary-card {
             background-color: #f8fafc;
             border: 1px solid #e2e8f0;
-            border-radius: 10px;
-            padding: 16px 18px;
+            border-radius: 12px;
+            padding: 20px 22px;
+            margin-bottom: 24px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+        }
+        .sentiment-summary-card .header-title {
+            font-size: 14.5px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+        .sentiment-summary-card .header-badge {
+            background: #ffffff;
+            color: #2563eb;
+            border: 1px solid #dbeafe;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 3px 9px;
+            border-radius: 9999px;
+            display: inline-flex;
+            align-items: center;
+        }
+        .sentiment-summary-card .satisfaction-pill {
+            background: #ecfdf5;
+            color: #059669;
+            border: 1px solid #a7f3d0;
+            font-size: 13px;
+            font-weight: 700;
+            padding: 4px 12px;
+            border-radius: 9999px;
+            display: inline-flex;
+            align-items: center;
+            white-space: nowrap;
         }
         .sentiment-progress-bar {
-            height: 6px;
-            border-radius: 3px;
+            height: 8px;
+            border-radius: 9999px;
             background-color: #e2e8f0;
             overflow: hidden;
             display: flex;
+            margin: 14px 0;
+            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05);
+        }
+        .sentiment-color-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+            flex-shrink: 0;
+        }
+        .sentiment-stats-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            font-size: 12.5px;
+            color: #64748b;
+        }
+        .sentiment-aspects-section {
+            border-top: 1px solid #e2e8f0;
+            margin-top: 16px;
+            padding-top: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
         }
         .aspect-highlight-pill {
             display: inline-flex;
             align-items: center;
-            gap: 5px;
+            gap: 6px;
             background: #ffffff;
-            border: 1px solid #e2e8f0;
-            border-radius: 6px;
-            padding: 3px 8px;
-            font-size: 11.5px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 4px 10px;
+            font-size: 12px;
             color: #334155;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+            transition: all 0.15s ease-in-out;
+            white-space: nowrap;
+        }
+        .aspect-highlight-pill:hover {
+            border-color: #94a3b8;
+            background: #f8fafc;
         }
         .feedback-card-item {
             background: #ffffff;
@@ -532,18 +596,20 @@
 
                 <%-- Hộp tổng hợp đánh giá khách hàng bằng mô hình SVM --%>
                 <c:if test="${sentimentAnalyzedTotal > 0}">
-                    <div class="sentiment-summary-card mb-4">
-                        <div class="d-flex justify-content-between align-items-center mb-2.5 flex-wrap gap-2">
+                    <div class="sentiment-summary-card">
+                        <%-- Hàng tiêu đề: Rõ ràng, có khoảng thở và badge chuyên nghiệp --%>
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
                             <div class="d-flex align-items-center gap-2">
-                                <span class="fw-semibold text-dark" style="font-size: 13.5px;">Tổng hợp cảm xúc đánh giá</span>
-                                <span class="badge bg-white text-secondary border" style="font-size: 10.5px; font-weight: 500;">Mô hình SVM</span>
+                                <span class="header-title">Tổng hợp cảm xúc đánh giá</span>
+                                <span class="header-badge"><i class="bi bi-cpu me-1"></i>Mô hình SVM</span>
                             </div>
-                            <span class="text-success fw-semibold" style="font-size: 13px;">
-                                ${sentimentPositiveRate}% hài lòng
+                            <span class="satisfaction-pill">
+                                <i class="bi bi-shield-check me-1"></i>${sentimentPositiveRate}% hài lòng
                             </span>
                         </div>
 
-                        <div class="sentiment-progress-bar mb-2">
+                        <%-- Thanh phân bố cảm xúc: Dày dặn 8px, bo góc tròn, margin tách bạch --%>
+                        <div class="sentiment-progress-bar">
                             <div class="bg-success" role="progressbar" 
                                  style="width: ${(sentimentStats['POSITIVE'] * 100.0) / sentimentAnalyzedTotal}%;" 
                                  title="Tích cực: ${sentimentStats['POSITIVE']}"></div>
@@ -555,24 +621,38 @@
                                  title="Tiêu cực: ${sentimentStats['NEGATIVE']}"></div>
                         </div>
 
-                        <div class="d-flex justify-content-between text-muted" style="font-size: 12px;">
-                            <span>Tích cực: <strong class="text-success">${sentimentStats['POSITIVE']}</strong></span>
-                            <span>Trung lập: <strong class="text-secondary">${sentimentStats['NEUTRAL']}</strong></span>
-                            <span>Tiêu cực: <strong class="text-danger">${sentimentStats['NEGATIVE']}</strong></span>
-                            <span>Tổng: <strong>${sentimentAnalyzedTotal}</strong></span>
+                        <%-- Hàng thống kê 4 nhóm: Phân bố đều, có chấm màu định danh, không đè lằn kẻ --%>
+                        <div class="sentiment-stats-row">
+                            <div class="d-flex align-items-center" style="gap: 6px;">
+                                <span class="sentiment-color-dot bg-success"></span>
+                                <span>Tích cực: <strong class="text-success">${sentimentStats['POSITIVE']}</strong></span>
+                            </div>
+                            <div class="d-flex align-items-center" style="gap: 6px;">
+                                <span class="sentiment-color-dot bg-secondary"></span>
+                                <span>Trung lập: <strong class="text-secondary">${sentimentStats['NEUTRAL']}</strong></span>
+                            </div>
+                            <div class="d-flex align-items-center" style="gap: 6px;">
+                                <span class="sentiment-color-dot bg-danger"></span>
+                                <span>Tiêu cực: <strong class="text-danger">${sentimentStats['NEGATIVE']}</strong></span>
+                            </div>
+                            <div class="d-flex align-items-center" style="gap: 6px;">
+                                <span class="sentiment-color-dot bg-dark"></span>
+                                <span>Tổng cộng: <strong class="text-dark">${sentimentAnalyzedTotal}</strong></span>
+                            </div>
                         </div>
 
+                        <%-- Khía cạnh nổi bật: Tách biệt bằng đường kẻ mượt mà, khoảng cách thoáng đãng --%>
                         <c:if test="${not empty aspectHighlights}">
-                            <div class="pt-2 mt-2.5 border-top d-flex align-items-center gap-1.5 flex-wrap">
-                                <span class="text-muted" style="font-size: 12px; margin-right: 4px;">Khía cạnh:</span>
+                            <div class="sentiment-aspects-section">
+                                <span class="text-muted fw-semibold" style="font-size: 12px; margin-right: 2px;"><i class="bi bi-tags me-1"></i>Khía cạnh:</span>
                                 <c:forEach var="ah" items="${aspectHighlights}">
                                     <div class="aspect-highlight-pill">
                                         <span>${ah.aspectName}</span>
                                         <c:if test="${ah.positiveCount > 0}">
-                                            <span class="text-success fw-semibold">+${ah.positiveCount}</span>
+                                            <span class="text-success fw-bold">+${ah.positiveCount}</span>
                                         </c:if>
                                         <c:if test="${ah.negativeCount > 0}">
-                                            <span class="text-danger fw-semibold">-${ah.negativeCount}</span>
+                                            <span class="text-danger fw-bold">-${ah.negativeCount}</span>
                                         </c:if>
                                     </div>
                                 </c:forEach>
