@@ -1,6 +1,65 @@
 <%@ page pageEncoding="UTF-8" %>
 <style>
-    .sidebar { width: 250px; height: 100vh; position: fixed; background: #212529; color: white; padding-top: 20px; }
+    /* ===== TIÊU CHUẨN THANH CUỘN SIÊU MỎNG THẨM MỸ (MODERN SLEEK SCROLLBAR) CHO ADMIN ===== */
+    html {
+        scrollbar-width: thin;
+        scrollbar-color: #cbd5e1 transparent;
+    }
+
+    body {
+        overflow-x: hidden;
+    }
+
+    ::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 9999px;
+        transition: background 0.2s ease;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+        background: #94a3b8;
+    }
+
+    /* SIDEBAR ADMIN CỐ ĐỊNH & CUỘN MƯỢT TRÊN MÀN HÌNH NHỎ */
+    .sidebar {
+        width: 250px;
+        height: 100vh;
+        position: fixed;
+        top: 0;
+        left: 0;
+        background: #212529;
+        color: white;
+        padding-top: 20px;
+        padding-bottom: 25px;
+        overflow-y: auto;
+        overflow-x: hidden;
+        z-index: 1020;
+        scrollbar-width: thin;
+        scrollbar-color: #475569 transparent;
+    }
+    .sidebar::-webkit-scrollbar {
+        width: 4px;
+    }
+    .sidebar::-webkit-scrollbar-track {
+        background: transparent;
+    }
+    .sidebar::-webkit-scrollbar-thumb {
+        background: #475569;
+        border-radius: 9999px;
+    }
+    .sidebar::-webkit-scrollbar-thumb:hover {
+        background: #64748b;
+    }
+
     .sidebar .nav-link { color: rgba(255,255,255,0.8); margin: 5px 15px; border-radius: 5px; transition: 0.3s; }
     .sidebar .nav-link:hover { background: rgba(255,255,255,0.1); color: white; }
     .sidebar .nav-link.active { background: #0d6efd !important; color: white !important; }

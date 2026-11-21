@@ -473,7 +473,7 @@
     <!-- ĐÁNH GIÁ & PHẢN HỒI -->
     <div class="row g-4 mt-4" id="feedback-section">
         <div class="col-md-4">
-            <div class="card border shadow-sm p-4 rounded-3 bg-white sticky-md-top" style="top: 20px; border-color: #eaecf0 !important;">
+            <div class="card border shadow-sm p-4 rounded-3 bg-white sticky-md-top" style="top: 115px; z-index: 100; border-color: #eaecf0 !important;">
                 <h5 class="fw-bold text-dark mb-3" style="font-size: 16px;">Tổng quan đánh giá</h5>
 
                 <div class="text-center py-3 bg-light rounded-3 mb-4">

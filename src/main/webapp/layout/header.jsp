@@ -6,6 +6,35 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <style>
+    /* ===== TIÊU CHUẨN THANH CUỘN SIÊU MỎNG THẨM MỸ (MODERN SLEEK SCROLLBAR) ===== */
+    html {
+        scrollbar-width: thin;
+        scrollbar-color: #cbd5e1 transparent;
+    }
+
+    body {
+        overflow-x: hidden;
+    }
+
+    ::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 9999px;
+        transition: background 0.2s ease;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+        background: #94a3b8;
+    }
+
     /* ===== RESET & CHUNG ===== */
 
     .navbar, .category-bar, .user-dropdown-menu, .mega-menu-container, input, button {
@@ -18,16 +47,24 @@
 
     ul { list-style: none; margin: 0; padding: 0; }
 
+    /* CỐ ĐỊNH TOÀN BỘ CỤM HEADER KHI CUỘN TRANG */
+    .header-sticky-wrapper {
+        position: sticky;
+        top: 0;
+        z-index: 1030;
+        width: 100%;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+    }
 
     .navbar {
         background-color: #007bff !important;
         position: relative;
-        z-index: 1000;
+        z-index: 1032;
     }
     .category-bar {
         background-color: #007bff !important;
         position: relative;
-        z-index: 999;
+        z-index: 1031;
         box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15) !important;
     }
 
@@ -317,6 +354,7 @@
     }
 </script>
 
+<header class="header-sticky-wrapper">
 <nav class="navbar navbar-expand-lg navbar-dark py-2">
     <div class="header-custom-container">
 
@@ -461,3 +499,4 @@
         </ul>
     </div>
 </div>
+</header>

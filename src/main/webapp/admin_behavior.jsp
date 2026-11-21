@@ -18,8 +18,59 @@
         .panel { border: 1px solid #eaecf0; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.03); background: #ffffff; }
         .session-table td, .session-table th { vertical-align: middle; white-space: nowrap; font-size: 13px; }
         .session-table .customer { white-space: normal; min-width: 150px; font-weight: 500; }
-        .sessions-table-viewport { max-height: min(65vh, 620px); overflow: auto; border: 1px solid #eaecf0; border-radius: 10px; }
-        .session-table thead th { position: sticky; top: 0; z-index: 3; background: #f8fafc; font-size: 12px; font-weight: 600; color: #475569; border-bottom: 1px solid #eaecf0; padding: 10px 12px; }
+        .sessions-table-viewport {
+            max-height: min(65vh, 620px);
+            overflow: auto;
+            border: 1px solid #eaecf0;
+            border-radius: 10px;
+            background: #ffffff;
+            scrollbar-width: thin;
+            scrollbar-color: #cbd5e1 transparent;
+        }
+        .sessions-table-viewport::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        .sessions-table-viewport::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        .sessions-table-viewport::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .session-table thead th {
+            position: sticky;
+            top: 0;
+            z-index: 5;
+            background: #f8fafc;
+            font-size: 12px;
+            font-weight: 600;
+            color: #475569;
+            border-bottom: 2px solid #e2e8f0;
+            padding: 10px 12px;
+            box-shadow: 0 1px 2px rgba(0,0,0,.05);
+        }
+        .sticky-session-header {
+            position: sticky;
+            top: 0;
+            z-index: 8;
+            background: #ffffff;
+            padding-top: 4px;
+        }
+        .session-detail-modal .timeline::-webkit-scrollbar,
+        .session-detail-modal .prediction-history::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        .session-detail-modal .timeline::-webkit-scrollbar-thumb,
+        .session-detail-modal .prediction-history::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        .session-detail-modal .timeline::-webkit-scrollbar-thumb:hover,
+        .session-detail-modal .prediction-history::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
         .session-table tbody td { padding: 9px 12px; border-bottom: 1px solid #f1f5f9; }
         .session-page-note { font-size: .82rem; color: #64748b; }
         .session-detail-modal .modal-dialog { max-width: min(1500px, calc(100vw - 2rem)); }
@@ -263,7 +314,7 @@
 
         <%-- BẢNG DANH SÁCH PHIÊN HIỆN ĐẠI (MODERN SESSIONS TABLE) --%>
         <div class="card panel mb-4">
-            <div class="card-header bg-white border-0 pt-3.5 px-3.5 pb-2">
+            <div class="card-header bg-white border-0 pt-3.5 px-3.5 pb-2 sticky-session-header">
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
                     <div>
                         <h6 class="fw-bold mb-0 text-dark" style="font-size: 15px;">Danh sách phiên truy cập</h6>

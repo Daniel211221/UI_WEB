@@ -186,15 +186,48 @@
         }
 
         /* Bảng & Phân trang */
-        .table-responsive { overflow-x: auto; }
+        .feedback-table-viewport {
+            max-height: min(70vh, 680px);
+            overflow-y: auto;
+            overflow-x: auto;
+            border: 1px solid #eaecf0;
+            border-radius: 10px;
+            background: #ffffff;
+            scrollbar-width: thin;
+            scrollbar-color: #cbd5e1 transparent;
+        }
+        .feedback-table-viewport::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        .feedback-table-viewport::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        .feedback-table-viewport::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        .sticky-filter-header {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            background: #ffffff;
+            padding-top: 4px;
+        }
+
         #feedbackTable thead th {
+            position: sticky;
+            top: 0;
+            z-index: 5;
             background: #f8fafc;
             font-size: 12px;
             font-weight: 600;
             color: #475569;
-            border-bottom: 1px solid #eaecf0;
+            border-bottom: 2px solid #e2e8f0;
             padding: 10px 12px;
             vertical-align: middle;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
         }
         #feedbackTable tbody td {
             padding: 10px 12px;
@@ -458,7 +491,7 @@
 
         <%-- BẢNG DỮ LIỆU ĐÁNH GIÁ CHI TIẾT --%>
         <div class="panel p-4">
-            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 pb-3 mb-3 border-bottom">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 pb-3 mb-3 border-bottom sticky-filter-header">
                 <div class="d-flex align-items-center gap-2">
                     <h6 class="fw-bold mb-0 text-dark">Danh sách đánh giá chi tiết</h6>
                     <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle" style="font-size: 11px;">${total} đánh giá</span>
@@ -475,7 +508,7 @@
                 </div>
             </div>
 
-            <div class="table-responsive">
+            <div class="table-responsive feedback-table-viewport">
                 <table id="feedbackTable" class="table table-hover align-middle mb-0">
                     <thead>
                         <tr>
