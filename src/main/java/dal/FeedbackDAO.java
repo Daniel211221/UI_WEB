@@ -93,6 +93,7 @@ public class FeedbackDAO extends DBContext {
     }
 
     public String toggleReaction(int feedbackId, int userId, int reactionType) {
+        if (connection == null) return "error";
         int currentReaction = 0;
         String checkSql = "SELECT reaction_type FROM FeedbackReactions WHERE feedback_id = ? AND user_id = ?";
         try (PreparedStatement st = connection.prepareStatement(checkSql)) {
@@ -109,7 +110,9 @@ public class FeedbackDAO extends DBContext {
         String insertReaction = "INSERT INTO FeedbackReactions (feedback_id, user_id, reaction_type) VALUES (?, ?, ?)";
         String updateReaction = "UPDATE FeedbackReactions SET reaction_type = ? WHERE feedback_id = ? AND user_id = ?";
 
+        boolean oldAutoCommit = true;
         try {
+            oldAutoCommit = connection.getAutoCommit();
             connection.setAutoCommit(false);
 
             if (currentReaction == reactionType) {
@@ -164,7 +167,7 @@ public class FeedbackDAO extends DBContext {
             try { connection.rollback(); } catch (SQLException ex) { ex.printStackTrace(); }
             e.printStackTrace();
         } finally {
-            try { connection.setAutoCommit(true); } catch (SQLException e) { e.printStackTrace(); }
+            try { connection.setAutoCommit(oldAutoCommit); } catch (SQLException e) { e.printStackTrace(); }
         }
         return "error";
     }
@@ -191,12 +194,14 @@ public class FeedbackDAO extends DBContext {
         List<Feedback> list = new ArrayList<>();
         String sql = "SELECT f.*, u.fullname, r.reply_text, "
                 + "ISNULL(fr.reaction_type, 0) AS user_reaction, "
-                + "fa.predicted_label, fa.final_label, fa.decision_margin, fa.needs_attention, fa.model_version, fa.analyzed_at, fa.inference_source "
+                + "fa.predicted_label AS predicted_label, fa.final_label AS final_label, "
+                + "fa.decision_margin AS decision_margin, fa.model_version AS model_version, "
+                + "fa.analyzed_at AS analyzed_at, fa.needs_attention AS needs_attention "
                 + "FROM Feedback f "
                 + "JOIN Users u ON f.user_id = u.user_id "
-                + "LEFT JOIN FeedbackAnalysis fa ON f.feedback_id = fa.feedback_id "
                 + "LEFT JOIN FeedbackReplies r ON f.feedback_id = r.feedback_id "
                 + "LEFT JOIN FeedbackReactions fr ON f.feedback_id = fr.feedback_id AND fr.user_id = ? "
+                + "LEFT JOIN FeedbackAnalysis fa ON f.feedback_id = fa.feedback_id "
                 + "WHERE f.product_id = ? AND f.status_fb = ? "
                 + "ORDER BY f.created_at DESC";
         try (PreparedStatement st = connection.prepareStatement(sql)) {
@@ -221,12 +226,14 @@ public class FeedbackDAO extends DBContext {
         List<Feedback> list = new ArrayList<>();
         String sql = "SELECT f.*, u.fullname, r.reply_text, "
                 + "ISNULL(fr.reaction_type, 0) AS user_reaction, "
-                + "fa.predicted_label, fa.final_label, fa.decision_margin, fa.needs_attention, fa.model_version, fa.analyzed_at, fa.inference_source "
+                + "fa.predicted_label AS predicted_label, fa.final_label AS final_label, "
+                + "fa.decision_margin AS decision_margin, fa.model_version AS model_version, "
+                + "fa.analyzed_at AS analyzed_at, fa.needs_attention AS needs_attention "
                 + "FROM Feedback f "
                 + "JOIN Users u ON f.user_id = u.user_id "
-                + "LEFT JOIN FeedbackAnalysis fa ON f.feedback_id = fa.feedback_id "
                 + "LEFT JOIN FeedbackReplies r ON f.feedback_id = r.feedback_id "
                 + "LEFT JOIN FeedbackReactions fr ON f.feedback_id = fr.feedback_id AND fr.user_id = ? "
+                + "LEFT JOIN FeedbackAnalysis fa ON f.feedback_id = fa.feedback_id "
                 + "WHERE f.product_id = ? AND f.rating = ? AND f.status_fb = ? "
                 + "ORDER BY f.created_at DESC";
         try (PreparedStatement st = connection.prepareStatement(sql)) {
@@ -243,6 +250,96 @@ public class FeedbackDAO extends DBContext {
             e.printStackTrace();
         }
         return list;
+    }
+
+    /**
+     * Lấy các trường tối thiểu của toàn bộ đánh giá đang hiển thị để tổng hợp
+     * khía cạnh cho sản phẩm. Danh sách này độc lập với bộ lọc số sao trên UI.
+     * Nhãn cuối cùng của admin được giữ riêng để service ưu tiên final_label.
+     */
+    public List<Feedback> getFeedbacksForAspectSummaryByProductId(int productId) {
+        List<Feedback> list = new ArrayList<>();
+        if (connection == null) {
+            return list;
+        }
+
+        String sql = "SELECT f.feedback_id, f.product_id, f.rating, f.comment, "
+                + "fa.predicted_label AS predicted_label, fa.final_label AS final_label "
+                + "FROM dbo.Feedback f "
+                + "LEFT JOIN dbo.FeedbackAnalysis fa ON fa.feedback_id = f.feedback_id "
+                + "WHERE f.product_id = ? AND f.status_fb = ? "
+                + "ORDER BY f.created_at DESC";
+
+        try (PreparedStatement st = connection.prepareStatement(sql)) {
+            st.setInt(1, productId);
+            st.setInt(2, STATUS_SHOW);
+            try (ResultSet rs = st.executeQuery()) {
+                while (rs.next()) {
+                    Feedback feedback = new Feedback();
+                    feedback.setFeedback_id(rs.getInt("feedback_id"));
+                    feedback.setProduct_id(rs.getInt("product_id"));
+                    feedback.setRating(rs.getInt("rating"));
+                    feedback.setComment(rs.getString("comment"));
+
+                    String predictedLabel = rs.getString("predicted_label");
+                    String finalLabel = rs.getString("final_label");
+                    if ((predictedLabel != null && !predictedLabel.isBlank())
+                            || (finalLabel != null && !finalLabel.isBlank())) {
+                        FeedbackAnalysis analysis = new FeedbackAnalysis();
+                        analysis.setFeedbackId(feedback.getFeedback_id());
+                        analysis.setPredictedLabel(predictedLabel);
+                        analysis.setFinalLabel(finalLabel);
+                        feedback.setAnalysis(analysis);
+                    }
+                    list.add(feedback);
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return list;
+    }
+
+    /**
+     * Thống kê cảm xúc trên toàn bộ đánh giá đang hiển thị của sản phẩm.
+     * Chỉ đếm các nhãn hợp lệ đã có trong FeedbackAnalysis; final_label của
+     * quản trị viên luôn được ưu tiên hơn predicted_label của Sentiment SVM.
+     */
+    public Map<String, Integer> getSentimentStatistics(int productId) {
+        Map<String, Integer> stats = new HashMap<>();
+        stats.put("POSITIVE", 0);
+        stats.put("NEUTRAL", 0);
+        stats.put("NEGATIVE", 0);
+        if (connection == null) {
+            return stats;
+        }
+
+        String sql = "SELECT effective_labels.effective_label AS sentiment_label, COUNT(*) AS review_count "
+                + "FROM ( "
+                + "    SELECT UPPER(COALESCE(NULLIF(LTRIM(RTRIM(fa.final_label)), ''), "
+                + "           LTRIM(RTRIM(fa.predicted_label)))) AS effective_label "
+                + "    FROM dbo.Feedback f "
+                + "    INNER JOIN dbo.FeedbackAnalysis fa ON fa.feedback_id = f.feedback_id "
+                + "    WHERE f.product_id = ? AND f.status_fb = ? "
+                + ") effective_labels "
+                + "WHERE effective_labels.effective_label IN ('POSITIVE', 'NEUTRAL', 'NEGATIVE') "
+                + "GROUP BY effective_labels.effective_label";
+
+        try (PreparedStatement st = connection.prepareStatement(sql)) {
+            st.setInt(1, productId);
+            st.setInt(2, STATUS_SHOW);
+            try (ResultSet rs = st.executeQuery()) {
+                while (rs.next()) {
+                    String label = rs.getString("sentiment_label");
+                    if (stats.containsKey(label)) {
+                        stats.put(label, rs.getInt("review_count"));
+                    }
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return stats;
     }
 
     /**
@@ -360,18 +457,25 @@ public class FeedbackDAO extends DBContext {
     }
 
     /**
-     * Cập nhật chỉnh sửa đánh giá từ khách hàng (Chỉ cho phép nếu edit_count == 0)
+     * Cập nhật đánh giá của chính chủ sở hữu đã xác thực.
+     * Ownership và giới hạn chỉnh sửa một lần được kiểm tra atomically trong UPDATE.
+     * Không nhận user_id từ form/request; ownerUserId phải lấy từ session server-side.
      */
-    public boolean updateFeedback(Feedback fb) {
+    public boolean updateFeedback(Feedback fb, int ownerUserId) {
+        if (fb == null || fb.getFeedback_id() <= 0 || ownerUserId <= 0) {
+            return false;
+        }
+
         String sql = "UPDATE Feedback SET rating = ?, comment = ?, edit_count = edit_count + 1, updated_at = GETDATE() "
-                + "WHERE feedback_id = ? AND edit_count = 0";
+                + "WHERE feedback_id = ? AND user_id = ? AND edit_count = 0";
         try (PreparedStatement st = connection.prepareStatement(sql)) {
             st.setInt(1, fb.getRating());
             st.setString(2, fb.getComment());
             st.setInt(3, fb.getFeedback_id());
+            st.setInt(4, ownerUserId);
 
             int rows = st.executeUpdate();
-            return rows > 0;
+            return rows == 1;
         } catch (SQLException e) {
             e.printStackTrace();
         }
@@ -481,59 +585,27 @@ public class FeedbackDAO extends DBContext {
         try { fb.setReply_text(rs.getString("reply_text")); } catch (Exception e) {}
         try { fb.setUserReaction(rs.getInt("user_reaction")); } catch (Exception e) {}
 
+        // Product-detail queries include these aliases. Older/admin queries may not;
+        // keep the mapper compatible while populating Sentiment SVM metadata when present.
         try {
-            String predLabel = rs.getString("predicted_label");
-            if (predLabel != null) {
-                FeedbackAnalysis fa = new FeedbackAnalysis();
-                fa.setFeedbackId(fb.getFeedback_id());
-                fa.setPredictedLabel(predLabel);
-                fa.setFinalLabel(rs.getString("final_label"));
-                Object marginObj = rs.getObject("decision_margin");
-                fa.setDecisionMargin(marginObj != null ? ((Number) marginObj).doubleValue() : null);
-                fa.setNeedsAttention(rs.getBoolean("needs_attention"));
-                fa.setModelVersion(rs.getString("model_version"));
-                fa.setAnalyzedAt(rs.getTimestamp("analyzed_at"));
-                try {
-                    String source = rs.getString("inference_source");
-                    if (source != null && !source.isEmpty()) {
-                        fa.setInferenceSource(source);
-                    }
-                } catch (Exception ignored) {}
-                fb.setAnalysis(fa);
+            String predictedLabel = rs.getString("predicted_label");
+            String finalLabel = rs.getString("final_label");
+            if (predictedLabel != null || finalLabel != null) {
+                FeedbackAnalysis analysis = new FeedbackAnalysis();
+                analysis.setFeedbackId(fb.getFeedback_id());
+                analysis.setPredictedLabel(predictedLabel);
+                analysis.setFinalLabel(finalLabel);
+                double margin = rs.getDouble("decision_margin");
+                analysis.setDecisionMargin(rs.wasNull() ? null : margin);
+                analysis.setModelVersion(rs.getString("model_version"));
+                analysis.setAnalyzedAt(rs.getTimestamp("analyzed_at"));
+                analysis.setNeedsAttention(rs.getBoolean("needs_attention"));
+                fb.setAnalysis(analysis);
             }
-        } catch (Exception ignored) {}
+        } catch (SQLException ignored) {
+            // Query does not project FeedbackAnalysis columns.
+        }
 
         return fb;
-    }
-
-    /**
-     * Thống kê cảm xúc của sản phẩm (SVM Sentiment)
-     */
-    public Map<String, Integer> getSentimentStatistics(int productId) {
-        Map<String, Integer> stats = new HashMap<>();
-        stats.put("POSITIVE", 0);
-        stats.put("NEGATIVE", 0);
-        stats.put("NEUTRAL", 0);
-
-        String sql = "SELECT COALESCE(fa.final_label, fa.predicted_label) AS label, COUNT(*) AS cnt "
-                + "FROM Feedback f "
-                + "JOIN FeedbackAnalysis fa ON f.feedback_id = fa.feedback_id "
-                + "WHERE f.product_id = ? AND f.status_fb = ? "
-                + "GROUP BY COALESCE(fa.final_label, fa.predicted_label)";
-        try (PreparedStatement st = connection.prepareStatement(sql)) {
-            st.setInt(1, productId);
-            st.setInt(2, STATUS_SHOW);
-            try (ResultSet rs = st.executeQuery()) {
-                while (rs.next()) {
-                    String label = rs.getString("label");
-                    if (label != null && stats.containsKey(label)) {
-                        stats.put(label, rs.getInt("cnt"));
-                    }
-                }
-            }
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
-        return stats;
     }
 }

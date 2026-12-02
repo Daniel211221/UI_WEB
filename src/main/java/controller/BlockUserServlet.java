@@ -2,6 +2,7 @@ package controller;
 
 import dal.UserDAO;
 import model.User;
+import utils.CsrfTokenUtil;
 import java.io.IOException;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -12,58 +13,48 @@ import jakarta.servlet.http.HttpSession;
 
 @WebServlet(name = "BlockUserServlet", urlPatterns = {"/block-user"})
 public class BlockUserServlet extends HttpServlet {
-
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+        response.sendError(HttpServletResponse.SC_METHOD_NOT_ALLOWED);
+    }
 
-        // 1. Kiểm tra Session đăng nhập & Quyền truy cập
+    @Override
+    protected void doPost(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
         HttpSession session = request.getSession();
         User currentUser = (User) session.getAttribute("acc");
-
-        // Nếu chưa đăng nhập hoặc là Khách hàng (role_id = 0) -> Đuổi về trang login
-        if (currentUser == null || currentUser.getRole_id() == 0) {
-            response.sendRedirect(request.getContextPath() + "/login.jsp");
+        if (currentUser == null || (currentUser.getRole_id() != 1 && currentUser.getRole_id() != 2)) {
+            response.sendError(HttpServletResponse.SC_FORBIDDEN);
             return;
         }
-
-        // 2. Lấy dữ liệu từ đường dẫn (URL)
-        String idRaw = request.getParameter("id");
-        String action = request.getParameter("action");
+        if (CsrfTokenUtil.rejectIfInvalid(request, response)) return;
 
         try {
-            int targetId = Integer.parseInt(idRaw);
+            int targetId = Integer.parseInt(request.getParameter("id"));
+            String action = request.getParameter("action");
             UserDAO dao = new UserDAO();
-            
-            // Lấy thông tin người dùng bị tác động
             User targetUser = dao.getUserById(targetId);
-
-            if (targetUser != null) {
-                // KIỂM TRA 1: Không được tự khóa/mở khóa chính mình
-                if (currentUser.getUser_id() == targetUser.getUser_id()) {
-                    response.sendRedirect("admin-users?error=self_action");
-                    return;
-                }
-
-                // KIỂM TRA 2: Quản lý (role_id = 2) KHÔNG ĐƯỢC khóa/mở khóa Admin (1) hoặc Quản lý khác (2)
-                if (currentUser.getRole_id() == 2 && targetUser.getRole_id() != 0) {
-                    response.sendRedirect("admin-users?error=unauthorized");
-                    return;
-                }
-
-                // 3. Thực hiện hành động nếu thỏa mãn điều kiện quyền hạn
-                if ("block".equals(action)) {
-                    dao.updateUserStatus(targetId, 0); // 0 = Khóa
-                } else if ("unblock".equals(action)) {
-                    dao.updateUserStatus(targetId, 1); // 1 = Hoạt động
-                }
+            if (targetUser == null || currentUser.getUser_id() == targetUser.getUser_id()) {
+                response.sendRedirect(request.getContextPath() + "/admin-users?error=self_action");
+                return;
             }
-
-        } catch (NumberFormatException e) {
-            System.out.println("Lỗi định dạng ID: " + e.getMessage());
+            // Manager (role 2) may only manage customers (role 0); admin (role 1) may manage others.
+            if (currentUser.getRole_id() == 2 && targetUser.getRole_id() != 0) {
+                response.sendRedirect(request.getContextPath() + "/admin-users?error=unauthorized");
+                return;
+            }
+            if ("block".equals(action)) {
+                dao.updateUserStatus(targetId, 0);
+            } else if ("unblock".equals(action)) {
+                dao.updateUserStatus(targetId, 1);
+            } else {
+                response.sendError(HttpServletResponse.SC_BAD_REQUEST);
+                return;
+            }
+            response.sendRedirect(request.getContextPath() + "/admin-users");
+        } catch (NumberFormatException ex) {
+            response.sendError(HttpServletResponse.SC_BAD_REQUEST);
         }
-
-        // 4. Điều hướng ngược lại trang quản lý người dùng
-        response.sendRedirect("admin-users");
     }
 }

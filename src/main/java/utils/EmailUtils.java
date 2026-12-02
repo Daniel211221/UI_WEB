@@ -59,7 +59,7 @@ public class EmailUtils {
         });
 
         try {
-            Message message = new MimeMessage(session);
+            MimeMessage message = new MimeMessage(session);
             message.setFrom(new InternetAddress(sender, "TECHNOMOUS"));
             message.setRecipients(Message.RecipientType.TO, InternetAddress.parse(user.getEmail()));
             message.setSubject("Đơn hàng #" + orderId + " đã được đặt thành công!");
@@ -155,7 +155,7 @@ public class EmailUtils {
             }
         });
 
-        Message message = new MimeMessage(session);
+        MimeMessage message = new MimeMessage(session);
         message.setFrom(new InternetAddress(sender));
         message.setRecipients(Message.RecipientType.TO, InternetAddress.parse(toEmail));
         message.setSubject(subject);
@@ -186,7 +186,7 @@ public class EmailUtils {
         });
 
         try {
-            Message message = new MimeMessage(session);
+            MimeMessage message = new MimeMessage(session);
             message.setFrom(new InternetAddress(sender, "TECHNOMOUS"));
             message.setRecipients(Message.RecipientType.TO, InternetAddress.parse(user.getEmail()));
             message.setSubject("Đơn hàng #" + orderId + " đang trên đường giao đến bạn!");

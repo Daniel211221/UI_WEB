@@ -7,6 +7,8 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.*;
 import java.io.File;
 import java.io.IOException;
+import model.User;
+import utils.CsrfTokenUtil;
 
 @WebServlet(name = "AddSliderServlet", urlPatterns = {"/add-slider"})
 @MultipartConfig(
@@ -19,6 +21,13 @@ public class AddSliderServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+        HttpSession session = request.getSession();
+        User admin = (User) session.getAttribute("acc");
+        if (admin == null || (admin.getRole_id() != 1 && admin.getRole_id() != 2)) {
+            response.sendError(HttpServletResponse.SC_FORBIDDEN);
+            return;
+        }
+        CsrfTokenUtil.ensureToken(session);
         request.getRequestDispatcher("admin_add_slider.jsp").forward(request, response);
     }
 
@@ -26,8 +35,16 @@ public class AddSliderServlet extends HttpServlet {
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
 
-        // Ép kiểu Tiếng Việt cho các ô text
         request.setCharacterEncoding("UTF-8");
+        HttpSession session = request.getSession();
+        User admin = (User) session.getAttribute("acc");
+        if (admin == null || (admin.getRole_id() != 1 && admin.getRole_id() != 2)) {
+            response.sendError(HttpServletResponse.SC_FORBIDDEN);
+            return;
+        }
+        if (CsrfTokenUtil.rejectIfInvalid(request, response)) {
+            return;
+        }
 
         // Lấy thông tin text từ Form
         String title = request.getParameter("title");

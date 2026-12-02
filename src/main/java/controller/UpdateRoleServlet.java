@@ -9,6 +9,7 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
+import utils.CsrfTokenUtil;
 
 @WebServlet(name = "UpdateRoleServlet", urlPatterns = {"/update-role"})
 public class UpdateRoleServlet extends HttpServlet {
@@ -23,7 +24,10 @@ public class UpdateRoleServlet extends HttpServlet {
 
         // CHỈ ADMIN (role_id = 1) MỚI CÓ QUYỀN ĐỔI ROLE CỦA TÀI KHOẢN KHÁC
         if (currentUser == null || currentUser.getRole_id() != 1) {
-            response.sendRedirect("admin-users?error=unauthorized");
+            response.sendError(HttpServletResponse.SC_FORBIDDEN);
+            return;
+        }
+        if (CsrfTokenUtil.rejectIfInvalid(request, response)) {
             return;
         }
 

@@ -7,17 +7,14 @@ import jakarta.servlet.FilterConfig;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.ServletRequest;
 import jakarta.servlet.ServletResponse;
-import jakarta.servlet.annotation.WebFilter;
 
 import java.io.IOException;
 
 /**
- * Filter tự động giải phóng kết nối JDBC ThreadLocal về HikariCP Pool cuối mỗi HTTP request.
- * Đảm bảo Zero Connection Leak (Kế hoạch v2.0 - Điều chỉnh 1).
+ * Returns the request thread's single physical SQL connection to HikariCP after
+ * the complete servlet/JSP request finishes, including forward/include processing.
  */
-@WebFilter(filterName = "DatabaseConnectionFilter", urlPatterns = {"/*"})
-public class DatabaseConnectionFilter implements Filter {
-
+public final class DatabaseConnectionFilter implements Filter {
     @Override
     public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
             throws IOException, ServletException {
@@ -29,8 +26,8 @@ public class DatabaseConnectionFilter implements Filter {
     }
 
     @Override
-    public void init(FilterConfig filterConfig) throws ServletException {}
+    public void init(FilterConfig filterConfig) { }
 
     @Override
-    public void destroy() {}
+    public void destroy() { }
 }

@@ -15,6 +15,7 @@ import model.FeedbackReply;
 import model.User;
 import service.FeedbackSentimentCoordinator;
 import service.SentimentService;
+import utils.CsrfTokenUtil;
 
 @WebServlet(name = "AdminActionFeedbackServlet", urlPatterns = {"/admin/feedback-action"})
 public class AdminActionFeedbackServlet extends HttpServlet {
@@ -27,6 +28,9 @@ public class AdminActionFeedbackServlet extends HttpServlet {
         HttpSession session = request.getSession();
         User loginUser = requireAdmin(session, response);
         if (loginUser == null) {
+            return;
+        }
+        if (CsrfTokenUtil.rejectIfInvalid(request, response)) {
             return;
         }
 
@@ -98,28 +102,8 @@ public class AdminActionFeedbackServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        HttpSession session = request.getSession();
-        if (requireAdmin(session, response) == null) {
-            return;
-        }
-
-        String action = request.getParameter("action");
-        int feedbackId;
-        try {
-            feedbackId = Integer.parseInt(request.getParameter("fid"));
-        } catch (NumberFormatException ex) {
-            redirectToFeedback(request, response);
-            return;
-        }
-
-        FeedbackDAO fbDAO = new FeedbackDAO();
-        if ("hide".equals(action)) {
-            fbDAO.updateFeedbackStatus(feedbackId, FeedbackDAO.STATUS_HIDE);
-        } else if ("delete".equals(action)) {
-            fbDAO.deleteFeedback(feedbackId);
-        }
-
-        redirectToFeedback(request, response);
+        // State changes are accepted only through POST with a session CSRF token.
+        response.sendError(HttpServletResponse.SC_METHOD_NOT_ALLOWED);
     }
 
     private User requireAdmin(HttpSession session, HttpServletResponse response) throws IOException {

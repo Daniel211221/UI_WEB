@@ -100,6 +100,7 @@
                                             <c:choose>
                                                 <c:when test="${empty o.tracking_number && status != 'Đã hủy' && status != 'Đã giao'}">
                                                     <form action="admin-orders" method="post" class="d-flex gap-1 px-2 justify-content-center shipping-form">
+                                                        <input type="hidden" name="_csrf" value="${sessionScope.CSRF_TOKEN}">
                                                         <input type="hidden" name="orderId" value="${o.order_id}">
                                                         <input type="text" name="trackingNum" class="form-control form-control-sm" style="width: 120px;" required placeholder="Mã vận đơn">
                                                         <button type="submit" class="btn btn-sm btn-dark">Giao</button>
@@ -115,7 +116,7 @@
                                             <div class="d-flex justify-content-center gap-1">
                                                 <a href="order_detail?id=${o.order_id}" class="btn btn-sm btn-outline-secondary">Chi tiết</a>
                                                 <c:if test="${status != 'Đã giao' && status != 'Đã hủy'}">
-                                                    <a href="quick-update?id=${o.order_id}&status=delivered" class="btn btn-sm btn-success">Đã giao</a>
+                                                    <button type="button" class="btn btn-sm btn-success" onclick="submitQuickUpdate('${o.order_id}', 'delivered', '')">Đã giao</button>
                                                     <button type="button" class="btn btn-sm btn-danger" onclick="handleCancel('${o.order_id}')">Hủy</button>
                                                 </c:if>
                                             </div>
@@ -151,6 +152,13 @@
             </div>
         </div>
 
+        <form id="quickUpdateForm" action="${pageContext.request.contextPath}/quick-update" method="post" style="display:none;">
+            <input type="hidden" name="_csrf" value="${sessionScope.CSRF_TOKEN}">
+            <input type="hidden" name="id" id="quickUpdateOrderId">
+            <input type="hidden" name="status" id="quickUpdateStatus">
+            <input type="hidden" name="reason" id="quickUpdateReason">
+        </form>
+
         <script>
             let selectedOrderId = null;
             let cancelModal = null;
@@ -179,14 +187,20 @@
                 if (cancelModal) cancelModal.show();
             }
 
+            function submitQuickUpdate(orderId, status, reason) {
+                document.getElementById('quickUpdateOrderId').value = orderId;
+                document.getElementById('quickUpdateStatus').value = status;
+                document.getElementById('quickUpdateReason').value = reason || '';
+                document.getElementById('quickUpdateForm').submit();
+            }
+
             function submitAdminCancel() {
                 const reason = document.getElementById('adminCancelReason').value.trim();
                 if (reason === "") {
                     alert("Admin vui lòng nhập lý do hủy đơn!");
                     return;
                 }
-                window.location.href = "quick-update?id=" + selectedOrderId +
-                                       "&status=canceled&reason=" + encodeURIComponent(reason);
+                submitQuickUpdate(selectedOrderId, 'canceled', reason);
             }
         </script>
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>

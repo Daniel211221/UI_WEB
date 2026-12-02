@@ -1,0 +1,117 @@
+[
+  {
+    "path": "src/main/java/service/BehaviorPredictionService.java",
+    "size_bytes": 15196,
+    "sha256": "0f520d4b0f04a85c632ca22317a03482529b09a97e3e3b707f4c1824a38d2c49"
+  },
+  {
+    "path": "src/main/resources/models/behavior_svm_k5_rbf_59.bin.gz",
+    "size_bytes": 1831639,
+    "sha256": "2d62c8fd30355ead8e802c9c0603e3da478ee9b3d40b3acd2d94c191efc197a8"
+  },
+  {
+    "path": "src/main/java/model/BehaviorFeatures.java",
+    "size_bytes": 7905,
+    "sha256": "34f391f1665e2539cb3fdfa99afe06e6dfaddbb1b23a5e709807b8f15004b564"
+  },
+  {
+    "path": "src/main/java/model/VisitorHistoryFeatures.java",
+    "size_bytes": 6740,
+    "sha256": "63b2f5a1b1f7003f3da07fc65eb4c339598270307c7d5639b3981baf710e6abb"
+  },
+  {
+    "path": "src/main/java/dal/BehaviorFeatureDAO.java",
+    "size_bytes": 11494,
+    "sha256": "7fcab95b365bf9e8474316896555d6a1e7065e389e038ba176c6da9a42b7c119"
+  },
+  {
+    "path": "src/main/java/dal/BehaviorTrackingDAO.java",
+    "size_bytes": 21943,
+    "sha256": "c05a109b83e5931a47a6bdf92c3398afd8e5b706f12f0bfaa68d434d8666a81f"
+  },
+  {
+    "path": "src/main/java/service/BehaviorTrackingService.java",
+    "size_bytes": 10528,
+    "sha256": "a4acc43f5780710b65f742dd4c4da5fe9a483142ea0d26c36535a8b1f189200d"
+  },
+  {
+    "path": "src/main/java/service/BehaviorSessionPredictionCoordinator.java",
+    "size_bytes": 2040,
+    "sha256": "fe6cc9044155a08546eb1c2f1b1ad3a55bc72146d165180da5520f2390e1335e"
+  },
+  {
+    "path": "src/main/java/controller/BehaviorVisitorIdentityFilter.java",
+    "size_bytes": 3521,
+    "sha256": "bb05027222589d2064e86daadcb6ad09ea25ebe4c8eb35f2cce8a7858367c75a"
+  },
+  {
+    "path": "src/main/java/controller/BehaviorEventServlet.java",
+    "size_bytes": 2798,
+    "sha256": "8ecad2a7ef827da3085ccf6abe7ab821907824c2247ee92043e7a0796c6f54aa"
+  },
+  {
+    "path": "src/main/java/service/CartActionRegistry.java",
+    "size_bytes": 2478,
+    "sha256": "0cf3b2140022d26f50860ae6ecb61957cdf4a859b3732d88525c0c5912d4ae60"
+  },
+  {
+    "path": "src/main/java/service/MlServiceClient.java",
+    "size_bytes": 14454,
+    "sha256": "e2dcda8150a3ac6a9010123f3a1b79ec89e1347533cf8f27f3c95909ffb542de"
+  },
+  {
+    "path": "src/main/java/service/FeedbackSentimentCoordinator.java",
+    "size_bytes": 3133,
+    "sha256": "df500db7d0d8a48059cea0d6d205853c292bf4ac386c59ffa46fe9e50067fcda"
+  },
+  {
+    "path": "src/main/java/service/SentimentService.java",
+    "size_bytes": 13383,
+    "sha256": "3a4d6c44f23848a43f8e1768949ab3da9c24d1f139726a5c81548053f0329945"
+  },
+  {
+    "path": "src/main/java/service/SentimentModel.java",
+    "size_bytes": 5331,
+    "sha256": "63c6f0c576963fccfdcbd405aea2b2af2dbd0914c03085117f07c8dd24f827fe"
+  },
+  {
+    "path": "src/main/java/model/FeedbackAnalysis.java",
+    "size_bytes": 2572,
+    "sha256": "3caf1f553ee8092fd2bd13b298db13c0f2c500f6f1c8cafed20acf28001e5b3d"
+  },
+  {
+    "path": "src/main/java/dal/FeedbackAnalysisDAO.java",
+    "size_bytes": 7643,
+    "sha256": "e961624c93cb0c2bd4286157d001a427aba0d75c5e129595622bbb45e8a9746d"
+  },
+  {
+    "path": "src/main/resources/models/sentiment_svm_v1.json.gz",
+    "size_bytes": 643839,
+    "sha256": "2bfd48144d0dc08d69530a086fff6abadeacc17cd5279d88c79e44570fd698e4"
+  },
+  {
+    "path": "src/main/resources/models/sentiment_svm_v2_candidate.json.gz",
+    "size_bytes": 448463,
+    "sha256": "8704eac1371191e83869d0e9f2f69ab8a8c26f0a0abddd9bcdf91fc3e26ad312"
+  },
+  {
+    "path": "ml_service/app/main.py",
+    "size_bytes": 4339,
+    "sha256": "a9e046b1b8c88faa4bc74b2be6d9f8f0853e1d6bf4dbe0ef0d88419ef1b3a78e"
+  },
+  {
+    "path": "ml_service/app/sentiment_v2_json.py",
+    "size_bytes": 9865,
+    "sha256": "2d318a3c9aa24bbb447a962a15d34fe429d237a1c2ff5feedfe0063226274913"
+  },
+  {
+    "path": "database/behavior_svm_k5_sessionization_migration_TEST.sql",
+    "size_bytes": 8805,
+    "sha256": "f80f5a233ff1804cab3d95000d42e35057d918c33d61f12f28aedf33931d5db8"
+  },
+  {
+    "path": "database/sentiment_inference_source_migration_TEST.sql",
+    "size_bytes": 3406,
+    "sha256": "9e10b95b0e7f4eb094d52f247388de5b00aa0ebe4667f8e3a12d0413c288481a"
+  }
+]

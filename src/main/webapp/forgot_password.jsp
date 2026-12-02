@@ -44,7 +44,7 @@
                 <input type="email" name="email" class="form-control form-control-lg"
                        placeholder="Nhập email của bạn..." required>
             </div>
-            <button type="submit" class="btn btn-primary w-100 fw-bold">GỬI MẬT KHẨU MỚI</button>
+            <button type="submit" class="btn btn-primary w-100 fw-bold">GỬI LIÊN KẾT ĐẶT LẠI</button>
             <div class="text-center mt-3">
                 <a href="login.jsp" class="text-decoration-none small">Quay lại Đăng nhập</a>
             </div>

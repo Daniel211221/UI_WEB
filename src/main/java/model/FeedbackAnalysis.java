@@ -12,17 +12,9 @@ public class FeedbackAnalysis {
     private Double decisionMargin;
     private String finalLabel;
     private String modelVersion;
+    private String inferenceSource;
     private Timestamp analyzedAt;
     private boolean needsAttention;
-    private String inferenceSource = "IN_JVM";
-
-    public String getInferenceSource() {
-        return inferenceSource != null ? inferenceSource : "IN_JVM";
-    }
-
-    public void setInferenceSource(String inferenceSource) {
-        this.inferenceSource = inferenceSource;
-    }
 
     public int getFeedbackId() {
         return feedbackId;
@@ -62,6 +54,14 @@ public class FeedbackAnalysis {
 
     public void setModelVersion(String modelVersion) {
         this.modelVersion = modelVersion;
+    }
+
+    public String getInferenceSource() {
+        return inferenceSource;
+    }
+
+    public void setInferenceSource(String inferenceSource) {
+        this.inferenceSource = inferenceSource;
     }
 
     public Timestamp getAnalyzedAt() {

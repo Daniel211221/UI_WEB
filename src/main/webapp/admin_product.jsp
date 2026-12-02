@@ -118,10 +118,13 @@
                                             onclick="prepareAndOpenEditModal(this)">
                                         <i class="bi bi-pencil-square"></i> Sửa
                                     </button>
-                                    <a href="${pageContext.request.contextPath}/admin/products?action=delete&id=${p.product_id}"
-                                       class="btn btn-sm btn-outline-danger px-3" onclick="return confirm('Bạn có chắc chắn muốn xóa không?');">
-                                        <i class="bi bi-trash"></i> Xóa
-                                    </a>
+                                    <form action="${pageContext.request.contextPath}/admin/products" method="post" class="d-inline"
+                                          onsubmit="return confirm('Bạn có chắc chắn muốn xóa không?');">
+                                        <input type="hidden" name="_csrf" value="${sessionScope.CSRF_TOKEN}">
+                                        <input type="hidden" name="mode" value="delete">
+                                        <input type="hidden" name="id" value="${p.product_id}">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger px-3"><i class="bi bi-trash"></i> Xóa</button>
+                                    </form>
                                 </div>
                             </td>
                         </tr>
@@ -138,6 +141,7 @@
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <form action="${pageContext.request.contextPath}/admin/products" method="post" enctype="multipart/form-data">
+                <input type="hidden" name="_csrf" value="${sessionScope.CSRF_TOKEN}">
                 <div class="modal-header">
                     <h5 class="modal-title fw-bold" id="modalTitle">Thêm Sản Phẩm Mới</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>

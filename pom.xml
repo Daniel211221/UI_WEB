@@ -18,14 +18,20 @@
     </properties>
 
     <dependencies>
-        <!-- SQL Server JDBC (Đã update bản mới nhất vá CVE-2025-59250) -->
+        <!-- Argon2id password hashing -->
+        <dependency>
+            <groupId>org.bouncycastle</groupId>
+            <artifactId>bcprov-jdk18on</artifactId>
+            <version>1.87</version>
+        </dependency>
+        <!-- SQL Server JDBC -->
         <dependency>
             <groupId>com.microsoft.sqlserver</groupId>
             <artifactId>mssql-jdbc</artifactId>
-            <version>12.10.1.jre11</version>
+            <version>13.2.1.jre11</version>
         </dependency>
 
-        <!-- Jakarta Servlet API 6.1 (Tomcat 11) -->
+        <!-- Jakarta Servlet API 6.1 (Dùng provided để tránh xung đột với thư viện gốc của Tomcat) -->
         <dependency>
             <groupId>jakarta.servlet</groupId>
             <artifactId>jakarta.servlet-api</artifactId>
@@ -41,7 +47,7 @@
             <scope>provided</scope>
         </dependency>
 
-        <!-- JSTL 3.0 cho Tomcat 11 -->
+        <!-- JSTL 3.0 API & Implementation (ĐÃ BỎ ĐOẠN SCOPE PROVIDED ĐỂ SMART TOMCAT ĐÓNG GÓI THẲNG VÀO WAR) -->
         <dependency>
             <groupId>jakarta.servlet.jsp.jstl</groupId>
             <artifactId>jakarta.servlet.jsp.jstl-api</artifactId>
@@ -54,14 +60,14 @@
             <version>3.0.1</version>
         </dependency>
 
-        <!-- JAXB Runtime (Đã sửa đúng groupId org.glassfish.jaxb) -->
+        <!-- JAXB Runtime -->
         <dependency>
             <groupId>org.glassfish.jaxb</groupId>
             <artifactId>jaxb-runtime</artifactId>
             <version>4.0.5</version>
         </dependency>
 
-        <!-- Jakarta Mail & Angus Implementation (Đã update vá CVE-2025-7962) -->
+        <!-- Jakarta Mail & Angus Implementation -->
         <dependency>
             <groupId>jakarta.mail</groupId>
             <artifactId>jakarta.mail-api</artifactId>
@@ -70,7 +76,7 @@
         <dependency>
             <groupId>org.eclipse.angus</groupId>
             <artifactId>jakarta.mail</artifactId>
-            <version>2.0.3</version>
+            <version>2.0.4</version>
         </dependency>
 
         <!-- iText PDF -->
@@ -80,7 +86,7 @@
             <version>5.5.13.4</version>
         </dependency>
 
-        <!-- Apache POI Excel (Đã update 5.4.0 vá CVE-2025-31672) -->
+        <!-- Apache POI Excel -->
         <dependency>
             <groupId>org.apache.poi</groupId>
             <artifactId>poi</artifactId>
@@ -92,7 +98,7 @@
             <version>5.4.0</version>
         </dependency>
 
-        <!-- Ép dùng commons-io & commons-compress bản mới để vá các lỗi CVE bắc cầu -->
+        <!-- Core Utilities -->
         <dependency>
             <groupId>commons-io</groupId>
             <artifactId>commons-io</artifactId>
@@ -111,7 +117,7 @@
             <version>2.12.1</version>
         </dependency>
 
-        <!-- HikariCP Connection Pool (Kế hoạch v2.0 - Hạng mục 0.1) -->
+        <!-- HikariCP: pooled SQL Server connections with request-scoped reuse -->
         <dependency>
             <groupId>com.zaxxer</groupId>
             <artifactId>HikariCP</artifactId>
@@ -135,6 +141,21 @@
 
     <build>
         <plugins>
+            <!-- Pin Java 21 compiler support for records and modern language features. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.13.0</version>
+                <configuration>
+                    <release>21</release>
+                </configuration>
+            </plugin>
+            <!-- JUnit 5 test execution. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.2.5</version>
+            </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-war-plugin</artifactId>

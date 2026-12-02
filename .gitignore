@@ -1,61 +1,36 @@
-# Compiled class file
-*.class
-
-# Log file
-*.log
-
-# BlueJ files
-*.ctxt
-
-# Mobile Tools for Java (J2ME)
-.mtj.tmp/
-
-# Package Files #
-*.jar
+# Maven build output
+/target/
+/out/
 *.war
-*.nar
-*.ear
-*.zip
-*.tar.gz
-*.rar
-
-# virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
+*.log
 hs_err_pid*
 replay_pid*
-/target/
 
-# Keep Maven Wrapper bootstrap JAR available to collaborators
-!.mvn/wrapper/maven-wrapper.jar
-
-# Local credentials/configuration; never commit these.
-.env
-.env.*
-!.env.example
-
-# Python
-__pycache__/
-*.pyc
-.venv/
-
-# Nhiệm vụ 1 (dữ liệu seed, script sinh/duyệt nhãn, dataset thô): chưa làm xong, không đưa lên repo nhóm
-ml/data/
-
-# Cấu hình IDE / build cục bộ
+# IDE and local application-server configuration
 .idea/
+.smarttomcat/
 .settings/
 .classpath
 .project
-.smarttomcat/
-out/
 
-# Tài liệu kế hoạch và script cá nhân, không đưa lên repo
-/01_Yeu-cau-de-tai-thay-huong-dan.md
-/Ke-hoach-ho-tro.md
-/Ke-hoach-lam-viec.md
-/02_Danh-gia-tien-do.md
-/04_Giai-thich-thuat-ngu-du-an.md
-/Ke-hoach-tien-do-ml-service.md
-/Ke-hoach-nhiem-vu-3-tich-hop-java.md
-/03_Ke-hoach-nhiem-vu-4-bao-cao-va-bao-ve.md
-/docs/
-/inspect_model.py
+# Local secrets and environment files
+.env
+.env.*
+!.env.example
+*.local
+
+# Local database export / dump (do not commit production or personal data)
+/technomous_db.sql
+
+# JAR build artifacts; keep Maven Wrapper runtime available to clean clones
+*.jar
+!.mvn/wrapper/maven-wrapper.jar
+
+# Python ML API local environment and runtime cache
+/.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local AI/editor state
+/.ai/

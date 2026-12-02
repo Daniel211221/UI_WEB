@@ -1,83 +1,56 @@
-"""FastAPI Application phục vụ 2 bài toán SVM: Cảm xúc review và Hành vi người dùng.
+"""Technomous Python ML API.
 
-Chạy:
-    uvicorn app.main:app --host 127.0.0.1 --port 8000
+Current runtime contract:
+- Sentiment: the same Binary Word TF-IDF exp1 JSON artifact used by Java V2.
+- Behavior: SVM K5 runs in Java; the legacy Python V4D endpoint is disabled.
 """
 from __future__ import annotations
 
 from contextlib import asynccontextmanager
-import os
-from pathlib import Path
-import sys
-from typing import Any, Dict, List, Optional
-
-# Đảm bảo thư mục ml_service nằm trong sys.path để joblib unpickle được module app
-_ml_service_dir = str(Path(__file__).resolve().parent.parent)
-if _ml_service_dir not in sys.path:
-    sys.path.insert(0, _ml_service_dir)
+from typing import Any, Dict
 
 from fastapi import FastAPI, HTTPException, status
 from pydantic import BaseModel, Field
 
-from app.predictors import (
-    load_model_package,
-    predict_sentiment,
-    predict_behavior,
-)
+try:
+    from ml_service.app.sentiment_v2_json import load_configured_model, MODEL_VERSION
+except ImportError:  # pytest may place ml_service/ directly on sys.path
+    from app.sentiment_v2_json import load_configured_model, MODEL_VERSION
 
-# Đường dẫn mặc định tới 2 model
-DEFAULT_SENTIMENT_PATH = str(Path(__file__).resolve().parent.parent / "models/sentiment-v1.pkl")
-DEFAULT_BEHAVIOR_PATH = str(Path(__file__).resolve().parent.parent / "models/behavior-v4d.pkl")
-
-# Quản lý state của model
 app_state: Dict[str, Any] = {
-    "sentiment_pipeline": None,
-    "sentiment_meta": None,
+    "sentiment_model": None,
     "sentiment_error": None,
-    "behavior_pipeline": None,
-    "behavior_meta": None,
-    "behavior_error": None,
 }
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Nạp cả 2 gói model khi khởi động service."""
-    sentiment_path = os.getenv("SENTIMENT_MODEL_PATH", DEFAULT_SENTIMENT_PATH)
-    behavior_path = os.getenv("BEHAVIOR_MODEL_PATH", DEFAULT_BEHAVIOR_PATH)
-
     try:
-        pipe_s, meta_s = load_model_package(sentiment_path, expected_task="sentiment_classification")
-        app_state["sentiment_pipeline"] = pipe_s
-        app_state["sentiment_meta"] = meta_s
-        print(f"[OK] Loaded Sentiment model: {meta_s.get('version')}")
-    except Exception as e:
-        app_state["sentiment_error"] = str(e)
-        print(f"[ERROR] Failed to load Sentiment model: {e}")
-
-    try:
-        pipe_b, meta_b = load_model_package(behavior_path, expected_task="behavior_prediction")
-        app_state["behavior_pipeline"] = pipe_b
-        app_state["behavior_meta"] = meta_b
-        print(f"[OK] Loaded Behavior model: {meta_b.get('version')}")
-    except Exception as e:
-        app_state["behavior_error"] = str(e)
-        print(f"[ERROR] Failed to load Behavior model: {e}")
+        model = load_configured_model()
+        if model.version != MODEL_VERSION:
+            raise RuntimeError("Loaded Sentiment model version is not the approved V2 Binary exp1")
+        app_state["sentiment_model"] = model
+        app_state["sentiment_error"] = None
+        print(f"[OK] Loaded Sentiment V2 JSON model: {model.version}")
+    except Exception as exc:  # startup stays diagnosable; /health reports 503
+        app_state["sentiment_model"] = None
+        app_state["sentiment_error"] = f"{type(exc).__name__}: {exc}"
+        print(f"[ERROR] Cannot load Sentiment V2 model: {app_state['sentiment_error']}")
 
     yield
-
     app_state.clear()
 
 
 app = FastAPI(
     title="Technomous ML Microservice",
-    description="REST API phân tích cảm xúc đánh giá và dự đoán hành vi khách hàng sử dụng SVM",
-    version="1.0.0",
+    description=(
+        "Sentiment V2 Binary Word TF-IDF API. Behavior SVM K5 inference is provided by Java."
+    ),
+    version="2.0.0",
     lifespan=lifespan,
 )
 
 
-# --- Pydantic Schemas ---
 class ReviewRequest(BaseModel):
     text: str = Field(..., description="Nội dung đánh giá tiếng Việt cần phân loại")
 
@@ -88,48 +61,35 @@ class ReviewResponse(BaseModel):
     decision_margin: float
     scores: Dict[str, float]
     model_version: str
+    model_sha256: str
+    inference_source: str
 
 
-class BehaviorRequest(BaseModel):
-    features: Dict[str, Any] = Field(..., description="Dictionary 17 đặc trưng cơ sở theo tên")
-
-
-class BehaviorResponse(BaseModel):
-    label: str
-    model_version: str
-    scores: Optional[Dict[str, float]] = None
-    votes: Optional[List[int]] = None
-    decision_values: Optional[List[float]] = None
-
-
-# --- Endpoints ---
 @app.get("/health", status_code=status.HTTP_200_OK)
 def health_check():
-    """Kiểm tra sức khỏe của dịch vụ và trạng thái nạp của 2 mô hình."""
-    has_sentiment = app_state.get("sentiment_pipeline") is not None
-    has_behavior = app_state.get("behavior_pipeline") is not None
-
-    if not (has_sentiment and has_behavior):
-        errors = {}
-        if not has_sentiment:
-            errors["sentiment"] = app_state.get("sentiment_error", "Not loaded")
-        if not has_behavior:
-            errors["behavior"] = app_state.get("behavior_error", "Not loaded")
+    model = app_state.get("sentiment_model")
+    if model is None:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail={"status": "error", "message": "Một hoặc nhiều mô hình chưa sẵn sàng", "errors": errors},
+            detail={
+                "status": "error",
+                "message": "Sentiment V2 model is not ready",
+                "error": app_state.get("sentiment_error") or "Not loaded",
+            },
         )
 
     return {
         "status": "ok",
         "models": {
             "sentiment": {
-                "version": app_state["sentiment_meta"].get("version"),
-                "created_at": app_state["sentiment_meta"].get("created_at"),
+                "version": model.version,
+                "runtime": "PYTHON_FASTAPI",
+                "sha256": model.artifact_sha256,
             },
             "behavior": {
-                "version": app_state["behavior_meta"].get("version"),
-                "created_at": app_state["behavior_meta"].get("created_at"),
+                "version": "behavior-svm-k5-rbf-59f-20261123",
+                "runtime": "JAVA_IN_JVM",
+                "note": "Behavior K5 is not served by this Python API.",
             },
         },
     }
@@ -137,39 +97,36 @@ def health_check():
 
 @app.post("/api/classify-review", response_model=ReviewResponse, status_code=status.HTTP_200_OK)
 def classify_review(req: ReviewRequest):
-    """Phân loại cảm xúc đánh giá sản phẩm (POSITIVE / NEGATIVE / NEUTRAL)."""
-    pipe = app_state.get("sentiment_pipeline")
-    meta = app_state.get("sentiment_meta")
-
-    if pipe is None:
+    model = app_state.get("sentiment_model")
+    if model is None:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="Mô hình phân loại cảm xúc chưa được nạp.",
+            detail="Sentiment V2 model is not loaded.",
         )
 
     try:
-        return predict_sentiment(pipe, meta, req.text)
-    except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(e))
-    except Exception as e:
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=f"Lỗi suy luận: {e}")
-
-
-@app.post("/api/predict-behavior", response_model=BehaviorResponse, status_code=status.HTTP_200_OK)
-def predict_behavior_endpoint(req: BehaviorRequest):
-    """Dự đoán hành vi phiên truy cập (BROWSING / CART_NO_PURCHASE / PURCHASE)."""
-    pipe = app_state.get("behavior_pipeline")
-    meta = app_state.get("behavior_meta")
-
-    if pipe is None:
+        result = model.predict(req.text)
+        if result is None:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail="Không có feature thuộc vocabulary V2; Java fallback sẽ xử lý tiếp.",
+            )
+        return result
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc))
+    except HTTPException:
+        raise
+    except Exception as exc:
         raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="Mô hình dự đoán hành vi chưa được nạp.",
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Sentiment V2 inference failed: {type(exc).__name__}",
         )
 
-    try:
-        return predict_behavior(pipe, meta, req.features)
-    except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(e))
-    except Exception as e:
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=f"Lỗi suy luận: {e}")
+
+@app.post("/api/predict-behavior", status_code=status.HTTP_410_GONE)
+def predict_behavior_legacy():
+    """The old V4D endpoint is deliberately disabled; current Behavior is Java K5."""
+    raise HTTPException(
+        status_code=status.HTTP_410_GONE,
+        detail="Behavior V4D is legacy and disabled. Use the Java Behavior SVM K5 runtime.",
+    )

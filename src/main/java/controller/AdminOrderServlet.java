@@ -15,6 +15,8 @@ import model.Item;
 import model.OrderDetail;
 import model.Product;
 import utils.EmailUtils;
+import utils.CsrfTokenUtil;
+import jakarta.servlet.http.HttpSession;
 
 @WebServlet(name = "AdminOrderServlet", urlPatterns = {"/admin-orders"})
 public class AdminOrderServlet extends HttpServlet {
@@ -22,6 +24,13 @@ public class AdminOrderServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+        HttpSession session = request.getSession();
+        User admin = (User) session.getAttribute("acc");
+        if (admin == null || (admin.getRole_id() != 1 && admin.getRole_id() != 2)) {
+            response.sendError(HttpServletResponse.SC_FORBIDDEN);
+            return;
+        }
+        CsrfTokenUtil.ensureToken(session);
         OrderDAO dao = new OrderDAO();
         List<Order> list = dao.getAllOrders();
         request.setAttribute("listOrders", list);
@@ -31,6 +40,14 @@ public class AdminOrderServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+        HttpSession session = request.getSession();
+        User admin = (User) session.getAttribute("acc");
+        if (admin == null || (admin.getRole_id() != 1 && admin.getRole_id() != 2)) {
+            response.sendError(HttpServletResponse.SC_FORBIDDEN);
+            return;
+        }
+        if (CsrfTokenUtil.rejectIfInvalid(request, response)) return;
+
         // 1. Lấy thông tin từ Form JSP
         String orderIdRaw = request.getParameter("orderId");
         String trackingNumber = request.getParameter("trackingNum");

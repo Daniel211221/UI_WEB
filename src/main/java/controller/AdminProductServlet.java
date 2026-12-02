@@ -26,6 +26,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import jakarta.servlet.http.Part;
+import utils.CsrfTokenUtil;
 
 @WebServlet(name = "AdminProductServlet", urlPatterns = {"/admin/products"})
 @MultipartConfig(
@@ -47,6 +48,8 @@ public class AdminProductServlet extends HttpServlet {
             response.sendRedirect("../login.jsp");
             return;
         }
+
+        CsrfTokenUtil.ensureToken(session);
 
         ProductDAO dao = new ProductDAO();
         CategoryDAO catDAO = new CategoryDAO();
@@ -77,42 +80,8 @@ public class AdminProductServlet extends HttpServlet {
             return;
         }
 
-        try {
-            if ("delete".equals(action)) {
-                int id = Integer.parseInt(request.getParameter("id"));
-
-                Product p = dao.getProductById(id);
-                List<String> extraImages = dao.getExtraImages(id);
-
-                dao.deleteProduct(id);
-
-                String appPath = request.getServletContext().getRealPath("");
-                if (p != null && p.getImage_url() != null
-                        && !p.getImage_url().isEmpty()
-                        && !p.getImage_url().contains("default.png")) {
-                    File mainFile = new File(appPath + File.separator + p.getImage_url());
-                    if (mainFile.exists()) {
-                        mainFile.delete();
-                    }
-                }
-
-                if (extraImages != null) {
-                    for (String imgUrl : extraImages) {
-                        if (imgUrl != null && !imgUrl.isEmpty()) {
-                            File subFile = new File(appPath + File.separator + imgUrl);
-                            if (subFile.exists()) {
-                                subFile.delete();
-                            }
-                        }
-                    }
-                }
-
-                response.sendRedirect("products?msg=success");
-                return;
-            }
-        } catch (Exception e) {
-            System.out.println("Lỗi xóa Product và dọn dẹp ảnh: " + e.getMessage());
-            response.sendRedirect("products?msg=error");
+        if ("delete".equals(action)) {
+            response.sendError(HttpServletResponse.SC_METHOD_NOT_ALLOWED);
             return;
         }
 
@@ -143,7 +112,44 @@ public class AdminProductServlet extends HttpServlet {
             throws ServletException, IOException {
 
         request.setCharacterEncoding("UTF-8");
+        HttpSession session = request.getSession();
+        User admin = (User) session.getAttribute("acc");
+        if (admin == null || (admin.getRole_id() != 1 && admin.getRole_id() != 2)) {
+            response.sendError(HttpServletResponse.SC_FORBIDDEN);
+            return;
+        }
+        if (CsrfTokenUtil.rejectIfInvalid(request, response)) return;
+
         ProductDAO dao = new ProductDAO();
+        String submittedMode = request.getParameter("mode");
+        if ("delete".equals(submittedMode)) {
+            try {
+                int id = Integer.parseInt(request.getParameter("id"));
+                Product oldProduct = dao.getProductById(id);
+                List<String> extraImages = dao.getExtraImages(id);
+                dao.deleteProduct(id);
+                String deleteAppPath = request.getServletContext().getRealPath("");
+                if (oldProduct != null && oldProduct.getImage_url() != null
+                        && !oldProduct.getImage_url().isEmpty()
+                        && !oldProduct.getImage_url().contains("default.png")) {
+                    File mainFile = new File(deleteAppPath + File.separator + oldProduct.getImage_url());
+                    if (mainFile.exists()) mainFile.delete();
+                }
+                if (extraImages != null) {
+                    for (String imgUrl : extraImages) {
+                        if (imgUrl != null && !imgUrl.isEmpty()) {
+                            File subFile = new File(deleteAppPath + File.separator + imgUrl);
+                            if (subFile.exists()) subFile.delete();
+                        }
+                    }
+                }
+                response.sendRedirect("products?msg=success");
+            } catch (Exception e) {
+                getServletContext().log("Lỗi xóa Product và dọn dẹp ảnh", e);
+                response.sendRedirect("products?msg=error");
+            }
+            return;
+        }
 
         // Định vị thư mục lưu ảnh vật lý trên máy chủ
         String appPath = request.getServletContext().getRealPath("");

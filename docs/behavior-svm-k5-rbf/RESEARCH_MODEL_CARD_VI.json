@@ -1,0 +1,133 @@
+{
+  "model_version": "behavior-svm-k5-rbf-59f-20261123",
+  "task": "K5 maximum available prefix, first five PRODUCT_VIEW/ADD_TO_CART events",
+  "algorithm": "OneVsOne RBF SVC, C=0.5, gamma=1/59, class_weight=balanced; external pairwise Platt LogisticRegression C=0.3 and Wu-Lin-Weng coupling",
+  "feature_count": 59,
+  "feature_order": [
+    "duration_sec",
+    "event_count",
+    "view_count",
+    "addtocart_count",
+    "unique_items",
+    "unique_view_items",
+    "unique_cart_items",
+    "time_to_first_cart_sec",
+    "views_after_first_cart",
+    "time_since_first_cart_sec",
+    "last_event_is_cart",
+    "mean_gap_sec",
+    "max_gap_sec",
+    "weekend",
+    "is_returning",
+    "cart_event_ratio",
+    "cart_repeat_count",
+    "log1p_duration_sec",
+    "log1p_mean_gap_sec",
+    "log1p_max_gap_sec",
+    "log1p_time_to_first_cart_sec",
+    "log1p_time_since_first_cart_sec",
+    "view_repeat_count",
+    "item_repeat_count",
+    "unique_item_ratio",
+    "views_per_sec",
+    "cart_position_ratio",
+    "hist_sessions",
+    "hist_event_count",
+    "hist_view_count",
+    "hist_cart_count",
+    "hist_buy_count",
+    "hist_has_cart",
+    "hist_has_buy",
+    "hist_has_browse",
+    "hist_has_cart_only",
+    "hist_duration_sec",
+    "prev_event_count",
+    "prev_view_count",
+    "prev_cart_count",
+    "prev_buy_count",
+    "prev_duration_sec",
+    "prev_has_cart",
+    "prev_has_buy",
+    "hours_since_prev_session",
+    "hist_purchase_rate",
+    "hist_cart_rate",
+    "hist_browse_rate",
+    "hist_cart_to_buy_rate",
+    "hist_buy_per_event",
+    "hist_cart_per_event",
+    "hist_view_per_event",
+    "last_session_bought",
+    "last_session_carted",
+    "start_hour_sin",
+    "start_hour_cos",
+    "start_dow_sin",
+    "start_dow_cos",
+    "start_month_approx"
+  ],
+  "support_vectors_per_pair": [
+    1140,
+    3049,
+    13144
+  ],
+  "support_vector_total": 17333,
+  "validation": {
+    "calibration_rows": 3699,
+    "policy_rows": 2466,
+    "selected_policy": {
+      "cart_offset": 0.0,
+      "purchase_offset": 0.0,
+      "macro_f1": 0.7481006691044874,
+      "class_f1": [
+        0.9460726846424384,
+        0.7074136955291455,
+        0.590815627141878
+      ]
+    }
+  },
+  "test_retrospective": {
+    "rows": 6015,
+    "support": [
+      2005,
+      2005,
+      2005
+    ],
+    "accuracy": 0.7529509559434746,
+    "macro_f1": 0.7477379220384051,
+    "class_f1": [
+      0.9475993175725079,
+      0.7021475256769374,
+      0.59346692286577
+    ],
+    "confusion_matrix": [
+      [
+        1944,
+        5,
+        56
+      ],
+      [
+        0,
+        1504,
+        501
+      ],
+      [
+        154,
+        770,
+        1081
+      ]
+    ],
+    "purchase_ap": 0.6605688801865438,
+    "purchase_auc": 0.8035015329506656,
+    "log_loss": 0.5278649870968827
+  },
+  "limitations": [
+    "Evaluation data are visitor-disjoint but not calendar-time-disjoint.",
+    "The balanced historical test has been used in prior research; retrospective, not a fresh blind holdout.",
+    "The calibrators are fit on the balanced benchmark validation slice; output probabilities are not calibrated to natural website prevalence. Recalibrate on representative live data before interpreting as purchase probability.",
+    "RetailRocket is not native telemetry from the laptop e-commerce website."
+  ],
+  "export": {
+    "binary_model": "src/main/resources/models/behavior_svm_k5_rbf_59.bin.gz",
+    "parity_cases": "src/test/resources/behavior_svm_k5_rbf_parity_cases.json.gz",
+    "parity_case_count": 200
+  }
+}

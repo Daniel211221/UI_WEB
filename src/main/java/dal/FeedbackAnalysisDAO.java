@@ -6,6 +6,7 @@ import java.sql.SQLException;
 import java.sql.Types;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.logging.Level;
@@ -24,68 +25,30 @@ public class FeedbackAnalysisDAO extends DBContext {
                 + "USING (SELECT ? AS feedback_id) AS source "
                 + "ON target.feedback_id = source.feedback_id "
                 + "WHEN MATCHED THEN UPDATE SET predicted_label = ?, decision_margin = ?, "
-                + "model_version = ?, analyzed_at = SYSDATETIME(), "
+                + "model_version = ?, inference_source = ?, analyzed_at = SYSDATETIME(), "
                 + "needs_attention = CASE WHEN target.final_label IS NULL THEN ? "
-                + "WHEN target.final_label = 'NEGATIVE' THEN 1 ELSE 0 END, "
-                + "inference_source = ? "
+                + "WHEN target.final_label = 'NEGATIVE' THEN 1 ELSE 0 END "
                 + "WHEN NOT MATCHED THEN INSERT "
-                + "(feedback_id, predicted_label, decision_margin, model_version, analyzed_at, needs_attention, inference_source) "
-                + "VALUES (?, ?, ?, ?, SYSDATETIME(), ?, ?);";
-
-        String source = analysis.getInferenceSource() != null ? analysis.getInferenceSource() : "IN_JVM";
+                + "(feedback_id, predicted_label, decision_margin, model_version, inference_source, analyzed_at, needs_attention) "
+                + "VALUES (?, ?, ?, ?, ?, SYSDATETIME(), ?);";
 
         try (PreparedStatement st = connection.prepareStatement(sql)) {
             st.setInt(1, analysis.getFeedbackId());
             st.setString(2, analysis.getPredictedLabel());
             setNullableDouble(st, 3, analysis.getDecisionMargin());
             st.setString(4, analysis.getModelVersion());
-            st.setBoolean(5, analysis.isNeedsAttention());
-            st.setString(6, source);
-
+            st.setString(5, normalizeInferenceSource(analysis.getInferenceSource()));
+            st.setBoolean(6, analysis.isNeedsAttention());
             st.setInt(7, analysis.getFeedbackId());
             st.setString(8, analysis.getPredictedLabel());
             setNullableDouble(st, 9, analysis.getDecisionMargin());
             st.setString(10, analysis.getModelVersion());
-            st.setBoolean(11, analysis.isNeedsAttention());
-            st.setString(12, source);
+            st.setString(11, normalizeInferenceSource(analysis.getInferenceSource()));
+            st.setBoolean(12, analysis.isNeedsAttention());
             st.executeUpdate();
             return true;
         } catch (SQLException ex) {
-            // Fallback nếu cột inference_source chưa tồn tại trong DB
-            if (ex.getMessage() != null && ex.getMessage().contains("inference_source")) {
-                return savePredictionLegacy(analysis);
-            }
             logDatabaseProblem("lưu dự đoán", ex);
-            return false;
-        }
-    }
-
-    private boolean savePredictionLegacy(FeedbackAnalysis analysis) {
-        String sql = "MERGE dbo.FeedbackAnalysis WITH (HOLDLOCK) AS target "
-                + "USING (SELECT ? AS feedback_id) AS source "
-                + "ON target.feedback_id = source.feedback_id "
-                + "WHEN MATCHED THEN UPDATE SET predicted_label = ?, decision_margin = ?, "
-                + "model_version = ?, analyzed_at = SYSDATETIME(), "
-                + "needs_attention = CASE WHEN target.final_label IS NULL THEN ? "
-                + "WHEN target.final_label = 'NEGATIVE' THEN 1 ELSE 0 END "
-                + "WHEN NOT MATCHED THEN INSERT "
-                + "(feedback_id, predicted_label, decision_margin, model_version, analyzed_at, needs_attention) "
-                + "VALUES (?, ?, ?, ?, SYSDATETIME(), ?);";
-        try (PreparedStatement st = connection.prepareStatement(sql)) {
-            st.setInt(1, analysis.getFeedbackId());
-            st.setString(2, analysis.getPredictedLabel());
-            setNullableDouble(st, 3, analysis.getDecisionMargin());
-            st.setString(4, analysis.getModelVersion());
-            st.setBoolean(5, analysis.isNeedsAttention());
-            st.setInt(6, analysis.getFeedbackId());
-            st.setString(7, analysis.getPredictedLabel());
-            setNullableDouble(st, 8, analysis.getDecisionMargin());
-            st.setString(9, analysis.getModelVersion());
-            st.setBoolean(10, analysis.isNeedsAttention());
-            st.executeUpdate();
-            return true;
-        } catch (SQLException ex) {
-            logDatabaseProblem("lưu dự đoán legacy", ex);
             return false;
         }
     }
@@ -97,7 +60,7 @@ public class FeedbackAnalysisDAO extends DBContext {
         }
 
         String sql = "SELECT feedback_id, predicted_label, decision_margin, final_label, "
-                + "model_version, analyzed_at, needs_attention, inference_source FROM dbo.FeedbackAnalysis";
+                + "model_version, inference_source, analyzed_at, needs_attention FROM dbo.FeedbackAnalysis";
         try (PreparedStatement st = connection.prepareStatement(sql);
              ResultSet rs = st.executeQuery()) {
             while (rs.next()) {
@@ -108,14 +71,9 @@ public class FeedbackAnalysisDAO extends DBContext {
                 analysis.setDecisionMargin(rs.wasNull() ? null : margin);
                 analysis.setFinalLabel(rs.getString("final_label"));
                 analysis.setModelVersion(rs.getString("model_version"));
+                analysis.setInferenceSource(rs.getString("inference_source"));
                 analysis.setAnalyzedAt(rs.getTimestamp("analyzed_at"));
                 analysis.setNeedsAttention(rs.getBoolean("needs_attention"));
-                try {
-                    String source = rs.getString("inference_source");
-                    if (source != null && !source.isEmpty()) {
-                        analysis.setInferenceSource(source);
-                    }
-                } catch (Exception ignored) {}
                 result.put(analysis.getFeedbackId(), analysis);
             }
         } catch (SQLException ex) {
@@ -200,14 +158,15 @@ public class FeedbackAnalysisDAO extends DBContext {
     }
 
     /**
-     * Thống kê phân bố cảm xúc theo từng thương hiệu laptop (Kế hoạch v2.0 - NV3.6):
-     * - Chỉ lọc sản phẩm thuộc danh mục Laptop (c.category_name LIKE '%Laptop%' hoặc category_id = 1).
-     * - Tính cỡ mẫu n = positive + neutral + negative cho từng hãng.
+     * Live sentiment distribution by laptop brand, using the effective label:
+     * administrator override first, otherwise the stored Sentiment SVM prediction.
+     * This deliberately queries the current FeedbackAnalysis contract rather than
+     * reviving Phuoc's legacy prediction implementation.
      */
     public List<Map<String, Object>> getBrandSentimentStats() {
-        List<Map<String, Object>> list = new ArrayList<>();
+        List<Map<String, Object>> result = new ArrayList<>();
         if (connection == null) {
-            return list;
+            return result;
         }
 
         String sql = "SELECT b.brand_name, "
@@ -219,31 +178,30 @@ public class FeedbackAnalysisDAO extends DBContext {
                 + "JOIN dbo.Products p ON f.product_id = p.product_id "
                 + "JOIN dbo.Brands b ON p.brand_id = b.brand_id "
                 + "LEFT JOIN dbo.Categories c ON p.category_id = c.category_id "
-                + "WHERE f.status_fb = 1 AND (c.category_name LIKE N'%Laptop%' OR p.category_id = 1) "
+                + "WHERE f.status_fb = 1 "
+                + "AND (c.category_name LIKE N'%Laptop%' OR p.category_id = 1) "
+                + "AND COALESCE(fa.final_label, fa.predicted_label) IN ('POSITIVE','NEUTRAL','NEGATIVE') "
                 + "GROUP BY b.brand_name "
-                + "HAVING SUM(CASE WHEN COALESCE(fa.final_label, fa.predicted_label) IN ('POSITIVE', 'NEUTRAL', 'NEGATIVE') THEN 1 ELSE 0 END) > 0 "
                 + "ORDER BY positive_count DESC, b.brand_name ASC";
 
         try (PreparedStatement st = connection.prepareStatement(sql);
              ResultSet rs = st.executeQuery()) {
             while (rs.next()) {
-                int pos = rs.getInt("positive_count");
-                int neu = rs.getInt("neutral_count");
-                int neg = rs.getInt("negative_count");
-                int total = pos + neu + neg;
-
-                Map<String, Object> row = new HashMap<>();
+                int positive = rs.getInt("positive_count");
+                int neutral = rs.getInt("neutral_count");
+                int negative = rs.getInt("negative_count");
+                Map<String, Object> row = new LinkedHashMap<>();
                 row.put("brandName", rs.getString("brand_name"));
-                row.put("positive", pos);
-                row.put("neutral", neu);
-                row.put("negative", neg);
-                row.put("total", total);
-                list.add(row);
+                row.put("positive", positive);
+                row.put("neutral", neutral);
+                row.put("negative", negative);
+                row.put("total", positive + neutral + negative);
+                result.add(row);
             }
         } catch (SQLException ex) {
-            logDatabaseProblem("thống kê cảm xúc theo thương hiệu laptop", ex);
+            logDatabaseProblem("thống kê sentiment theo thương hiệu laptop", ex);
         }
-        return list;
+        return result;
     }
 
     public static boolean isValidLabel(String label) {
@@ -258,9 +216,14 @@ public class FeedbackAnalysisDAO extends DBContext {
         }
     }
 
+    private static String normalizeInferenceSource(String source) {
+        if ("PYTHON_API".equals(source)) return "PYTHON_API";
+        return "IN_JVM";
+    }
+
     private void logDatabaseProblem(String action, SQLException ex) {
         LOGGER.log(Level.WARNING,
-                "Không thể {0} cho FeedbackAnalysis. Hãy chạy database/feedback_sentiment_svm.sql. Chi tiết: {1}",
+                "Không thể {0} cho FeedbackAnalysis. Hãy chạy migration Sentiment TEST nếu thiếu cột inference_source. Chi tiết: {1}",
                 new Object[]{action, ex.getMessage()});
     }
 }

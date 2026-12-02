@@ -12,64 +12,72 @@ import model.BehaviorAnalyticsSummary;
 import model.User;
 
 import java.io.IOException;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * API trả về dữ liệu tỷ lệ 3 phân nhóm hành vi khách hàng phục vụ Biểu đồ Chart.js (NV3.7, NV3.8).
- */
+/** Live distribution chart based on the current K5/sessionization-v2 analytics. */
 @WebServlet(name = "AdminBehaviorChartServlet", urlPatterns = {"/api/admin/behavior-chart"})
 public class AdminBehaviorChartServlet extends HttpServlet {
+    private static final Gson GSON = new Gson();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        HttpSession session = request.getSession();
-        User loginUser = (User) session.getAttribute("acc");
-
+        response.setCharacterEncoding("UTF-8");
         response.setContentType("application/json;charset=UTF-8");
 
-        if (loginUser == null || (loginUser.getRole_id() != 1 && loginUser.getRole_id() != 2)) {
-            response.setStatus(HttpServletResponse.SC_FORBIDDEN);
-            response.getWriter().write("{\"error\":\"Forbidden\"}");
+        HttpSession session = request.getSession(false);
+        User admin = session == null ? null : (User) session.getAttribute("acc");
+        if (admin == null || (admin.getRole_id() != 1 && admin.getRole_id() != 2)) {
+            writeError(response, HttpServletResponse.SC_FORBIDDEN, "Forbidden");
             return;
         }
 
-        BehaviorAnalyticsDAO dao = new BehaviorAnalyticsDAO();
-        if (!dao.isSchemaAvailable()) {
-            response.setStatus(HttpServletResponse.SC_SERVICE_UNAVAILABLE);
-            response.getWriter().write("{\"error\":\"Schema not ready\"}");
-            return;
+        try (BehaviorAnalyticsDAO dao = new BehaviorAnalyticsDAO()) {
+            if (!dao.isSchemaAvailable()) {
+                writeError(response, HttpServletResponse.SC_SERVICE_UNAVAILABLE,
+                        "Behavior K5 schema is not ready");
+                return;
+            }
+
+            BehaviorAnalyticsSummary summary = dao.getSummary();
+            long predicted = summary.getBrowsingPredictions()
+                    + summary.getCartNoPurchasePredictions()
+                    + summary.getPurchasePredictions();
+            long unpredicted = Math.max(0L, summary.getTotalSessions() - predicted);
+
+            Map<String, Object> body = new LinkedHashMap<>();
+            body.put("status", "ok");
+            body.put("dataBasis", "Latest eligible K5 prediction for sessionization_version=2; stale revisions and post-purchase predictions are excluded.");
+            body.put("totalSessions", summary.getTotalSessions());
+            body.put("browsing", summary.getBrowsingPredictions());
+            body.put("cartNoPurchase", summary.getCartNoPurchasePredictions());
+            body.put("purchase", summary.getPurchasePredictions());
+            body.put("unpredicted", unpredicted);
+            body.put("actualPurchases", summary.getActualPurchases());
+            body.put("finalizedSessions", summary.getFinalizedSessions());
+            body.put("finalizedWithPrediction", summary.getFinalizedWithPrediction());
+            body.put("matchedFinalizedPredictions", summary.getMatchedFinalizedPredictions());
+            body.put("liveMatchRate", summary.getLiveMatchRate());
+            body.put("labels", List.of(
+                    "Lướt xem (BROWSING)",
+                    "Thêm giỏ chưa mua (CART_NO_PURCHASE)",
+                    "Xu hướng mua (PURCHASE)",
+                    "Chưa có dự đoán"
+            ));
+            body.put("data", List.of(
+                    summary.getBrowsingPredictions(),
+                    summary.getCartNoPurchasePredictions(),
+                    summary.getPurchasePredictions(),
+                    unpredicted
+            ));
+            response.getWriter().write(GSON.toJson(body));
         }
+    }
 
-        BehaviorAnalyticsSummary summary = dao.getSummary();
-
-        long predictedCount = summary.getBrowsingPredictions() + summary.getCartNoPurchasePredictions() + summary.getPurchasePredictions();
-        long unpredicted = Math.max(0, summary.getTotalSessions() - predictedCount);
-
-        Map<String, Object> resp = new HashMap<>();
-        resp.put("status", "ok");
-        resp.put("totalSessions", summary.getTotalSessions());
-        resp.put("browsing", summary.getBrowsingPredictions());
-        resp.put("cartNoPurchase", summary.getCartNoPurchasePredictions());
-        resp.put("purchase", summary.getPurchasePredictions());
-        resp.put("unpredicted", unpredicted);
-        resp.put("actualPurchases", summary.getActualPurchases());
-        resp.put("liveMatchRate", summary.getLiveMatchRate());
-        resp.put("labels", List.of(
-                "Lướt xem (BROWSING)",
-                "Thêm giỏ chưa mua (CART_NO_PURCHASE)",
-                "Xu hướng mua (PURCHASE)",
-                "Chưa có dự đoán"
-        ));
-        resp.put("data", List.of(
-                summary.getBrowsingPredictions(),
-                summary.getCartNoPurchasePredictions(),
-                summary.getPurchasePredictions(),
-                unpredicted
-        ));
-
-        response.getWriter().write(new Gson().toJson(resp));
+    private void writeError(HttpServletResponse response, int status, String message) throws IOException {
+        response.setStatus(status);
+        response.getWriter().write(GSON.toJson(Map.of("status", "error", "error", message)));
     }
 }

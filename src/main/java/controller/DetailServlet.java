@@ -3,14 +3,15 @@ package controller;
 import dal.CategoryDAO;
 import dal.ProductDAO;
 import dal.FeedbackDAO;
-import model.AspectHighlight;
 import model.Category;
 import model.Product;
 import model.Feedback;
 import model.FeedbackMedia;
 import model.FeedbackReply;
+import service.AspectHighlightService;
 import model.User; // ĐÃ THÊM: Import lớp User để check login
 import service.BehaviorTrackingService;
+import java.util.UUID;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -45,8 +46,6 @@ public class DetailServlet extends HttpServlet {
             Product p = pdao.getProductById(id);
 
             if (p != null) {
-                // Track a valid product-detail view; tracking failures must not break the page.
-                BehaviorTrackingService.trackProductView(request, id);
                 List<String> productImages = pdao.getProductImages(id);
                 request.setAttribute("productImages", productImages);
 
@@ -62,6 +61,15 @@ public class DetailServlet extends HttpServlet {
 
                 request.setAttribute("detail", p);
 
+                // Record PRODUCT_VIEW before the detail page is returned to the browser.
+                // This preserves server-accepted order: the user cannot submit a later
+                // ADD_TO_CART action from this page before this event has been accepted.
+                if ("GET".equalsIgnoreCase(request.getMethod())) {
+                    request.setAttribute(BehaviorTrackingService.REQUEST_EVENT_ID_ATTRIBUTE,
+                            UUID.randomUUID().toString());
+                    BehaviorTrackingService.trackProductView(request, id);
+                }
+
                 // =========================================================================
                 // TÍCH HỢP DỮ LIỆU ĐÁNH GIÁ (FEEDBACK SYSTEM)
                 // =========================================================================
@@ -75,14 +83,17 @@ public class DetailServlet extends HttpServlet {
                 request.setAttribute("starStats", starStats);
 
                 Map<String, Integer> sentimentStats = fbdao.getSentimentStatistics(id);
+                int sentimentAnalyzedTotal = sentimentStats.getOrDefault("POSITIVE", 0)
+                        + sentimentStats.getOrDefault("NEUTRAL", 0)
+                        + sentimentStats.getOrDefault("NEGATIVE", 0);
+                int sentimentUnanalyzedTotal = Math.max(0, totalFb - sentimentAnalyzedTotal);
+                int sentimentPositiveRate = sentimentAnalyzedTotal > 0
+                        ? (int) Math.round(sentimentStats.getOrDefault("POSITIVE", 0) * 100.0 / sentimentAnalyzedTotal)
+                        : 0;
                 request.setAttribute("sentimentStats", sentimentStats);
-                int posCount = sentimentStats.getOrDefault("POSITIVE", 0);
-                int negCount = sentimentStats.getOrDefault("NEGATIVE", 0);
-                int neuCount = sentimentStats.getOrDefault("NEUTRAL", 0);
-                int totalAnalyzed = posCount + negCount + neuCount;
-                int positiveRate = totalAnalyzed > 0 ? (int) Math.round((posCount * 100.0) / totalAnalyzed) : 0;
-                request.setAttribute("sentimentAnalyzedTotal", totalAnalyzed);
-                request.setAttribute("sentimentPositiveRate", positiveRate);
+                request.setAttribute("sentimentAnalyzedTotal", sentimentAnalyzedTotal);
+                request.setAttribute("sentimentUnanalyzedTotal", sentimentUnanalyzedTotal);
+                request.setAttribute("sentimentPositiveRate", sentimentPositiveRate);
 
                 request.setAttribute("star5", starStats.getOrDefault(5, 0));
                 request.setAttribute("star4", starStats.getOrDefault(4, 0));
@@ -95,13 +106,20 @@ public class DetailServlet extends HttpServlet {
                 int currentUserId = (loginUser != null) ? loginUser.getUser_id() : 0;
 
                 List<Feedback> feedbackList;
+                List<Feedback> allVisibleFeedbacksForAspects;
                 if (starParam != null && !starParam.isEmpty()) {
                     int starFilter = Integer.parseInt(starParam);
                     feedbackList = fbdao.getFeedbacksByProductIdAndStar(id, starFilter, currentUserId);
+                    // Sentiment and aspect summaries describe the product as a whole,
+                    // not only the currently selected star filter.
+                    allVisibleFeedbacksForAspects = fbdao.getFeedbacksForAspectSummaryByProductId(id);
                 } else {
                     feedbackList = fbdao.getFeedbacksByProductId(id, currentUserId);
+                    allVisibleFeedbacksForAspects = feedbackList;
                 }
                 request.setAttribute("feedbackList", feedbackList);
+                request.setAttribute("aspectHighlights",
+                        AspectHighlightService.extract(allVisibleFeedbacksForAspects));
 
                 Map<Integer, List<FeedbackMedia>> mediaMap = new HashMap<>();
                 Map<Integer, FeedbackReply> replyMap = new HashMap<>();
@@ -112,10 +130,6 @@ public class DetailServlet extends HttpServlet {
                 }
                 request.setAttribute("mediaMap", mediaMap);
                 request.setAttribute("replyMap", replyMap);
-
-                // Trích xuất Aspect Highlights từ feedbackList (Kế hoạch v2.0 - NV3.9 theo Q2)
-                List<AspectHighlight> aspectHighlights = extractAspectHighlights(feedbackList);
-                request.setAttribute("aspectHighlights", aspectHighlights);
                 // =========================================================================
 
             }
@@ -128,75 +142,6 @@ public class DetailServlet extends HttpServlet {
         request.setAttribute("listC", listC);
 
         request.getRequestDispatcher("detail.jsp").forward(request, response);
-    }
-
-    private List<AspectHighlight> extractAspectHighlights(List<Feedback> feedbackList) {
-        if (feedbackList == null || feedbackList.isEmpty()) {
-            return List.of();
-        }
-
-        Map<String, int[]> aspectCounts = new java.util.LinkedHashMap<>();
-        aspectCounts.put("Hiệu năng & Tốc độ", new int[]{0, 0});
-        aspectCounts.put("Màn hình & Hiển thị", new int[]{0, 0});
-        aspectCounts.put("Thời lượng Pin & Sạc", new int[]{0, 0});
-        aspectCounts.put("Bàn phím & Touchpad", new int[]{0, 0});
-        aspectCounts.put("Tản nhiệt & Thiết kế", new int[]{0, 0});
-
-        String[] perfKws = {"mượt", "nhanh", "lag", "giật", "fps", "hiệu năng", "cấu hình", "chip", "ram", "cpu", "gpu", "vga", "game", "tốc độ"};
-        String[] screenKws = {"màn hình", "màn", "hiển thị", "oled", "ips", "độ sáng", "tần số quét", "sắc nét", "màu sắc"};
-        String[] batteryKws = {"pin", "sạc", "battery", "dung lượng", "thời lượng pin"};
-        String[] keyboardKws = {"bàn phím", "phím", "gõ", "touchpad", "chuột cảm ứng", "hành trình phím", "led phím"};
-        String[] thermalKws = {"nóng", "mát", "quạt", "tản nhiệt", "ấm", "ồn", "thiết kế", "vỏ máy", "trọng lượng", "nhẹ"};
-
-        for (Feedback fb : feedbackList) {
-            String comment = fb.getComment();
-            if (comment == null || comment.isBlank()) {
-                continue;
-            }
-            String lower = comment.toLowerCase();
-
-            // Xác định nhãn cảm xúc của review (ưu tiên nhãn SVM)
-            String label = null;
-            if (fb.getAnalysis() != null) {
-                label = fb.getAnalysis().getFinalLabel() != null ? fb.getAnalysis().getFinalLabel() : fb.getAnalysis().getPredictedLabel();
-            }
-            if (label == null) {
-                if (fb.getRating() >= 4) label = "POSITIVE";
-                else if (fb.getRating() <= 2) label = "NEGATIVE";
-                else label = "NEUTRAL";
-            }
-
-            int sentimentIndex = -1;
-            if ("POSITIVE".equals(label)) sentimentIndex = 0;
-            else if ("NEGATIVE".equals(label)) sentimentIndex = 1;
-
-            if (sentimentIndex != -1) {
-                checkAndCountAspect(lower, perfKws, aspectCounts.get("Hiệu năng & Tốc độ"), sentimentIndex);
-                checkAndCountAspect(lower, screenKws, aspectCounts.get("Màn hình & Hiển thị"), sentimentIndex);
-                checkAndCountAspect(lower, batteryKws, aspectCounts.get("Thời lượng Pin & Sạc"), sentimentIndex);
-                checkAndCountAspect(lower, keyboardKws, aspectCounts.get("Bàn phím & Touchpad"), sentimentIndex);
-                checkAndCountAspect(lower, thermalKws, aspectCounts.get("Tản nhiệt & Thiết kế"), sentimentIndex);
-            }
-        }
-
-        List<AspectHighlight> result = new ArrayList<>();
-        for (Map.Entry<String, int[]> entry : aspectCounts.entrySet()) {
-            int pos = entry.getValue()[0];
-            int neg = entry.getValue()[1];
-            if (pos > 0 || neg > 0) {
-                result.add(new AspectHighlight(entry.getKey(), pos, neg));
-            }
-        }
-        return result;
-    }
-
-    private void checkAndCountAspect(String text, String[] keywords, int[] counts, int sentimentIndex) {
-        for (String kw : keywords) {
-            if (text.contains(kw)) {
-                counts[sentimentIndex]++;
-                break;
-            }
-        }
     }
 
     @Override

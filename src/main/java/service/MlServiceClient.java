@@ -1,23 +1,17 @@
 package service;
 
 import com.google.gson.Gson;
-import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import model.BehaviorFeatures;
-import model.BehaviorPrediction;
-import model.SentimentPrediction;
 
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
-import java.net.http.HttpTimeoutException;
 import java.time.Duration;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Optional;
+import java.util.Locale;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
@@ -25,310 +19,303 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
- * HTTP Client giao tiếp với ML Service Python theo tiêu chuẩn Kế hoạch v2.0:
- * - Đặt phẳng trong package service/
- * - Cấu hình linh hoạt: URL, timeout cấu hình được (ml.service.timeout.ms), công tắc bật/tắt (ml.service.enabled)
- * - Cơ chế Circuit Breaker (ngắt tạm thời 30s sau 3 lần lỗi liên tiếp để không làm chậm request)
- * - Đọc đúng model_version thật từ API, không tự điền giả định
+ * HTTP adapter for the current Python Sentiment V2 microservice.
+ * Behavior SVM K5 is intentionally Java-only and is not sent to the legacy V4D API.
  */
-public class MlServiceClient {
+public final class MlServiceClient {
     private static final Logger LOGGER = Logger.getLogger(MlServiceClient.class.getName());
-
     public static final String DEFAULT_BASE_URL = "http://127.0.0.1:8000";
-    public static final long DEFAULT_TIMEOUT_MS = 800L; // 800 ms theo Kế hoạch v2.0
-    public static final int FAILURE_THRESHOLD = 3;
-    public static final long OPEN_DURATION_MS = 30000L;
+    public static final Duration DEFAULT_TIMEOUT = Duration.ofMillis(800);
+    public static final String SENTIMENT_V2_VERSION = "svm-vietnamese-binary-word-tfidf-exp1-20261119";
+    public static final String SENTIMENT_V2_SHA256 = "8704eac1371191e83869d0e9f2f69ab8a8c26f0a0abddd9bcdf91fc3e26ad312";
 
+    private static final int FAILURE_THRESHOLD = 3;
+    private static final long OPEN_DURATION_MS = 30_000L;
     private static volatile MlServiceClient instance;
 
+    public enum Mode { OFF, PRIMARY }
+
     private final HttpClient httpClient;
-    private final Gson gson;
+    private final Gson gson = new Gson();
     private final String baseUrl;
     private final Duration timeout;
-    private final Duration reviewTimeout;
-    private final Duration behaviorTimeout;
-    private final boolean enabled;
+    private final Mode mode;
 
-    // Circuit Breaker state
-    private final AtomicInteger consecutiveFailures = new AtomicInteger(0);
-    private final AtomicLong lastFailureTime = new AtomicLong(0L);
-    private final AtomicBoolean circuitOpen = new AtomicBoolean(false);
+    private final AtomicInteger consecutiveFailures = new AtomicInteger();
+    private final AtomicLong circuitOpenedAt = new AtomicLong();
+    private final AtomicBoolean circuitOpen = new AtomicBoolean();
+    private final AtomicBoolean halfOpenProbeInFlight = new AtomicBoolean();
+
+    public record HealthResult(String status, String responseBody) {
+        public boolean isHealthy() {
+            return "ok".equalsIgnoreCase(status) || "healthy".equalsIgnoreCase(status);
+        }
+    }
+
+    public record SentimentApiResult(String label, int code, double decisionMargin,
+                                     String modelVersion, String modelSha256) { }
 
     public MlServiceClient() {
-        this(resolveBaseUrl(), resolveReviewTimeout(), resolveBehaviorTimeout(), resolveEnabled());
+        this(resolveBaseUrl(), resolveTimeout(), resolveMode());
     }
 
+    /** Constructor retained for isolated HTTP contract tests. */
     public MlServiceClient(String baseUrl, Duration timeout, boolean enabled) {
-        this(baseUrl, timeout, timeout, enabled);
+        this(baseUrl, timeout, enabled ? Mode.PRIMARY : Mode.OFF);
     }
 
-    public MlServiceClient(String baseUrl, Duration reviewTimeout, Duration behaviorTimeout, boolean enabled) {
-        this.baseUrl = baseUrl == null ? DEFAULT_BASE_URL : baseUrl.replaceAll("/+$", "");
-        this.reviewTimeout = reviewTimeout == null ? Duration.ofMillis(DEFAULT_TIMEOUT_MS) : reviewTimeout;
-        this.behaviorTimeout = behaviorTimeout == null ? Duration.ofMillis(DEFAULT_TIMEOUT_MS) : behaviorTimeout;
-        this.timeout = this.reviewTimeout; // fallback / backward compatibility
-        this.enabled = enabled;
-        Duration maxTimeout = this.reviewTimeout.compareTo(this.behaviorTimeout) >= 0 ? this.reviewTimeout : this.behaviorTimeout;
+    public MlServiceClient(String baseUrl, Duration timeout, Mode mode) {
+        this.baseUrl = normalizeBaseUrl(baseUrl);
+        this.timeout = timeout == null || timeout.isZero() || timeout.isNegative()
+                ? DEFAULT_TIMEOUT : timeout;
+        this.mode = mode == null ? Mode.OFF : mode;
         this.httpClient = HttpClient.newBuilder()
-                .connectTimeout(maxTimeout)
+                .connectTimeout(this.timeout)
+                .followRedirects(HttpClient.Redirect.NEVER)
                 .build();
-        this.gson = new Gson();
     }
 
     public static MlServiceClient getInstance() {
-        if (instance == null) {
+        MlServiceClient current = instance;
+        if (current == null) {
             synchronized (MlServiceClient.class) {
-                if (instance == null) {
-                    instance = new MlServiceClient();
+                current = instance;
+                if (current == null) {
+                    current = new MlServiceClient();
+                    instance = current;
                 }
             }
         }
-        return instance;
+        return current;
     }
 
-    /**
-     * Cho phép reset instance phục vụ unit test.
-     */
-    public static void setInstance(MlServiceClient newInstance) {
+    public static void setInstanceForTests(MlServiceClient client) {
         synchronized (MlServiceClient.class) {
-            instance = newInstance;
+            instance = client;
         }
-    }
-
-    private static String resolveBaseUrl() {
-        String env = System.getenv("ML_SERVICE_URL");
-        if (env == null || env.isBlank()) {
-            env = System.getenv("ML_SERVICE_BASE_URL");
-        }
-        if (env != null && !env.isBlank()) return env.trim();
-        String prop = System.getProperty("ml.service.url");
-        if (prop == null || prop.isBlank()) {
-            prop = System.getProperty("ml.service.base.url");
-        }
-        if (prop != null && !prop.isBlank()) return prop.trim();
-        return DEFAULT_BASE_URL;
-    }
-
-    private static Duration resolveTimeout() {
-        String env = System.getenv("ML_SERVICE_TIMEOUT_MS");
-        if (env != null && !env.isBlank()) {
-            try { return Duration.ofMillis(Long.parseLong(env.trim())); } catch (NumberFormatException ignored) {}
-        }
-        String prop = System.getProperty("ml.service.timeout.ms");
-        if (prop != null && !prop.isBlank()) {
-            try { return Duration.ofMillis(Long.parseLong(prop.trim())); } catch (NumberFormatException ignored) {}
-        }
-        return Duration.ofMillis(DEFAULT_TIMEOUT_MS);
-    }
-
-    private static Duration resolveReviewTimeout() {
-        String env = System.getenv("ML_SERVICE_REVIEW_TIMEOUT_MS");
-        if (env != null && !env.isBlank()) {
-            try { return Duration.ofMillis(Long.parseLong(env.trim())); } catch (NumberFormatException ignored) {}
-        }
-        String prop = System.getProperty("ml.service.review.timeout.ms");
-        if (prop != null && !prop.isBlank()) {
-            try { return Duration.ofMillis(Long.parseLong(prop.trim())); } catch (NumberFormatException ignored) {}
-        }
-        return resolveTimeout();
-    }
-
-    private static Duration resolveBehaviorTimeout() {
-        String env = System.getenv("ML_SERVICE_BEHAVIOR_TIMEOUT_MS");
-        if (env != null && !env.isBlank()) {
-            try { return Duration.ofMillis(Long.parseLong(env.trim())); } catch (NumberFormatException ignored) {}
-        }
-        String prop = System.getProperty("ml.service.behavior.timeout.ms");
-        if (prop != null && !prop.isBlank()) {
-            try { return Duration.ofMillis(Long.parseLong(prop.trim())); } catch (NumberFormatException ignored) {}
-        }
-        return resolveTimeout();
-    }
-
-    private static boolean resolveEnabled() {
-        String env = System.getenv("ML_SERVICE_ENABLED");
-        if (env != null && !env.isBlank()) return Boolean.parseBoolean(env.trim());
-        String prop = System.getProperty("ml.service.enabled");
-        if (prop != null && !prop.isBlank()) return Boolean.parseBoolean(prop.trim());
-        return false; // Mặc định TẮT theo Kế hoạch v2.0 (bật khi cấu hình biến môi trường hoặc system property)
     }
 
     public String getBaseUrl() { return baseUrl; }
     public Duration getTimeout() { return timeout; }
-    public Duration getReviewTimeout() { return reviewTimeout; }
-    public Duration getBehaviorTimeout() { return behaviorTimeout; }
-    public boolean isEnabled() { return enabled; }
+    public Mode getMode() { return mode; }
+    public boolean isEnabled() { return mode != Mode.OFF; }
+    public boolean isPrimaryModeEnabled() { return mode == Mode.PRIMARY; }
 
     public boolean isCircuitOpen() {
         if (!circuitOpen.get()) return false;
-        long now = System.currentTimeMillis();
-        if (now - lastFailureTime.get() > OPEN_DURATION_MS) {
-            return false; // Half-open: cho phép thử lại
-        }
-        return true; // Vẫn đang trong thời gian ngắt tạm 30s
-    }
-
-    public void recordSuccess() {
-        consecutiveFailures.set(0);
-        circuitOpen.set(false);
-    }
-
-    public void recordFailure() {
-        int fails = consecutiveFailures.incrementAndGet();
-        lastFailureTime.set(System.currentTimeMillis());
-        if (fails >= FAILURE_THRESHOLD) {
-            circuitOpen.set(true);
-            LOGGER.log(Level.WARNING,
-                    "ML Service Circuit Breaker kích hoạt OPEN: {0} lần lỗi liên tiếp. Ngắt tạm 30s để không làm chậm web.",
-                    fails);
-        }
+        if (System.currentTimeMillis() - circuitOpenedAt.get() < OPEN_DURATION_MS) return true;
+        // HALF-OPEN permits exactly one in-flight probe. Other callers fail fast.
+        return !halfOpenProbeInFlight.compareAndSet(false, true);
     }
 
     public void resetCircuitBreaker() {
         consecutiveFailures.set(0);
-        lastFailureTime.set(0L);
+        circuitOpenedAt.set(0L);
+        halfOpenProbeInFlight.set(false);
         circuitOpen.set(false);
     }
 
-    public boolean isHealthy() {
-        if (!enabled || isCircuitOpen()) return false;
+    public java.util.Optional<HealthResult> healthCheck() {
+        if (!isEnabled() || isCircuitOpen()) return java.util.Optional.empty();
         try {
             HttpRequest request = HttpRequest.newBuilder()
                     .uri(URI.create(baseUrl + "/health"))
-                    .timeout(Duration.ofMillis(1000))
+                    .timeout(timeout)
+                    .header("Accept", "application/json")
                     .GET()
                     .build();
             HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
-            boolean ok = response.statusCode() == 200;
-            if (ok) recordSuccess(); else recordFailure();
-            return ok;
-        } catch (Exception e) {
+            if (response.statusCode() != 200) {
+                recordFailure();
+                LOGGER.log(Level.WARNING, "Python ML API /health returned HTTP {0}", response.statusCode());
+                return java.util.Optional.empty();
+            }
+            JsonObject json = JsonParser.parseString(response.body()).getAsJsonObject();
+            String status = json.has("status") && !json.get("status").isJsonNull()
+                    ? json.get("status").getAsString() : "unknown";
+            HealthResult result = new HealthResult(status, response.body());
+            if (result.isHealthy()) recordSuccess(); else recordFailure();
+            return java.util.Optional.of(result);
+        } catch (IOException ex) {
             recordFailure();
-            return false;
+            LOGGER.log(Level.WARNING, "Cannot reach Python ML API /health: {0}", ex.getMessage());
+            return java.util.Optional.empty();
+        } catch (InterruptedException ex) {
+            Thread.currentThread().interrupt();
+            recordFailure();
+            LOGGER.log(Level.WARNING, "Interrupted while checking Python ML API /health");
+            return java.util.Optional.empty();
+        } catch (RuntimeException ex) {
+            recordFailure();
+            LOGGER.log(Level.WARNING, "Invalid Python ML API /health response: {0}", ex.getMessage());
+            return java.util.Optional.empty();
         }
     }
 
-    public Optional<SentimentPrediction> classifyReview(String text) {
-        if (!enabled || text == null || text.isBlank() || isCircuitOpen()) {
-            return Optional.empty();
+    public java.util.Optional<SentimentApiResult> classifyReview(String text) {
+        if (!isEnabled() || text == null || text.isBlank() || isCircuitOpen()) {
+            return java.util.Optional.empty();
         }
 
+        JsonObject payload = new JsonObject();
+        payload.addProperty("text", text);
+        java.util.Optional<JsonObject> response = postJson("/api/classify-review", payload, "sentiment");
+        if (response.isEmpty()) return java.util.Optional.empty();
+
         try {
-            Map<String, String> payload = Map.of("text", text);
-            String jsonBody = gson.toJson(payload);
-
-            HttpRequest request = HttpRequest.newBuilder()
-                    .uri(URI.create(baseUrl + "/api/classify-review"))
-                    .timeout(reviewTimeout)
-                    .header("Content-Type", "application/json")
-                    .header("Accept", "application/json")
-                    .POST(HttpRequest.BodyPublishers.ofString(jsonBody))
-                    .build();
-
-            HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
-
-            if (response.statusCode() == 200) {
-                recordSuccess();
-                JsonObject json = JsonParser.parseString(response.body()).getAsJsonObject();
-                String label = json.get("label").getAsString();
-                double decisionMargin = json.has("decision_margin") ? json.get("decision_margin").getAsDouble() : 0.0;
-                String modelVersion = json.has("model_version") && !json.get("model_version").isJsonNull()
-                        ? json.get("model_version").getAsString() : "UNKNOWN";
-
-                return Optional.of(new SentimentPrediction(label, decisionMargin, modelVersion));
-            } else {
-                recordFailure();
-                LOGGER.log(Level.WARNING, "ML Service classify-review trả về HTTP {0}: {1}",
-                        new Object[]{response.statusCode(), response.body()});
-                return Optional.empty();
+            JsonObject json = response.get();
+            String label = requiredString(json, "label");
+            if (!Set.of("POSITIVE", "NEUTRAL", "NEGATIVE").contains(label)) {
+                throw new IllegalStateException("API returned an unsupported sentiment label: " + label);
             }
-        } catch (HttpTimeoutException te) {
+            int expectedCode = switch (label) {
+                case "NEGATIVE" -> 0;
+                case "POSITIVE" -> 1;
+                case "NEUTRAL" -> 2;
+                default -> -1;
+            };
+            int code = json.has("code") && !json.get("code").isJsonNull()
+                    ? json.get("code").getAsInt() : -1;
+            double margin = json.has("decision_margin") && !json.get("decision_margin").isJsonNull()
+                    ? json.get("decision_margin").getAsDouble() : Double.NaN;
+            String version = optionalString(json, "model_version", "UNKNOWN");
+            String modelSha256 = optionalString(json, "model_sha256", "UNKNOWN");
+            if (code != expectedCode || !Double.isFinite(margin) || margin < 0.0) {
+                throw new IllegalStateException("API response code/decision_margin is invalid");
+            }
+            if (!SENTIMENT_V2_VERSION.equals(version)) {
+                throw new IllegalStateException("API model version mismatch: " + version);
+            }
+            if (!SENTIMENT_V2_SHA256.equalsIgnoreCase(modelSha256)) {
+                throw new IllegalStateException("API Sentiment V2 artifact SHA-256 mismatch");
+            }
+            // A transport-level HTTP 200 is not a successful inference until the
+            // complete model contract (label/code/margin/version/hash) is valid.
+            recordSuccess();
+            return java.util.Optional.of(new SentimentApiResult(label, code, margin, version, modelSha256));
+        } catch (RuntimeException ex) {
             recordFailure();
-            LOGGER.log(Level.WARNING, "Timeout khi gọi ML Service classify-review ({0} ms)", reviewTimeout.toMillis());
-            return Optional.empty();
-        } catch (IOException | InterruptedException e) {
-            if (e instanceof InterruptedException) Thread.currentThread().interrupt();
-            recordFailure();
-            LOGGER.log(Level.WARNING, "Lỗi kết nối ML Service classify-review: {0}", e.getMessage());
-            return Optional.empty();
+            LOGGER.log(Level.WARNING, "Invalid Python Sentiment V2 response: {0}", ex.getMessage());
+            return java.util.Optional.empty();
         }
     }
 
-    public Optional<BehaviorPrediction> predictBehavior(BehaviorFeatures f) {
-        if (!enabled || f == null || isCircuitOpen()) {
-            return Optional.empty();
-        }
-
+    private java.util.Optional<JsonObject> postJson(String path, JsonObject payload, String task) {
         try {
-            Map<String, Object> featureMap = new HashMap<>();
-            featureMap.put("duration_sec", f.getDurationSec());
-            featureMap.put("event_count", f.getEventCount());
-            featureMap.put("view_count", f.getViewCount());
-            featureMap.put("addtocart_count", f.getAddToCartCount());
-            featureMap.put("unique_items", f.getUniqueItems());
-            featureMap.put("unique_view_items", f.getUniqueViewItems());
-            featureMap.put("unique_cart_items", f.getUniqueCartItems());
-            featureMap.put("time_to_first_cart_sec", f.getTimeToFirstCartSec());
-            featureMap.put("views_after_first_cart", f.getViewsAfterFirstCart());
-            featureMap.put("time_since_first_cart_sec", f.getTimeSinceFirstCartSec());
-            featureMap.put("last_event_is_cart", f.getLastEventIsCart());
-            featureMap.put("mean_gap_sec", f.getMeanGapSec());
-            featureMap.put("max_gap_sec", f.getMaxGapSec());
-            featureMap.put("weekend", f.getWeekend());
-            featureMap.put("is_returning", f.getReturning());
-            featureMap.put("cart_event_ratio", f.getCartEventRatio());
-            featureMap.put("cart_repeat_count", f.getCartRepeatCount());
-
-            Map<String, Object> rootPayload = Map.of("features", featureMap);
-            String jsonBody = gson.toJson(rootPayload);
-
             HttpRequest request = HttpRequest.newBuilder()
-                    .uri(URI.create(baseUrl + "/api/predict-behavior"))
-                    .timeout(behaviorTimeout)
-                    .header("Content-Type", "application/json")
+                    .uri(URI.create(baseUrl + path))
+                    .timeout(timeout)
+                    .header("Content-Type", "application/json; charset=utf-8")
                     .header("Accept", "application/json")
-                    .POST(HttpRequest.BodyPublishers.ofString(jsonBody))
+                    .POST(HttpRequest.BodyPublishers.ofString(gson.toJson(payload)))
                     .build();
-
             HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
-
-            if (response.statusCode() == 200) {
+            if (response.statusCode() == 422 && "sentiment".equals(task)) {
+                // The API is reachable and healthy, but the review has no usable V2
+                // vocabulary features. Fall back to Java without penalizing the circuit.
                 recordSuccess();
-                JsonObject json = JsonParser.parseString(response.body()).getAsJsonObject();
-                String label = json.get("label").getAsString();
-                String modelVersion = json.has("model_version") && !json.get("model_version").isJsonNull()
-                        ? json.get("model_version").getAsString() : "UNKNOWN";
-
-                int[] votes = new int[0];
-                if (json.has("votes") && json.get("votes").isJsonArray()) {
-                    JsonArray arr = json.getAsJsonArray("votes");
-                    votes = new int[arr.size()];
-                    for (int i = 0; i < arr.size(); i++) votes[i] = arr.get(i).getAsInt();
-                }
-
-                double[] decisionValues = new double[0];
-                if (json.has("decision_values") && json.get("decision_values").isJsonArray()) {
-                    JsonArray arr = json.getAsJsonArray("decision_values");
-                    decisionValues = new double[arr.size()];
-                    for (int i = 0; i < arr.size(); i++) decisionValues[i] = arr.get(i).getAsDouble();
-                }
-
-                return Optional.of(new BehaviorPrediction(label, votes, decisionValues, modelVersion, "PYTHON_API"));
-            } else {
-                recordFailure();
-                LOGGER.log(Level.WARNING, "ML Service predict-behavior trả về HTTP {0}: {1}",
-                        new Object[]{response.statusCode(), response.body()});
-                return Optional.empty();
+                LOGGER.fine("Python Sentiment V2 returned HTTP 422 (no usable V2 features); using Java fallback.");
+                return java.util.Optional.empty();
             }
-        } catch (HttpTimeoutException te) {
+            if (response.statusCode() != 200) {
+                recordFailure();
+                LOGGER.log(Level.WARNING, "Python ML API {0} returned HTTP {1}",
+                        new Object[]{task, response.statusCode()});
+                return java.util.Optional.empty();
+            }
+            JsonObject json = JsonParser.parseString(response.body()).getAsJsonObject();
+            // classifyReview() validates the task-specific contract before recording success.
+            return java.util.Optional.of(json);
+        } catch (IOException ex) {
             recordFailure();
-            LOGGER.log(Level.WARNING, "Timeout khi gọi ML Service predict-behavior ({0} ms)", behaviorTimeout.toMillis());
-            return Optional.empty();
-        } catch (IOException | InterruptedException e) {
-            if (e instanceof InterruptedException) Thread.currentThread().interrupt();
+            LOGGER.log(Level.WARNING, "Cannot reach Python ML API {0}: {1}", new Object[]{task, ex.getMessage()});
+            return java.util.Optional.empty();
+        } catch (InterruptedException ex) {
+            Thread.currentThread().interrupt();
             recordFailure();
-            LOGGER.log(Level.WARNING, "Lỗi kết nối ML Service predict-behavior: {0}", e.getMessage());
-            return Optional.empty();
+            LOGGER.log(Level.WARNING, "Interrupted during Python ML API {0} request", task);
+            return java.util.Optional.empty();
+        } catch (RuntimeException ex) {
+            recordFailure();
+            LOGGER.log(Level.WARNING, "Invalid Python ML API {0} response: {1}", new Object[]{task, ex.getMessage()});
+            return java.util.Optional.empty();
         }
+    }
+
+    private void recordSuccess() {
+        consecutiveFailures.set(0);
+        circuitOpenedAt.set(0L);
+        halfOpenProbeInFlight.set(false);
+        circuitOpen.set(false);
+    }
+
+    private void recordFailure() {
+        long now = System.currentTimeMillis();
+        if (circuitOpen.get()) {
+            circuitOpenedAt.set(now);
+            halfOpenProbeInFlight.set(false);
+            LOGGER.warning("Python ML API half-open probe failed; circuit remains OPEN for another 30 seconds.");
+            return;
+        }
+        int failures = consecutiveFailures.incrementAndGet();
+        if (failures >= FAILURE_THRESHOLD && circuitOpen.compareAndSet(false, true)) {
+            circuitOpenedAt.set(now);
+            halfOpenProbeInFlight.set(false);
+            LOGGER.warning("Python ML API circuit breaker OPEN for 30 seconds after 3 consecutive failures.");
+        }
+    }
+
+    private static String requiredString(JsonObject json, String key) {
+        if (!json.has(key) || json.get(key).isJsonNull() || json.get(key).getAsString().isBlank()) {
+            throw new IllegalStateException("API response is missing required field '" + key + "'");
+        }
+        return json.get(key).getAsString();
+    }
+
+    private static String optionalString(JsonObject json, String key, String fallback) {
+        return json.has(key) && !json.get(key).isJsonNull() ? json.get(key).getAsString() : fallback;
+    }
+
+    private static String normalizeBaseUrl(String value) {
+        String candidate = value == null || value.isBlank() ? DEFAULT_BASE_URL : value.trim();
+        while (candidate.endsWith("/")) candidate = candidate.substring(0, candidate.length() - 1);
+        URI uri = URI.create(candidate);
+        if (!"http".equalsIgnoreCase(uri.getScheme()) && !"https".equalsIgnoreCase(uri.getScheme())) {
+            throw new IllegalArgumentException("ML_SERVICE_BASE_URL must use http or https");
+        }
+        if (uri.getHost() == null) throw new IllegalArgumentException("ML_SERVICE_BASE_URL must contain a valid host");
+        return candidate;
+    }
+
+    private static String resolveBaseUrl() {
+        return readSetting("ML_SERVICE_BASE_URL", "ml.service.base.url",
+                readSetting("ML_SERVICE_URL", "ml.service.url", DEFAULT_BASE_URL));
+    }
+
+    private static Duration resolveTimeout() {
+        String raw = readSetting("ML_SERVICE_TIMEOUT_MS", "ml.service.timeout.ms", "800");
+        try {
+            long millis = Long.parseLong(raw);
+            return millis > 0 && millis <= 10_000 ? Duration.ofMillis(millis) : DEFAULT_TIMEOUT;
+        } catch (NumberFormatException ex) {
+            return DEFAULT_TIMEOUT;
+        }
+    }
+
+    private static Mode resolveMode() {
+        String raw = readSetting("ML_SERVICE_MODE", "ml.service.mode", "PRIMARY")
+                .trim().toUpperCase(Locale.ROOT);
+        try {
+            return Mode.valueOf(raw);
+        } catch (IllegalArgumentException ex) {
+            LOGGER.warning("Unknown ML_SERVICE_MODE='" + raw + "'; falling back to OFF.");
+            return Mode.OFF;
+        }
+    }
+
+    private static String readSetting(String envName, String propertyName, String fallback) {
+        String value = System.getenv(envName);
+        if (value == null || value.isBlank()) value = System.getProperty(propertyName);
+        return value == null || value.isBlank() ? fallback : value.trim();
     }
 }

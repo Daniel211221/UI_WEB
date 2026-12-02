@@ -63,10 +63,14 @@
                                                     onclick="prepareEdit('category', '${c.category_id}', '${c.category_name}')" title="Sửa danh mục">
                                                 <i class="bi bi-pencil-square"></i>
                                             </button>
-                                            <a href="category?action=delete&type=category&id=${c.category_id}" class="btn btn-sm btn-outline-danger"
-                                               onclick="return confirm('Xóa danh mục gốc sẽ xóa toàn bộ dữ liệu liên kết! Xác nhận xóa?')">
-                                                <i class="bi bi-trash"></i>
-                                            </a>
+                                            <form action="category" method="post" class="d-inline"
+                                                  onsubmit="return confirm('Xóa danh mục gốc sẽ xóa toàn bộ dữ liệu liên kết! Xác nhận xóa?')">
+                                                <input type="hidden" name="_csrf" value="${sessionScope.CSRF_TOKEN}">
+                                                <input type="hidden" name="mode" value="delete">
+                                                <input type="hidden" name="type" value="category">
+                                                <input type="hidden" name="id" value="${c.category_id}">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                            </form>
                                         </td>
                                     </tr>
 
@@ -91,10 +95,14 @@
                                                         onclick="prepareEdit('brand', '${b.brand_id}', '${b.brand_name}', '${c.category_id}')" title="Sửa tên thương hiệu">
                                                     <i class="bi bi-pencil"></i>
                                                 </button>
-                                                <a href="category?action=delete&type=brand&id=${b.brand_id}" class="btn btn-sm btn-outline-danger"
-                                                   onclick="return confirm('Bạn có chắc chắn muốn xóa thương hiệu này khỏi danh mục?')">
-                                                    <i class="bi bi-trash"></i>
-                                                </a>
+                                                <form action="category" method="post" class="d-inline"
+                                                      onsubmit="return confirm('Bạn có chắc chắn muốn xóa thương hiệu này khỏi danh mục?')">
+                                                    <input type="hidden" name="_csrf" value="${sessionScope.CSRF_TOKEN}">
+                                                    <input type="hidden" name="mode" value="delete">
+                                                    <input type="hidden" name="type" value="brand">
+                                                    <input type="hidden" name="id" value="${b.brand_id}">
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                                </form>
                                             </td>
                                         </tr>
                                     </c:forEach>
@@ -120,10 +128,14 @@
                                                         onclick="prepareEdit('attribute', '${attr.attribute_id}', '${attr.attribute_name}', '${c.category_id}')" title="Sửa nhu cầu">
                                                     <i class="bi bi-pencil"></i>
                                                 </button>
-                                                <a href="category?action=delete&type=attribute&id=${attr.attribute_id}" class="btn btn-sm btn-outline-danger"
-                                                   onclick="return confirm('Bạn có chắc chắn muốn xóa nhu cầu sử dụng này?')">
-                                                    <i class="bi bi-trash"></i>
-                                                </a>
+                                                <form action="category" method="post" class="d-inline"
+                                                      onsubmit="return confirm('Bạn có chắc chắn muốn xóa nhu cầu sử dụng này?')">
+                                                    <input type="hidden" name="_csrf" value="${sessionScope.CSRF_TOKEN}">
+                                                    <input type="hidden" name="mode" value="delete">
+                                                    <input type="hidden" name="type" value="attribute">
+                                                    <input type="hidden" name="id" value="${attr.attribute_id}">
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                                </form>
                                             </td>
                                         </tr>
                                     </c:forEach>
@@ -140,6 +152,7 @@
     <div class="modal fade" id="universalModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <form action="category" method="post" class="modal-content">
+                <input type="hidden" name="_csrf" value="${sessionScope.CSRF_TOKEN}">
                 <input type="hidden" name="mode" id="targetMode" value="add">
                 <input type="hidden" name="type" id="targetType" value="category">
                 <input type="hidden" name="id" id="targetId">

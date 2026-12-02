@@ -10,6 +10,7 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
+import utils.CsrfTokenUtil;
 
 @WebServlet(name = "AdminUserServlet", urlPatterns = {"/admin-users"})
 public class AdminUserServlet extends HttpServlet {
@@ -25,6 +26,8 @@ public class AdminUserServlet extends HttpServlet {
             response.sendRedirect("login.jsp");
             return;
         }
+
+        CsrfTokenUtil.ensureToken(session);
 
         // Gọi DAO lấy danh sách
         UserDAO dao = new UserDAO();

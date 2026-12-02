@@ -1,0 +1,5 @@
+# Minimal runtime dependencies for the active Sentiment V2 JSON API.
+# The legacy pickle predictors are preserved for source traceability but are not loaded.
+fastapi==0.162.5
+regex==2026.9.29
+uvicorn==0.54.0

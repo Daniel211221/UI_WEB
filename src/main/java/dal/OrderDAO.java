@@ -13,15 +13,18 @@ import java.util.List;
 
 public class OrderDAO extends DBContext {
 
-    // 1. Lưu hóa đơn mới
-    // 1. Lưu hóa đơn mới (Phiên bản hỗ trợ tích chọn sản phẩm)
+    // 1. Lưu hóa đơn mới (Hỗ trợ tích chọn sản phẩm)
     public int addOrder(User user, List<Item> itemsToBuy, double totalMoney, String address, String paymentMethod) {
         if (user == null || itemsToBuy == null || itemsToBuy.isEmpty()) {
             return 0;
         }
 
+        if (connection == null) return 0;
+
         int orderId = 0;
+        boolean oldAutoCommit = true;
         try {
+            oldAutoCommit = connection.getAutoCommit();
             connection.setAutoCommit(false);
 
             String sqlOrder = "INSERT INTO Orders (user_id, order_date, total_money, status_od, shipping_address, payment_method) "
@@ -91,7 +94,7 @@ public class OrderDAO extends DBContext {
         } finally {
             try {
                 if (connection != null) {
-                    connection.setAutoCommit(true);
+                    connection.setAutoCommit(oldAutoCommit);
                 }
             } catch (Exception e) {
                 e.printStackTrace();
@@ -100,24 +103,21 @@ public class OrderDAO extends DBContext {
     }
 
     // 2. Lấy danh sách đơn hàng của User
-    // Trong OrderDAO.java
     public List<Order> getOrdersByUserId(int userId) {
         List<Order> list = new ArrayList<>();
-        // Dùng đúng tên cột bạn đã cung cấp: status_od, total_money, order_date
         String sql = "SELECT order_id, user_id, order_date, total_money, status_od, shipping_address, payment_method " +
                 "FROM orders WHERE user_id = ?";
-        try {
-            PreparedStatement ps = connection.prepareStatement(sql);
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setInt(1, userId);
-            ResultSet rs = ps.executeQuery();
-            while (rs.next()) {
-                Order o = new Order();
-                o.setOrder_id(rs.getInt("order_id"));
-                o.setOrder_date(rs.getDate("order_date")); // hoặc getTimestamp
-                o.setTotal_money(rs.getDouble("total_money"));
-                o.setStatus_od(rs.getString("status_od")); // Lưu ý: Lấy kiểu String nếu DB là chữ
-                // ... set các trường còn lại
-                list.add(o);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    Order o = new Order();
+                    o.setOrder_id(rs.getInt("order_id"));
+                    o.setOrder_date(rs.getDate("order_date"));
+                    o.setTotal_money(rs.getDouble("total_money"));
+                    o.setStatus_od(rs.getString("status_od"));
+                    list.add(o);
+                }
             }
         } catch (Exception e) {
             e.printStackTrace();
@@ -125,35 +125,36 @@ public class OrderDAO extends DBContext {
         return list;
     }
 
-    // 3. Lấy chi tiết của một đơn hàng cụ thể
+    // 3. Lấy chi tiết sản phẩm của đơn hàng
     public List<OrderDetail> getOrderDetailByOrderId(int order_id) {
         List<OrderDetail> list = new ArrayList<>();
         String query = "SELECT d.order_id, d.product_id, p.product_name, p.image_url, d.price, d.quantity " +
                 "FROM OrderDetails d JOIN Products p ON d.product_id = p.product_id " +
                 "WHERE d.order_id = ?";
-        try {
-            PreparedStatement ps = connection.prepareStatement(query);
+        try (PreparedStatement ps = connection.prepareStatement(query)) {
             ps.setInt(1, order_id);
-            ResultSet rs = ps.executeQuery();
-            while (rs.next()) {
-                list.add(new OrderDetail(
-                        rs.getInt("order_id"),
-                        rs.getInt("product_id"),
-                        rs.getString("product_name"),
-                        rs.getString("image_url"),
-                        rs.getDouble("price"),
-                        rs.getInt("quantity")
-                ));
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    list.add(new OrderDetail(
+                            rs.getInt("order_id"),
+                            rs.getInt("product_id"),
+                            rs.getString("product_name"),
+                            rs.getString("image_url"),
+                            rs.getDouble("price"),
+                            rs.getInt("quantity")
+                    ));
+                }
             }
         } catch (Exception e) {
             e.printStackTrace();
         }
         return list;
     }
+
     public boolean isOrderBelongToUser(int order_id, int user_id) {
-        // Sửa id -> order_id, account_id -> user_id
         String query = "SELECT COUNT(*) FROM Orders WHERE order_id = ? AND user_id = ?";
-        try (PreparedStatement ps = connection.prepareStatement(query)) {
+        try (Connection conn = new DBContext().connection;
+             PreparedStatement ps = conn.prepareStatement(query)) {
             ps.setInt(1, order_id);
             ps.setInt(2, user_id);
             try (ResultSet rs = ps.executeQuery()) {
@@ -164,9 +165,9 @@ public class OrderDAO extends DBContext {
     }
 
     public void updateOrderStatus(int order_id, String status_od) {
-        // Sửa status -> status_od, id -> order_id
         String query = "UPDATE Orders SET status_od = ? WHERE order_id = ?";
-        try (PreparedStatement ps = connection.prepareStatement(query)) {
+        try (Connection conn = new DBContext().connection;
+             PreparedStatement ps = conn.prepareStatement(query)) {
             ps.setString(1, status_od);
             ps.setInt(2, order_id);
             ps.executeUpdate();
@@ -175,7 +176,8 @@ public class OrderDAO extends DBContext {
 
     public void updateStatusAndTracking(int orderId, String status, String tracking) {
         String query = "UPDATE Orders SET status_od = ?, tracking_number = ? WHERE order_id = ?";
-        try (PreparedStatement ps = connection.prepareStatement(query)) {
+        try (Connection conn = new DBContext().connection;
+             PreparedStatement ps = conn.prepareStatement(query)) {
             ps.setString(1, status);
             ps.setString(2, tracking);
             ps.setInt(3, orderId);
@@ -183,15 +185,14 @@ public class OrderDAO extends DBContext {
         } catch (Exception e) { e.printStackTrace(); }
     }
 
-    // 4. Lấy TẤT CẢ đơn hàng (Dành cho Admin)
+    // 4. Lấy tất cả đơn hàng (Dành cho Admin)
     public List<Order> getAllOrders() {
         List<Order> list = new ArrayList<>();
         String sql = "SELECT order_id, user_id, order_date, total_money, status_od, "
-                + "shipping_address, payment_method, tracking_number, cancel_reason " // Thêm cột này
+                + "shipping_address, payment_method, tracking_number, cancel_reason "
                 + "FROM Orders ORDER BY order_id ASC";
-        try {
-            PreparedStatement ps = connection.prepareStatement(sql);
-            ResultSet rs = ps.executeQuery();
+        try (PreparedStatement ps = connection.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 Order o = new Order();
                 o.setOrder_id(rs.getInt("order_id"));
@@ -202,7 +203,7 @@ public class OrderDAO extends DBContext {
                 o.setShipping_address(rs.getNString("shipping_address"));
                 o.setPayment_method(rs.getNString("payment_method"));
                 o.setTracking_number(rs.getString("tracking_number"));
-                o.setCancel_reason(rs.getNString("cancel_reason")); // Lấy lý do hủy từ DB
+                o.setCancel_reason(rs.getNString("cancel_reason"));
                 list.add(o);
             }
         } catch (Exception e) {
@@ -215,45 +216,49 @@ public class OrderDAO extends DBContext {
         String query = "UPDATE Orders SET status_od = ?, cancel_reason = ? WHERE order_id = ?";
         try (PreparedStatement ps = connection.prepareStatement(query)) {
             ps.setString(1, status_od);
-            ps.setNString(2, reason); // Sử dụng setNString để lưu tiếng Việt có dấu
+            ps.setNString(2, reason);
             ps.setInt(3, order_id);
             ps.executeUpdate();
         } catch (Exception e) {
             e.printStackTrace();
         }
     }
+
+    // 5. Lấy chi tiết đơn hàng kèm thông tin Khách hàng (Đã sửa triệt để câu lệnh SQL)
     public Order getOrderWithCustomerById(int orderId) {
-        // JOIN Orders với Users để lấy đầy đủ thông tin
-        String sql = "SELECT o.*, u.fullname, u.email, u.phone " +
+        String sql = "SELECT o.order_id, o.order_date, o.total_money, o.status_od, " +
+                "o.shipping_address, o.payment_method, o.tracking_number, o.cancel_reason, " +
+                "u.user_id, u.username, u.fullname, u.email, u.phone, u.address, u.role_id, u.status_usr " +
                 "FROM Orders o JOIN Users u ON o.user_id = u.user_id " +
                 "WHERE o.order_id = ?";
-        try {
-            PreparedStatement ps = connection.prepareStatement(sql);
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setInt(1, orderId);
-            ResultSet rs = ps.executeQuery();
-            if (rs.next()) {
-                Order o = new Order();
-                o.setOrder_id(rs.getInt("order_id"));
-                o.setOrder_date(rs.getTimestamp("order_date"));
-                o.setTotal_money(rs.getDouble("total_money"));
-                o.setStatus_od(rs.getString("status_od"));
-                o.setShipping_address(rs.getNString("shipping_address"));
-                o.setPayment_method(rs.getNString("payment_method"));
-                o.setTracking_number(rs.getString("tracking_number"));
-                o.setCancel_reason(rs.getNString("cancel_reason"));
-                o.setUser_id(rs.getInt("user_id"));
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    Order order = new Order();
+                    order.setOrder_id(rs.getInt("order_id"));
+                    order.setOrder_date(rs.getTimestamp("order_date"));
+                    order.setTotal_money(rs.getDouble("total_money"));
+                    order.setStatus_od(rs.getString("status_od"));
+                    order.setShipping_address(rs.getNString("shipping_address"));
+                    order.setPayment_method(rs.getNString("payment_method"));
+                    order.setTracking_number(rs.getString("tracking_number"));
+                    order.setCancel_reason(rs.getNString("cancel_reason"));
+                    order.setUser_id(rs.getInt("user_id"));
 
-                // Tạo đối tượng User và gán thông tin khách hàng
-                User u = new User(rs.getInt("user_id"), rs.getString("username"), rs.getString("password"), rs.getString("fullname"), rs.getString("email"), rs.getString("phone"), rs.getString("address"), rs.getInt("role_id"), rs.getInt("status_usr"));
-                u.setUser_id(rs.getInt("user_id"));
-                u.setFullname(rs.getNString("fullname")); // Khớp với trường fullname bạn gửi
-                u.setEmail(rs.getString("email"));
-                u.setPhone(rs.getString("phone"));
-
-                // Đưa đối tượng User vào trong Order
-                o.setUser(u);
-
-                return o;
+                    User user = new User(
+                            rs.getInt("user_id"),
+                            rs.getString("username"),
+                            rs.getNString("fullname"),
+                            rs.getString("email"),
+                            rs.getString("phone"),
+                            rs.getNString("address"),
+                            rs.getInt("role_id"),
+                            rs.getInt("status_usr")
+                    );
+                    order.setUser(user);
+                    return order;
+                }
             }
         } catch (Exception e) {
             e.printStackTrace();
@@ -261,13 +266,11 @@ public class OrderDAO extends DBContext {
         return null;
     }
 
-    // PHẦN 5: CÁC HÀM THỐNG KÊ DÀNH CHO ADMIN DASHBOARD
-    // 5.1. Tính tổng doanh thu (Chỉ tính những đơn 'Đã giao')
+    // 6. THỐNG KÊ DASHBOARD
     public double getTotalRevenue() {
         String sql = "SELECT SUM(total_money) FROM Orders WHERE status_od = N'Đã giao'";
-        try {
-            PreparedStatement ps = connection.prepareStatement(sql);
-            ResultSet rs = ps.executeQuery();
+        try (PreparedStatement ps = connection.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
             if (rs.next()) return rs.getDouble(1);
         } catch (Exception e) {
             e.printStackTrace();
@@ -275,12 +278,10 @@ public class OrderDAO extends DBContext {
         return 0;
     }
 
-    // 5.2. Đếm số lượng đơn hàng mới (Trạng thái 'Đang chờ xử lý')
     public int countNewOrders() {
         String sql = "SELECT COUNT(*) FROM Orders WHERE status_od = N'Đang chờ xử lý'";
-        try {
-            PreparedStatement ps = connection.prepareStatement(sql);
-            ResultSet rs = ps.executeQuery();
+        try (PreparedStatement ps = connection.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
             if (rs.next()) return rs.getInt(1);
         } catch (Exception e) {
             e.printStackTrace();
@@ -288,28 +289,24 @@ public class OrderDAO extends DBContext {
         return 0;
     }
 
-    // 5.3. Lấy 5 đơn hàng mới nhất để hiển thị ra bảng Dashboard
     public List<Order> getRecentOrders() {
         List<Order> list = new ArrayList<>();
-        // Lấy 5 đơn hàng, sắp xếp theo order_id giảm dần (mới nhất lên đầu)
         String sql = "SELECT TOP 5 order_id, user_id, order_date, total_money, status_od, "
                 + "shipping_address, payment_method, tracking_number, cancel_reason "
                 + "FROM Orders ORDER BY order_id DESC";
-        try {
-            PreparedStatement ps = connection.prepareStatement(sql);
-            ResultSet rs = ps.executeQuery();
+        try (PreparedStatement ps = connection.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 Order o = new Order();
                 o.setOrder_id(rs.getInt("order_id"));
                 o.setUser_id(rs.getInt("user_id"));
-                o.setOrder_date(rs.getDate("order_date")); // hoặc getTimestamp tùy bạn cấu hình
+                o.setOrder_date(rs.getDate("order_date"));
                 o.setTotal_money(rs.getDouble("total_money"));
                 o.setStatus_od(rs.getString("status_od"));
                 o.setShipping_address(rs.getNString("shipping_address"));
                 o.setPayment_method(rs.getNString("payment_method"));
                 o.setTracking_number(rs.getString("tracking_number"));
                 o.setCancel_reason(rs.getNString("cancel_reason"));
-
                 list.add(o);
             }
         } catch (Exception e) {
@@ -318,24 +315,18 @@ public class OrderDAO extends DBContext {
         return list;
     }
 
-    // 5.4. Lấy mảng doanh thu 12 tháng của năm hiện tại
     public double[] getMonthlyRevenue() {
-        // Tạo mảng 12 phần tử đại diện cho 12 tháng (mặc định các tháng sẽ là 0)
         double[] arr = new double[12];
-
-        // SQL Server: Tính tổng tiền theo tháng của năm hiện tại
         String sql = "SELECT MONTH(order_date) AS Month, SUM(total_money) AS Revenue " +
                 "FROM Orders " +
                 "WHERE YEAR(order_date) = YEAR(GETDATE()) AND status_od = N'Đã giao' " +
                 "GROUP BY MONTH(order_date)";
-        try {
-            PreparedStatement ps = connection.prepareStatement(sql);
-            ResultSet rs = ps.executeQuery();
+        try (PreparedStatement ps = connection.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
-                int month = rs.getInt("Month"); // Lấy số tháng (1 - 12)
-                double revenue = rs.getDouble("Revenue"); // Lấy tổng tiền
-                // Gán vào mảng (Tháng 1 tương ứng với index 0, Tháng 12 là index 11)
-                arr[month - 1] = revenue;
+                int month = rs.getInt("Month");
+                double revenue = rs.getDouble("Revenue");
+                if (month >= 1 && month <= arr.length) arr[month - 1] = revenue;
             }
         } catch (Exception e) {
             e.printStackTrace();
@@ -343,30 +334,23 @@ public class OrderDAO extends DBContext {
         return arr;
     }
 
-    // 5.5. Lấy mảng doanh thu theo từng ngày trong tháng hiện tại
     public double[] getDailyRevenueInMonth() {
-        // Lấy số ngày của tháng hiện tại
         java.time.YearMonth yearMonthObject = java.time.YearMonth.now();
         int daysInMonth = yearMonthObject.lengthOfMonth();
-
-        // Tạo mảng với số phần tử bằng số ngày trong tháng
         double[] arr = new double[daysInMonth];
 
-        // Tính tổng tiền theo từng ngày của tháng/năm hiện tại
         String sql = "SELECT DAY(order_date) AS Day, SUM(total_money) AS Revenue " +
                 "FROM Orders " +
                 "WHERE YEAR(order_date) = YEAR(GETDATE()) " +
                 "  AND MONTH(order_date) = MONTH(GETDATE()) " +
                 "  AND status_od = N'Đã giao' " +
                 "GROUP BY DAY(order_date)";
-        try {
-            PreparedStatement ps = connection.prepareStatement(sql);
-            ResultSet rs = ps.executeQuery();
+        try (PreparedStatement ps = connection.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
-                int day = rs.getInt("Day"); // Lấy ngày (1 - 31)
+                int day = rs.getInt("Day");
                 double revenue = rs.getDouble("Revenue");
-                // Gán vào mảng (Ngày 1 tương ứng với index 0)
-                arr[day - 1] = revenue;
+                if (day >= 1 && day <= arr.length) arr[day - 1] = revenue;
             }
         } catch (Exception e) {
             e.printStackTrace();

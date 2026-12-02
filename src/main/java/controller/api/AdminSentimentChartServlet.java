@@ -12,55 +12,70 @@ import model.User;
 
 import java.io.IOException;
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * API trả về dữ liệu phân bố cảm xúc theo thương hiệu phục vụ Biểu đồ Chart.js (NV3.6, NV3.8).
- */
+/** Live sentiment distribution by laptop brand from the current Sentiment SVM table. */
 @WebServlet(name = "AdminSentimentChartServlet", urlPatterns = {"/api/admin/sentiment-chart"})
 public class AdminSentimentChartServlet extends HttpServlet {
+    private static final Gson GSON = new Gson();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        HttpSession session = request.getSession();
-        User loginUser = (User) session.getAttribute("acc");
-
+        response.setCharacterEncoding("UTF-8");
         response.setContentType("application/json;charset=UTF-8");
 
-        if (loginUser == null || (loginUser.getRole_id() != 1 && loginUser.getRole_id() != 2)) {
-            response.setStatus(HttpServletResponse.SC_FORBIDDEN);
-            response.getWriter().write("{\"error\":\"Forbidden\"}");
+        HttpSession session = request.getSession(false);
+        User admin = session == null ? null : (User) session.getAttribute("acc");
+        if (admin == null || (admin.getRole_id() != 1 && admin.getRole_id() != 2)) {
+            writeError(response, HttpServletResponse.SC_FORBIDDEN, "Forbidden");
             return;
         }
 
-        FeedbackAnalysisDAO dao = new FeedbackAnalysisDAO();
-        List<Map<String, Object>> stats = dao.getBrandSentimentStats();
+        try (FeedbackAnalysisDAO dao = new FeedbackAnalysisDAO()) {
+            if (!dao.isTableAvailable()) {
+                writeError(response, HttpServletResponse.SC_SERVICE_UNAVAILABLE,
+                        "FeedbackAnalysis table is not ready");
+                return;
+            }
 
-        List<String> labels = new ArrayList<>();
-        List<Integer> positive = new ArrayList<>();
-        List<Integer> neutral = new ArrayList<>();
-        List<Integer> negative = new ArrayList<>();
+            List<Map<String, Object>> stats = dao.getBrandSentimentStats();
+            List<String> labels = new ArrayList<>();
+            List<Integer> positive = new ArrayList<>();
+            List<Integer> neutral = new ArrayList<>();
+            List<Integer> negative = new ArrayList<>();
+            List<Integer> totals = new ArrayList<>();
 
-        for (Map<String, Object> row : stats) {
-            String bName = (String) row.get("brandName");
-            int total = (Integer) row.getOrDefault("total", 0);
-            labels.add(bName + " (n=" + total + ")");
-            positive.add((Integer) row.get("positive"));
-            neutral.add((Integer) row.get("neutral"));
-            negative.add((Integer) row.get("negative"));
+            for (Map<String, Object> row : stats) {
+                String brand = String.valueOf(row.getOrDefault("brandName", "Không rõ thương hiệu"));
+                int pos = ((Number) row.getOrDefault("positive", 0)).intValue();
+                int neu = ((Number) row.getOrDefault("neutral", 0)).intValue();
+                int neg = ((Number) row.getOrDefault("negative", 0)).intValue();
+                int total = ((Number) row.getOrDefault("total", pos + neu + neg)).intValue();
+                labels.add(brand + " (n=" + total + ")");
+                positive.add(pos);
+                neutral.add(neu);
+                negative.add(neg);
+                totals.add(total);
+            }
+
+            Map<String, Object> body = new LinkedHashMap<>();
+            body.put("status", "ok");
+            body.put("dataBasis", "Effective sentiment label: final_label admin override first, otherwise predicted_label from the current Sentiment SVM inference.");
+            body.put("labels", labels);
+            body.put("positive", positive);
+            body.put("neutral", neutral);
+            body.put("negative", negative);
+            body.put("totals", totals);
+            body.put("totalBrands", labels.size());
+            response.getWriter().write(GSON.toJson(body));
         }
+    }
 
-        Map<String, Object> respMap = new HashMap<>();
-        respMap.put("status", "ok");
-        respMap.put("labels", labels);
-        respMap.put("positive", positive);
-        respMap.put("neutral", neutral);
-        respMap.put("negative", negative);
-        respMap.put("totalBrands", labels.size());
-
-        response.getWriter().write(new Gson().toJson(respMap));
+    private void writeError(HttpServletResponse response, int status, String message) throws IOException {
+        response.setStatus(status);
+        response.getWriter().write(GSON.toJson(Map.of("status", "error", "error", message)));
     }
 }

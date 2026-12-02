@@ -1,0 +1,1587 @@
+{
+  "manifest_version": 2,
+  "generated_for": "UI_WEB_Final_SVM_Integrated_R3_FIXED_TEST_Candidate",
+  "baseline": {
+    "name": "UI_WEB-main_Integrated_PreGit_REMOVED(3).zip",
+    "sha256": "2c408894ff259956df98dda6dec1a028c3092e6153e05931fe2b9e94483f69c5",
+    "source_tree_file_count": 160
+  },
+  "api_reference": {
+    "name": "UI_WEB-support-phuoc_Images removed(2).zip",
+    "sha256": "fa5479c24884afff6ae425306da08ed0482a9656b6b7d0461ec063bf3c0fb0a1",
+    "note": "Reference source for selected FastAPI/Java API components; not the UI baseline."
+  },
+  "candidate": {
+    "name": "UI_WEB_Final_SVM_Integrated_TEST_Candidate",
+    "file_count_including_manifest": 218,
+    "images_included": false
+  },
+  "counts": {
+    "KEEP": 124,
+    "MODIFY": 31,
+    "MOVED_TO_HISTORY": 3,
+    "ADD": 60,
+    "OMIT_LOCAL_METADATA": 2,
+    "MISSING_APPLICATION_SOURCE": 0
+  },
+  "interpretation": {
+    "candidate_file_count_equals_keep_plus_modify_plus_moved_plus_add": true,
+    "omitted_metadata_are_not_application_source": true,
+    "moved_historical_docs_retained": true,
+    "no_missing_application_source_files": true,
+    "manifest_self_hash": "excluded intentionally; ZIP-level SHA-256 is supplied separately."
+  },
+  "scope_notes": [
+    "No CSS file was changed; the supplied PreGit source tree contains no standalone .css files.",
+    "Inline style blocks in the five modified JSP files are verified byte-for-byte identical to PreGit.",
+    "admin_behavior.jsp visible model title/description text reflects active SVM K5 instead of legacy CatBoost; no layout/style redesign was made.",
+    "Other JSP edits are request/tracking/action-ID wiring, not visual redesign.",
+    "src/main/webapp/images was absent from the user-supplied source ZIP and is not included; restore it from the preserved original PreGit folder before browser E2E.",
+    "This manifest does not claim full Maven, SQL Server, Tomcat, or browser E2E acceptance."
+  ],
+  "entries": [
+    {
+      "path": ".ai/mcp/mcp.json",
+      "status": "OMIT_LOCAL_METADATA",
+      "baseline_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "candidate_sha256": null,
+      "reason": "Empty local MCP settings file; not application source."
+    },
+    {
+      "path": ".gitattributes",
+      "status": "KEEP",
+      "baseline_sha256": "1a1dbe176bc233b499d35a57db7513f2941c99ab9759f177830c9149be99005b",
+      "candidate_sha256": "1a1dbe176bc233b499d35a57db7513f2941c99ab9759f177830c9149be99005b",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": ".gitignore",
+      "status": "MODIFY",
+      "baseline_sha256": "f0683288407a34db5fca0ce37340b225d31520eb0605a871dd5a7086d9a63c82",
+      "candidate_sha256": "bd9cfe13cc013904f1a3c8c0c59f9ce797f28b5125669a2f83fcb6df884087fd",
+      "reason": "Exclude local secrets, build output and Python cache; preserve required wrapper files."
+    },
+    {
+      "path": ".idea/.gitignore",
+      "status": "KEEP",
+      "baseline_sha256": "99cf8e0c674840955d03ff19a4501c7ed49bbb2529ca9a1f6761a80108ee4ebe",
+      "candidate_sha256": "99cf8e0c674840955d03ff19a4501c7ed49bbb2529ca9a1f6761a80108ee4ebe",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": ".idea/compiler.xml",
+      "status": "KEEP",
+      "baseline_sha256": "18802d82d3a986857b00e7ac2df526266e137ebc80b6c172e3bf3092c2902126",
+      "candidate_sha256": "18802d82d3a986857b00e7ac2df526266e137ebc80b6c172e3bf3092c2902126",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": ".idea/encodings.xml",
+      "status": "KEEP",
+      "baseline_sha256": "f55bcbec9c0be897c826033aa7f06455c469f9148325abefa86bba404274e1df",
+      "candidate_sha256": "f55bcbec9c0be897c826033aa7f06455c469f9148325abefa86bba404274e1df",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": ".idea/jarRepositories.xml",
+      "status": "KEEP",
+      "baseline_sha256": "cc0f059f93a44575e2a909e9dd630777feb04ad028081d592d5906e8f588de3b",
+      "candidate_sha256": "cc0f059f93a44575e2a909e9dd630777feb04ad028081d592d5906e8f588de3b",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": ".idea/misc.xml",
+      "status": "KEEP",
+      "baseline_sha256": "6bec7c12f9218c8cc4679885306a2436cf02769c0cc710ea6befd11a7b92448a",
+      "candidate_sha256": "6bec7c12f9218c8cc4679885306a2436cf02769c0cc710ea6befd11a7b92448a",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": ".idea/workspace.xml",
+      "status": "OMIT_LOCAL_METADATA",
+      "baseline_sha256": "5d78adf6ca144f4823c683053a94b523a335b007afc19be46d3d9f99fb8d38e3",
+      "candidate_sha256": null,
+      "reason": "Machine-specific IntelliJ workspace file containing an old absolute local path."
+    },
+    {
+      "path": ".mvn/wrapper/maven-wrapper.jar",
+      "status": "KEEP",
+      "baseline_sha256": "360b616b24bc3557f0fce98549e102768f2367746501f7d74dad358d0ee794a2",
+      "candidate_sha256": "360b616b24bc3557f0fce98549e102768f2367746501f7d74dad358d0ee794a2",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": ".mvn/wrapper/maven-wrapper.properties",
+      "status": "KEEP",
+      "baseline_sha256": "a05d20d86cd451bb76dfa72a80694a9e4a42bca0e5a73a8982af88c96bda1c39",
+      "candidate_sha256": "a05d20d86cd451bb76dfa72a80694a9e4a42bca0e5a73a8982af88c96bda1c39",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "CATBOOST_D5_MERGE_CHECKS.json",
+      "status": "MOVED_TO_HISTORY",
+      "candidate_path": "docs/history/CATBOOST_D5_MERGE_CHECKS_HISTORICAL.json",
+      "baseline_sha256": "c9b930d6f089ae93873e4a4f57719cd37e9cdf72153a8ada6eb539238e118d7c",
+      "candidate_sha256": "6c86abdbf9dcde82e9caa91910f67c5b287d1912caa02b7a70bf8abbb38c95e5",
+      "reason": "Archived under docs/history to prevent an obsolete CatBoost/early-integration report from being mistaken for the active runtime. The historical record is retained."
+    },
+    {
+      "path": "CATBOOST_D5_MERGE_REPORT.md",
+      "status": "MOVED_TO_HISTORY",
+      "candidate_path": "docs/history/CATBOOST_D5_MERGE_REPORT_HISTORICAL.md",
+      "baseline_sha256": "e1efd46fde606429c54c6455c48228a7b997ff65019a458dbf679b964522c2c6",
+      "candidate_sha256": "f34a6b90b616598313c26e78388e86c182ffcda47bb5cea61f58ce7bdfdefbff",
+      "reason": "Archived under docs/history to prevent an obsolete CatBoost/early-integration report from being mistaken for the active runtime. The historical record is retained."
+    },
+    {
+      "path": "INTEGRATED_COMPONENTS_SHA256.json",
+      "status": "MOVED_TO_HISTORY",
+      "candidate_path": "docs/history/INTEGRATED_COMPONENTS_SHA256_HISTORICAL.json",
+      "baseline_sha256": "540014ababbd5ce12d7bb9048f8e764e4c60212836a7727ab2b6a0185be3398f",
+      "candidate_sha256": "a454a23e3205a7b5e4c038d52ad08d1aeeb4b73810de02ac44a4c70182b91c2a",
+      "reason": "Archived under docs/history to prevent an obsolete CatBoost/early-integration report from being mistaken for the active runtime. The historical record is retained."
+    },
+    {
+      "path": "PRE_GIT_CHECKLIST.md",
+      "status": "MODIFY",
+      "baseline_sha256": "110311bd8a344214ce52147aff7892d50f0ecedd7d1d4edbb2c37fdf8a49482d",
+      "candidate_sha256": "256ad940bbd4fb1dfe03305fffd42cbab64e724aa78606af58b0bbf52fec0bcf",
+      "reason": "Documentation updated to describe final candidate and limitations."
+    },
+    {
+      "path": "README.md",
+      "status": "MODIFY",
+      "baseline_sha256": "5bdd01b90c24873a5b912f20903811553c78d1f3bbeff5781ec149549b37c23e",
+      "candidate_sha256": "78bb73b1d7ea2b158fd988d06da73212fa578a4515895df5f8d32a9cfc1a066a",
+      "reason": "Documentation updated to describe final candidate and limitations."
+    },
+    {
+      "path": "database/behavior_catboost_visitor_history_migration_TEST.sql",
+      "status": "KEEP",
+      "baseline_sha256": "c3d8a953442aa9329e8b57bd732a97b5cc70afa7dbce0adb323e11811ba54471",
+      "candidate_sha256": "c3d8a953442aa9329e8b57bd732a97b5cc70afa7dbce0adb323e11811ba54471",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "database/feedback_sentiment_svm.sql",
+      "status": "KEEP",
+      "baseline_sha256": "ba6b2a9f80debde59e801d0320212477c21cbbe756c5b9ec9b0cb3fa7d2e49b8",
+      "candidate_sha256": "ba6b2a9f80debde59e801d0320212477c21cbbe756c5b9ec9b0cb3fa7d2e49b8",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "docs/behavior-catboost-d5/BAO_CAO_BAN_GIAO_BEHAVIOR_CATBOOST.md",
+      "status": "KEEP",
+      "baseline_sha256": "f91ba31e9165f2848d63f1dcfcd539e30327481ebecfa50aa38ba5f1fa780b39",
+      "candidate_sha256": "f91ba31e9165f2848d63f1dcfcd539e30327481ebecfa50aa38ba5f1fa780b39",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "docs/behavior-catboost-d5/BEHAVIOR_CATBOOST_MODEL_CONTRACT.json",
+      "status": "KEEP",
+      "baseline_sha256": "3256158511ea305680ace2d71e83ea8c8593fa14debc4bbd54c61d8ce0a9ab46",
+      "candidate_sha256": "3256158511ea305680ace2d71e83ea8c8593fa14debc4bbd54c61d8ce0a9ab46",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "docs/behavior-catboost-d5/D5_D6_GROUPED_VALIDATION_COMPARISON.json",
+      "status": "KEEP",
+      "baseline_sha256": "23c0259fb998c1af965281655410e8a6dc88e59764b702af913735324ae6b6cd",
+      "candidate_sha256": "23c0259fb998c1af965281655410e8a6dc88e59764b702af913735324ae6b6cd",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "docs/behavior-catboost-d5/HUONG_DAN_GOP_VA_CHAY.md",
+      "status": "KEEP",
+      "baseline_sha256": "208e1a186159e9c93f374373f9c7d8ae2b8c56fde77f5c31b0cef244dd6dca42",
+      "candidate_sha256": "208e1a186159e9c93f374373f9c7d8ae2b8c56fde77f5c31b0cef244dd6dca42",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "docs/behavior-catboost-d5/README_BEHAVIOR_CATBOOST.md",
+      "status": "KEEP",
+      "baseline_sha256": "45188f02b2138644ccb7d5c181a3636be9a93db1f90b65c82550135e3084f7ef",
+      "candidate_sha256": "45188f02b2138644ccb7d5c181a3636be9a93db1f90b65c82550135e3084f7ef",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "docs/sentiment-v2/MODEL_CARD_VI.md",
+      "status": "KEEP",
+      "baseline_sha256": "ac13a0b58427c64807c8ca6caacae88bd457cbb4811acbe949992e0f0c6bae69",
+      "candidate_sha256": "ac13a0b58427c64807c8ca6caacae88bd457cbb4811acbe949992e0f0c6bae69",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "docs/sentiment-v2/README_MERGE_GUIDE_FOR_FRIEND_VI.md",
+      "status": "KEEP",
+      "baseline_sha256": "98443ad5ac06d958d5f64464f2f4e618cf29e174e620ec0c7bcb3549a9d10f48",
+      "candidate_sha256": "98443ad5ac06d958d5f64464f2f4e618cf29e174e620ec0c7bcb3549a9d10f48",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "docs/sentiment-v2/SENTIMENT_IMPROVEMENT_BRIEF_VI.md",
+      "status": "KEEP",
+      "baseline_sha256": "d8584b5ebc79c8d4abf5b99c2ac63370dcf93c68d9b91aae8b3813e07dd91dff",
+      "candidate_sha256": "d8584b5ebc79c8d4abf5b99c2ac63370dcf93c68d9b91aae8b3813e07dd91dff",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "docs/sentiment-v2/TEST_STATUS_AND_LIMITATIONS_VI.md",
+      "status": "KEEP",
+      "baseline_sha256": "b4738373bbcc8e1f097927cc1575ebe13c0af6622b8a13f40c30c286fbee2ce8",
+      "candidate_sha256": "b4738373bbcc8e1f097927cc1575ebe13c0af6622b8a13f40c30c286fbee2ce8",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "ml/model_metrics.json",
+      "status": "KEEP",
+      "baseline_sha256": "2e525b127b5ff555aa92b7bc6fba5503bf68d44a5ae76731ec42a37a541b66d8",
+      "candidate_sha256": "2e525b127b5ff555aa92b7bc6fba5503bf68d44a5ae76731ec42a37a541b66d8",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "ml/requirements.txt",
+      "status": "KEEP",
+      "baseline_sha256": "6917bf25842ea4ee2485e92caa471907f3493d61386a62de8e8d87e60d46329e",
+      "candidate_sha256": "6917bf25842ea4ee2485e92caa471907f3493d61386a62de8e8d87e60d46329e",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "ml/train_sentiment_svm.py",
+      "status": "KEEP",
+      "baseline_sha256": "611b22291eac1aa9e10e3f551754e44e20ba0dc2ee6c1e67fb29171d3e5a1a44",
+      "candidate_sha256": "611b22291eac1aa9e10e3f551754e44e20ba0dc2ee6c1e67fb29171d3e5a1a44",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "mvnw",
+      "status": "KEEP",
+      "baseline_sha256": "4591ada725d05dbb596064ff1540d673a6252036699596d279ce8117606e823f",
+      "candidate_sha256": "4591ada725d05dbb596064ff1540d673a6252036699596d279ce8117606e823f",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "mvnw.cmd",
+      "status": "KEEP",
+      "baseline_sha256": "6d19e53372cb157e46f62b648832d34ab12f0e6b6b9f5f10b643f1f010bcc4c9",
+      "candidate_sha256": "6d19e53372cb157e46f62b648832d34ab12f0e6b6b9f5f10b643f1f010bcc4c9",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "pom.xml",
+      "status": "KEEP",
+      "baseline_sha256": "17488310a5bd4bc53b83bbde72ff107c5768ebec2264c77e5755ee7b420c2c10",
+      "candidate_sha256": "17488310a5bd4bc53b83bbde72ff107c5768ebec2264c77e5755ee7b420c2c10",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/java/com/example/ui_web/HelloServlet.java",
+      "status": "KEEP",
+      "baseline_sha256": "1eb7a6b632b672719f507f751a2c984eb2b075d75ffac10c74f9e7f3651f2147",
+      "candidate_sha256": "1eb7a6b632b672719f507f751a2c984eb2b075d75ffac10c74f9e7f3651f2147",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/java/controller/AboutServlet.java",
+      "status": "KEEP",
+      "baseline_sha256": "f66a5560994936adbda48a0660bdb3eccfac4e538a8c93d9a0d5bf63904f55c8",
+      "candidate_sha256": "f66a5560994936adbda48a0660bdb3eccfac4e538a8c93d9a0d5bf63904f55c8",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/java/controller/AccountServlet.java",
+      "status": "KEEP",
+      "baseline_sha256": "17bf5f2259dbef48e309b7aea649f4b3f55cd028c300c3328553d72cc2c13124",
+      "candidate_sha256": "17bf5f2259dbef48e309b7aea649f4b3f55cd028c300c3328553d72cc2c13124",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/java/controller/AddFeedbackServlet.java",
+      "status": "KEEP",
+      "baseline_sha256": "534b17b2a2608d2246895b68ea9e51c03ac1a8cfd3f3a7e8d5877af7aaa7aee0",
+      "candidate_sha256": "534b17b2a2608d2246895b68ea9e51c03ac1a8cfd3f3a7e8d5877af7aaa7aee0",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/java/controller/AddSliderServlet.java",
+      "status": "KEEP",
+      "baseline_sha256": "43251f6012969724785ccbe826cb8fecfe9a71159a37eedeeb0f9e73e045d56f",
+      "candidate_sha256": "43251f6012969724785ccbe826cb8fecfe9a71159a37eedeeb0f9e73e045d56f",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/java/controller/AddToCartServlet.java",
+      "status": "MODIFY",
+      "baseline_sha256": "5d6b8bbc43090e9315ded1dedc6c1302a3fbf049858814a37eb8d2ca4d13d4ae",
+      "candidate_sha256": "9776d04302647780a31f2ec9e3d228626fb3da2f5465bd7c8d1bc94101597223",
+      "reason": "Backend integration/reliability/Behavior runtime change; see FINAL_INTEGRATION_REPORT_VI.md."
+    },
+    {
+      "path": "src/main/java/controller/AdminActionFeedbackServlet.java",
+      "status": "KEEP",
+      "baseline_sha256": "f50c29a99af3ba03971f18780a7eb3ff83d3c3ab6503d189279d60dd2965ce86",
+      "candidate_sha256": "f50c29a99af3ba03971f18780a7eb3ff83d3c3ab6503d189279d60dd2965ce86",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/java/controller/AdminBehaviorServlet.java",
+      "status": "MODIFY",
+      "baseline_sha256": "c28d805016efd33a35d5463e6416f4de1b79a636ec64c34128a71827cb44f85d",
+      "candidate_sha256": "acabc8979d166248f0f0fd3421f3a453ac71e1ecc83525365383775f62f96644",
+      "reason": "Backend integration/reliability/Behavior runtime change; see FINAL_INTEGRATION_REPORT_VI.md."
+    },
+    {
+      "path": "src/main/java/controller/AdminDashboardServlet.java",
+      "status": "KEEP",
+      "baseline_sha256": "45e42ec664952bc290373091d4db73d16519ac052f0d5a74528f5373368ca1b4",
+      "candidate_sha256": "45e42ec664952bc290373091d4db73d16519ac052f0d5a74528f5373368ca1b4",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/java/controller/AdminFeedbackServlet.java",
+      "status": "KEEP",
+      "baseline_sha256": "5a409b7782800d226769aa253a88d07208a4bc0612a39b6e25eed7bcfd0878f5",
+      "candidate_sha256": "5a409b7782800d226769aa253a88d07208a4bc0612a39b6e25eed7bcfd0878f5",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/java/controller/AdminOrderServlet.java",
+      "status": "KEEP",
+      "baseline_sha256": "625ab0c567263867a276f43c2aa1d8d1fb0027ff4ef87953e3291aad67c0a717",
+      "candidate_sha256": "625ab0c567263867a276f43c2aa1d8d1fb0027ff4ef87953e3291aad67c0a717",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/java/controller/AdminProductServlet.java",
+      "status": "KEEP",
+      "baseline_sha256": "030cc4b396d626cdc79328366cb40272da3d958fe13050c0e1b8bf52c966f968",
+      "candidate_sha256": "030cc4b396d626cdc79328366cb40272da3d958fe13050c0e1b8bf52c966f968",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/java/controller/AdminSliderServlet.java",
+      "status": "KEEP",
+      "baseline_sha256": "1fafe7dd662676c43e70dacb1214fbbea03c4982b579a8ac84dc1d4110e41882",
+      "candidate_sha256": "1fafe7dd662676c43e70dacb1214fbbea03c4982b579a8ac84dc1d4110e41882",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/java/controller/AdminUserServlet.java",
+      "status": "KEEP",
+      "baseline_sha256": "5884f2bc721ab41107a6a3b0bd850de693b4c9ee187138655f68a474cc46208a",
+      "candidate_sha256": "5884f2bc721ab41107a6a3b0bd850de693b4c9ee187138655f68a474cc46208a",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/java/controller/BehaviorVisitorIdentityFilter.java",
+      "status": "MODIFY",
+      "baseline_sha256": "8367add35fba4cf58e63b6e9deb60ebd51a0fc692e620c217833cf8a4e7c790f",
+      "candidate_sha256": "bb05027222589d2064e86daadcb6ad09ea25ebe4c8eb35f2cce8a7858367c75a",
+      "reason": "Backend integration/reliability/Behavior runtime change; see FINAL_INTEGRATION_REPORT_VI.md."
+    },
+    {
+      "path": "src/main/java/controller/BlockUserServlet.java",
+      "status": "KEEP",
+      "baseline_sha256": "f6164f2598475850d2f02651c57b00d9d7b5ed9beeb45e266a6622dc125e89d6",
+      "candidate_sha256": "f6164f2598475850d2f02651c57b00d9d7b5ed9beeb45e266a6622dc125e89d6",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/java/controller/CancelOrderServlet.java",
+      "status": "KEEP",
+      "baseline_sha256": "422aefc777e500d9b16355e6be1adc3e4af46c8598aea733abfa54dd2401a39a",
+      "candidate_sha256": "422aefc777e500d9b16355e6be1adc3e4af46c8598aea733abfa54dd2401a39a",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/java/controller/CartServlet.java",
+      "status": "KEEP",
+      "baseline_sha256": "b26d414283e79d28611814d6ecc72fd43f021497d2d3cba67ab0c6af6fc0a4d0",
+      "candidate_sha256": "b26d414283e79d28611814d6ecc72fd43f021497d2d3cba67ab0c6af6fc0a4d0",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/java/controller/CategoryAdminServlet.java",
+      "status": "KEEP",
+      "baseline_sha256": "50df4f0ef56d3863ece04f935c62a28acab829bba7071248455379e72d4eefab",
+      "candidate_sha256": "50df4f0ef56d3863ece04f935c62a28acab829bba7071248455379e72d4eefab",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/java/controller/ChangePasswordProfileServlet.java",
+      "status": "KEEP",
+      "baseline_sha256": "18cf39a8b50be769c3cf78f6463d06481d59a2887a260167d0ca9d2e030808e5",
+      "candidate_sha256": "18cf39a8b50be769c3cf78f6463d06481d59a2887a260167d0ca9d2e030808e5",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/java/controller/CheckoutServlet.java",
+      "status": "KEEP",
+      "baseline_sha256": "212eab87402e7ae6f81aa1cd754c71a060a239d72b144c3ff12ac4ea63d66fe6",
+      "candidate_sha256": "212eab87402e7ae6f81aa1cd754c71a060a239d72b144c3ff12ac4ea63d66fe6",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/java/controller/DeleteSliderServlet.java",
+      "status": "KEEP",
+      "baseline_sha256": "6a0168a0aa1c8cb2d9a0892ed5d25a5e1495bf98e5ce9785682057f676796b8e",
+      "candidate_sha256": "6a0168a0aa1c8cb2d9a0892ed5d25a5e1495bf98e5ce9785682057f676796b8e",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/java/controller/DetailServlet.java",
+      "status": "MODIFY",
+      "baseline_sha256": "19bfcac03a38c6ccd0d0c39ab9615b7c09822d125de4d385f2c545188d2cb556",
+      "candidate_sha256": "88a72aec9429f49dd4846ce47db239438f2aa36ba17c51f0ef558f685bc1106c",
+      "reason": "Backend integration/reliability/Behavior runtime change; see FINAL_INTEGRATION_REPORT_VI.md."
+    },
+    {
+      "path": "src/main/java/controller/EditFeedbackServlet.java",
+      "status": "KEEP",
+      "baseline_sha256": "95da66995050a5cebca4b6e960c038bdb98af336fac2db72e582085c397381c7",
+      "candidate_sha256": "95da66995050a5cebca4b6e960c038bdb98af336fac2db72e582085c397381c7",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/java/controller/EditProfileServlet.java",
+      "status": "KEEP",
+      "baseline_sha256": "45cc173f62cabce4c30f4e7d8816977cf07481c36cec4edc1d8028ff0de58502",
+      "candidate_sha256": "45cc173f62cabce4c30f4e7d8816977cf07481c36cec4edc1d8028ff0de58502",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/java/controller/ExportExcelServlet.java",
+      "status": "KEEP",
+      "baseline_sha256": "d10939d6ab0f0b8e1bc68337441be176fc97dc79a15ed324df4374e488f3ca5b",
+      "candidate_sha256": "d10939d6ab0f0b8e1bc68337441be176fc97dc79a15ed324df4374e488f3ca5b",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/java/controller/ForgotPasswordServlet.java",
+      "status": "KEEP",
+      "baseline_sha256": "38a6f56432530f8b034a3d32a722ee115f478758f6d8742cd6895eacd6c14316",
+      "candidate_sha256": "38a6f56432530f8b034a3d32a722ee115f478758f6d8742cd6895eacd6c14316",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/java/controller/HomeServlet.java",
+      "status": "KEEP",
+      "baseline_sha256": "1deb1cfacd5f8913b64bd615cd2fdbd99deae9c27eaffd0a18d75b81fa51b576",
+      "candidate_sha256": "1deb1cfacd5f8913b64bd615cd2fdbd99deae9c27eaffd0a18d75b81fa51b576",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/java/controller/InstallmentPolicyServlet.java",
+      "status": "KEEP",
+      "baseline_sha256": "bd2cf8dc9e055accc91a63a84e77dfa94168a296114ff1cc64a84043c50d5197",
+      "candidate_sha256": "bd2cf8dc9e055accc91a63a84e77dfa94168a296114ff1cc64a84043c50d5197",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/java/controller/LoadAttributeServlet.java",
+      "status": "KEEP",
+      "baseline_sha256": "7bda0f7cbb9b49383b49aefee03fbaac5e8086cce276a91c4836885f6bdf7cef",
+      "candidate_sha256": "7bda0f7cbb9b49383b49aefee03fbaac5e8086cce276a91c4836885f6bdf7cef",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/java/controller/LoadBrandServlet.java",
+      "status": "KEEP",
+      "baseline_sha256": "1023782f130c46581b1704c3f23c4c7c86b3bd274d72f23acba51d71cb20ed2b",
+      "candidate_sha256": "1023782f130c46581b1704c3f23c4c7c86b3bd274d72f23acba51d71cb20ed2b",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/java/controller/LoginServlet.java",
+      "status": "KEEP",
+      "baseline_sha256": "c38db13c4e6924de807a5af98d22e3ddf9c7b0e225981c9884517d931638516e",
+      "candidate_sha256": "c38db13c4e6924de807a5af98d22e3ddf9c7b0e225981c9884517d931638516e",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/java/controller/LogoutServlet.java",
+      "status": "MODIFY",
+      "baseline_sha256": "2ba50a54004f09d72a3241d9d39459087428c44d0700ce5fc0bd801577f95487",
+      "candidate_sha256": "f2207e0cd342294cee882e02272e4f818645ed0a73d3dd365fd2bc396417d50d",
+      "reason": "Backend integration/reliability/Behavior runtime change; see FINAL_INTEGRATION_REPORT_VI.md."
+    },
+    {
+      "path": "src/main/java/controller/OrderDetailServlet.java",
+      "status": "KEEP",
+      "baseline_sha256": "5e2dba5a579044ae471b326ae7756b26c4f1babefbf672fbee2e9399b089dcca",
+      "candidate_sha256": "5e2dba5a579044ae471b326ae7756b26c4f1babefbf672fbee2e9399b089dcca",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/java/controller/PrivacyPolicyServlet.java",
+      "status": "KEEP",
+      "baseline_sha256": "715ca2fe9fe09ffd9ed52c5760186b5f2737a5cfeda944c920bfc1fb4682b0e4",
+      "candidate_sha256": "715ca2fe9fe09ffd9ed52c5760186b5f2737a5cfeda944c920bfc1fb4682b0e4",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/java/controller/ProcessCartServlet.java",
+      "status": "MODIFY",
+      "baseline_sha256": "d140c7b783da51024e9c8bb714471994ff2700c1e22c468787299893b99569dc",
+      "candidate_sha256": "2dae388a2d95731390fc2f2a4ee25c809906ead68412faab1fb8564cc4ac2b75",
+      "reason": "Backend integration/reliability/Behavior runtime change; see FINAL_INTEGRATION_REPORT_VI.md."
+    },
+    {
+      "path": "src/main/java/controller/QuickUpdateServlet.java",
+      "status": "KEEP",
+      "baseline_sha256": "08cbe5d607b90236ce4885df41885782714e2e8b32ef1811b4a94580922a99ff",
+      "candidate_sha256": "08cbe5d607b90236ce4885df41885782714e2e8b32ef1811b4a94580922a99ff",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/java/controller/ReactionFeedbackServlet.java",
+      "status": "KEEP",
+      "baseline_sha256": "a3965ebdf77f3efd0dcd0b85ff72cc642f92812c23a3989cfa30bb4dfc268226",
+      "candidate_sha256": "a3965ebdf77f3efd0dcd0b85ff72cc642f92812c23a3989cfa30bb4dfc268226",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/java/controller/RegisterServlet.java",
+      "status": "KEEP",
+      "baseline_sha256": "00dc2bfbe154c5bcd409a1c358cc77a5632d13d26cfa749b041bc15faede8fc2",
+      "candidate_sha256": "00dc2bfbe154c5bcd409a1c358cc77a5632d13d26cfa749b041bc15faede8fc2",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/java/controller/RepairServiceServlet.java",
+      "status": "KEEP",
+      "baseline_sha256": "b5cf7a26ec8a85ca9a476cb8d7a52f94dad2a7bdf33635e3f95acd70ba84a764",
+      "candidate_sha256": "b5cf7a26ec8a85ca9a476cb8d7a52f94dad2a7bdf33635e3f95acd70ba84a764",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/java/controller/SearchServlet.java",
+      "status": "KEEP",
+      "baseline_sha256": "2d879e12170f2face952bfb2887493ec227c27ac875c51e87d3840bbe0afc6e4",
+      "candidate_sha256": "2d879e12170f2face952bfb2887493ec227c27ac875c51e87d3840bbe0afc6e4",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/java/controller/ShoppingGuideServlet.java",
+      "status": "KEEP",
+      "baseline_sha256": "10edc4371ca0695d67b3a0964245f1271b7346b5bf120e39ad092d4bbdb56641",
+      "candidate_sha256": "10edc4371ca0695d67b3a0964245f1271b7346b5bf120e39ad092d4bbdb56641",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/java/controller/ToggleSliderServlet.java",
+      "status": "KEEP",
+      "baseline_sha256": "ba7ec3d6ceb0b1c5d4e902a8c6b2417fa8eddd5117ff73a44203531bd42cb3fa",
+      "candidate_sha256": "ba7ec3d6ceb0b1c5d4e902a8c6b2417fa8eddd5117ff73a44203531bd42cb3fa",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/java/controller/UpdateOrderServlet.java",
+      "status": "KEEP",
+      "baseline_sha256": "7238caec71c6b00f71a45a5fea3138e864871457a939ddba03067b76a5607aa1",
+      "candidate_sha256": "7238caec71c6b00f71a45a5fea3138e864871457a939ddba03067b76a5607aa1",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/java/controller/UpdateRoleServlet.java",
+      "status": "KEEP",
+      "baseline_sha256": "53bb549aa15b056dcccfd6a251b4bbe8752d63705a1a22de227b3953a7abf50d",
+      "candidate_sha256": "53bb549aa15b056dcccfd6a251b4bbe8752d63705a1a22de227b3953a7abf50d",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/java/dal/AttributeDAO.java",
+      "status": "KEEP",
+      "baseline_sha256": "9bcce512a64b3367949e884601b25ca0171c7b72397dae3e45a5ed8317693420",
+      "candidate_sha256": "9bcce512a64b3367949e884601b25ca0171c7b72397dae3e45a5ed8317693420",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/java/dal/BehaviorAnalyticsDAO.java",
+      "status": "MODIFY",
+      "baseline_sha256": "840ca5a9b876d78621a4be8346d6d272b5a3ffc1222d9a0755c4df846891beca",
+      "candidate_sha256": "9c7909881e543160a32c43eff909b53351280b8a96d095513a2d557f028a00da",
+      "reason": "Backend integration/reliability/Behavior runtime change; see FINAL_INTEGRATION_REPORT_VI.md."
+    },
+    {
+      "path": "src/main/java/dal/BehaviorFeatureDAO.java",
+      "status": "MODIFY",
+      "baseline_sha256": "e6136f093caf51ee7b7b6ce02f7ca79f0871071d6a5bbd80eef7de6ffcf6a0a3",
+      "candidate_sha256": "4ca4cf517e13411221b28c29cc7016581d0cc559cdb51f56d2dae5c25009785a",
+      "reason": "Backend integration/reliability/Behavior runtime change; see FINAL_INTEGRATION_REPORT_VI.md."
+    },
+    {
+      "path": "src/main/java/dal/BehaviorPredictionDAO.java",
+      "status": "MODIFY",
+      "baseline_sha256": "25b15e10803bafab96cd696c138bf7c16b7be6f4b8779ccf569cc26dbaa9f096",
+      "candidate_sha256": "0e0e00e80b2de9ed3a75e8ca03380bc4bed7554ac0c54bfdfe968a9440c5da41",
+      "reason": "Backend integration/reliability/Behavior runtime change; see FINAL_INTEGRATION_REPORT_VI.md."
+    },
+    {
+      "path": "src/main/java/dal/BehaviorTrackingDAO.java",
+      "status": "MODIFY",
+      "baseline_sha256": "ebd7263d3abea6c938c1c31df0a4976f6525e03c3b957e2dcf75a8b280e15714",
+      "candidate_sha256": "fe1afc9923167ad7b181f9523331ebfde959086470e5f4bacef5545e282142ab",
+      "reason": "Backend integration/reliability/Behavior runtime change; see FINAL_INTEGRATION_REPORT_VI.md."
+    },
+    {
+      "path": "src/main/java/dal/BrandDAO.java",
+      "status": "KEEP",
+      "baseline_sha256": "ee863a5b0cd3b8438e232057e6676eef0846fb540b5b6acf41e6a09fd2da8edf",
+      "candidate_sha256": "ee863a5b0cd3b8438e232057e6676eef0846fb540b5b6acf41e6a09fd2da8edf",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/java/dal/CartDAO.java",
+      "status": "MODIFY",
+      "baseline_sha256": "b6d61bcd031121043a82e2838f5c5ea02f6164b4594e5e0ead9b179b4fb9ea93",
+      "candidate_sha256": "d276ba3b86b859e546c8f5881ea74f309276f94ab50c8ed9360b480dacb18513",
+      "reason": "Backend integration/reliability/Behavior runtime change; see FINAL_INTEGRATION_REPORT_VI.md."
+    },
+    {
+      "path": "src/main/java/dal/CategoryDAO.java",
+      "status": "KEEP",
+      "baseline_sha256": "1031183a4588e93476d3e6f6098297f2b8a336743533cd97439b036695e0a71e",
+      "candidate_sha256": "1031183a4588e93476d3e6f6098297f2b8a336743533cd97439b036695e0a71e",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/java/dal/DBContext.java",
+      "status": "MODIFY",
+      "baseline_sha256": "df12094979bc20c8650c1b35d91fbbcf6259aedde139e75623d3fbfae633822a",
+      "candidate_sha256": "d06b1b502b3dc9fd6eb3e130dfe211490eb11e45f32df02b64ea3e5c0c55bd98",
+      "reason": "Backend integration/reliability/Behavior runtime change; see FINAL_INTEGRATION_REPORT_VI.md."
+    },
+    {
+      "path": "src/main/java/dal/FeedbackAnalysisDAO.java",
+      "status": "MODIFY",
+      "baseline_sha256": "a44091be37ebb5225767da68f5ca2eefeee395aa9fb6340a9a6259d26eda42a9",
+      "candidate_sha256": "e961624c93cb0c2bd4286157d001a427aba0d75c5e129595622bbb45e8a9746d",
+      "reason": "Backend integration/reliability/Behavior runtime change; see FINAL_INTEGRATION_REPORT_VI.md."
+    },
+    {
+      "path": "src/main/java/dal/FeedbackDAO.java",
+      "status": "KEEP",
+      "baseline_sha256": "db41660da8e16b4e9330d27f86494d00f1b689f590e9b971a3af96d293458856",
+      "candidate_sha256": "db41660da8e16b4e9330d27f86494d00f1b689f590e9b971a3af96d293458856",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/java/dal/OrderDAO.java",
+      "status": "KEEP",
+      "baseline_sha256": "2bbc36c5ffb3f2583857b6960e85f469b065a2b0cfd36da549cc5736de24b2cc",
+      "candidate_sha256": "2bbc36c5ffb3f2583857b6960e85f469b065a2b0cfd36da549cc5736de24b2cc",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/java/dal/ProductDAO.java",
+      "status": "KEEP",
+      "baseline_sha256": "709380c407d94e6fa46287e6e0968aa9f533dce64038dfe393d3d1a0d7e4828b",
+      "candidate_sha256": "709380c407d94e6fa46287e6e0968aa9f533dce64038dfe393d3d1a0d7e4828b",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/java/dal/SliderDAO.java",
+      "status": "KEEP",
+      "baseline_sha256": "31d9c0ee6efb867e5ca8f941bc04e2dabbbd04518d7900496401f4a3dafda8c8",
+      "candidate_sha256": "31d9c0ee6efb867e5ca8f941bc04e2dabbbd04518d7900496401f4a3dafda8c8",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/java/dal/UserDAO.java",
+      "status": "KEEP",
+      "baseline_sha256": "c15dc89bbb1852a389b33fa5d41f94ec5f04ca9a5f5ed3fd07c0ff8f9a814946",
+      "candidate_sha256": "c15dc89bbb1852a389b33fa5d41f94ec5f04ca9a5f5ed3fd07c0ff8f9a814946",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/java/filter/CategoryFilter.java",
+      "status": "KEEP",
+      "baseline_sha256": "016e5dc1a91bb7a3dc5ba92ccdc39dcc13f76071992d53cad2aef511cff5de31",
+      "candidate_sha256": "016e5dc1a91bb7a3dc5ba92ccdc39dcc13f76071992d53cad2aef511cff5de31",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/java/model/Attribute.java",
+      "status": "KEEP",
+      "baseline_sha256": "a4cde8de7096e55c0c802512a175cbf499d87e3b6a6bf2fd39fe562bc738543c",
+      "candidate_sha256": "a4cde8de7096e55c0c802512a175cbf499d87e3b6a6bf2fd39fe562bc738543c",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/java/model/BehaviorAnalyticsSummary.java",
+      "status": "KEEP",
+      "baseline_sha256": "caf9acad5240b915194574d37fec0d0119ed75ae6e74eab708675201a6a87d09",
+      "candidate_sha256": "caf9acad5240b915194574d37fec0d0119ed75ae6e74eab708675201a6a87d09",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/java/model/BehaviorEventRecord.java",
+      "status": "KEEP",
+      "baseline_sha256": "d2fcb63036a758c4d2848acd0c9ee37a22d3e90eed71693b36cf4c0156a5c164",
+      "candidate_sha256": "d2fcb63036a758c4d2848acd0c9ee37a22d3e90eed71693b36cf4c0156a5c164",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/java/model/BehaviorFeatures.java",
+      "status": "MODIFY",
+      "baseline_sha256": "82988d36535e70f1ff3b71c260ff4bafbf19b0c52cb0709703a12c063488a957",
+      "candidate_sha256": "7be3bf7c7a2f4c7beaa9321723a0f3248a6a0a9039150b2c50c84f8d5ad6c438",
+      "reason": "Backend integration/reliability/Behavior runtime change; see FINAL_INTEGRATION_REPORT_VI.md."
+    },
+    {
+      "path": "src/main/java/model/BehaviorPrediction.java",
+      "status": "MODIFY",
+      "baseline_sha256": "57a138499fe48cd6c53506e58052c763c2e88bce7479f909e0e53cd2341496ac",
+      "candidate_sha256": "a68296e99fecf65572318d797f3583de75463a5021bcc5bdc54754d55c4e7823",
+      "reason": "Backend integration/reliability/Behavior runtime change; see FINAL_INTEGRATION_REPORT_VI.md."
+    },
+    {
+      "path": "src/main/java/model/BehaviorPredictionRecord.java",
+      "status": "KEEP",
+      "baseline_sha256": "59ffb91e3c729ec8f2fc8d3bd1d729200dfd1e251daf410143c663caffa234fa",
+      "candidate_sha256": "59ffb91e3c729ec8f2fc8d3bd1d729200dfd1e251daf410143c663caffa234fa",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/java/model/BehaviorSessionAnalytics.java",
+      "status": "KEEP",
+      "baseline_sha256": "1f0288bd9251038e6b50e46aa36561578d6888f58b8badb9137f46ca1be6d03f",
+      "candidate_sha256": "1f0288bd9251038e6b50e46aa36561578d6888f58b8badb9137f46ca1be6d03f",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/java/model/Brand.java",
+      "status": "KEEP",
+      "baseline_sha256": "87d9b32364ba369ea7c8412f0422f22a1c9aa60b7e4e5ef5e3bc811635dd2c11",
+      "candidate_sha256": "87d9b32364ba369ea7c8412f0422f22a1c9aa60b7e4e5ef5e3bc811635dd2c11",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/java/model/Cart.java",
+      "status": "KEEP",
+      "baseline_sha256": "e68fe30d1a820056dfde26a3aadde01449ebeb54052dd2bc8ee9dbed441cc4a8",
+      "candidate_sha256": "e68fe30d1a820056dfde26a3aadde01449ebeb54052dd2bc8ee9dbed441cc4a8",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/java/model/Category.java",
+      "status": "KEEP",
+      "baseline_sha256": "9563c3a9ddd3a5a63e5062c3a861b73316f156dcb98824e849bf25d54332629f",
+      "candidate_sha256": "9563c3a9ddd3a5a63e5062c3a861b73316f156dcb98824e849bf25d54332629f",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/java/model/Feedback.java",
+      "status": "KEEP",
+      "baseline_sha256": "9004487b92e5f5374b6e99c27f26e83205e314c657c874f71d402425be090485",
+      "candidate_sha256": "9004487b92e5f5374b6e99c27f26e83205e314c657c874f71d402425be090485",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/java/model/FeedbackAnalysis.java",
+      "status": "MODIFY",
+      "baseline_sha256": "8c328977f8adda64ce84123edc13cd9afebd8cc81e57bcc9ee93be0d990e80d5",
+      "candidate_sha256": "3caf1f553ee8092fd2bd13b298db13c0f2c500f6f1c8cafed20acf28001e5b3d",
+      "reason": "Backend integration/reliability/Behavior runtime change; see FINAL_INTEGRATION_REPORT_VI.md."
+    },
+    {
+      "path": "src/main/java/model/FeedbackMedia.java",
+      "status": "KEEP",
+      "baseline_sha256": "1b1c93bb69c8132e5a3b00a512757f40e26835ecb7214e4313f94ad46549f03b",
+      "candidate_sha256": "1b1c93bb69c8132e5a3b00a512757f40e26835ecb7214e4313f94ad46549f03b",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/java/model/FeedbackReaction.java",
+      "status": "KEEP",
+      "baseline_sha256": "edd48a2e6fc710dce666178d8043c382d3d2f587edddd81fff8a04bfef70ff37",
+      "candidate_sha256": "edd48a2e6fc710dce666178d8043c382d3d2f587edddd81fff8a04bfef70ff37",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/java/model/FeedbackReply.java",
+      "status": "KEEP",
+      "baseline_sha256": "c2580f31c0f6ff7bb179e15f586de1334ffcabfe0c559165e1973dd7ea4051c4",
+      "candidate_sha256": "c2580f31c0f6ff7bb179e15f586de1334ffcabfe0c559165e1973dd7ea4051c4",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/java/model/Item.java",
+      "status": "KEEP",
+      "baseline_sha256": "23e74b06d4703a835704e45bd0ebb604760a71e5fa5ce139d736fe7e9d8483aa",
+      "candidate_sha256": "23e74b06d4703a835704e45bd0ebb604760a71e5fa5ce139d736fe7e9d8483aa",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/java/model/Order.java",
+      "status": "KEEP",
+      "baseline_sha256": "9e8d583ce97e599f57763c34cc942b4125b9f096fc3c17feba9e25a7e8def377",
+      "candidate_sha256": "9e8d583ce97e599f57763c34cc942b4125b9f096fc3c17feba9e25a7e8def377",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/java/model/OrderDetail.java",
+      "status": "KEEP",
+      "baseline_sha256": "bbdfd1ca7164c553612f13323a964648f878f771e9886d23c8ce2f2b94fcedfa",
+      "candidate_sha256": "bbdfd1ca7164c553612f13323a964648f878f771e9886d23c8ce2f2b94fcedfa",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/java/model/Product.java",
+      "status": "KEEP",
+      "baseline_sha256": "ec6c2e8ba60c66c2f530069902af9e4a702c4b14fdf6342a60508eafbccd6202",
+      "candidate_sha256": "ec6c2e8ba60c66c2f530069902af9e4a702c4b14fdf6342a60508eafbccd6202",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/java/model/SentimentPrediction.java",
+      "status": "KEEP",
+      "baseline_sha256": "00c2caef8315af69bea742473564d063316bc0b2c378476c749c40e721299bc4",
+      "candidate_sha256": "00c2caef8315af69bea742473564d063316bc0b2c378476c749c40e721299bc4",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/java/model/Slider.java",
+      "status": "KEEP",
+      "baseline_sha256": "a762746d4f8d234ad006cb074c72a06b057cc32ec31108b3b9e7b102c91f81cf",
+      "candidate_sha256": "a762746d4f8d234ad006cb074c72a06b057cc32ec31108b3b9e7b102c91f81cf",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/java/model/User.java",
+      "status": "KEEP",
+      "baseline_sha256": "429d38526399c542f095da3dbc51181b11bd1d9b77c3ae573e704166fa508a69",
+      "candidate_sha256": "429d38526399c542f095da3dbc51181b11bd1d9b77c3ae573e704166fa508a69",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/java/model/VisitorHistoryFeatures.java",
+      "status": "KEEP",
+      "baseline_sha256": "63b2f5a1b1f7003f3da07fc65eb4c339598270307c7d5639b3981baf710e6abb",
+      "candidate_sha256": "63b2f5a1b1f7003f3da07fc65eb4c339598270307c7d5639b3981baf710e6abb",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/java/service/BehaviorPersonalizationService.java",
+      "status": "MODIFY",
+      "baseline_sha256": "dfb4da0e967de5faa6f39b1daf966ed3b3e44f3f08bd8543aeed75b7844a93ac",
+      "candidate_sha256": "5ce012aca8f39ea4d31836ab5fa09dd295288293a2045abcf42020bf9e49409a",
+      "reason": "Backend integration/reliability/Behavior runtime change; see FINAL_INTEGRATION_REPORT_VI.md."
+    },
+    {
+      "path": "src/main/java/service/BehaviorPredictionService.java",
+      "status": "MODIFY",
+      "baseline_sha256": "00e3d45d2d48fddfc7799b87670a68082474042f4dd9fae0f78bce8fee795e09",
+      "candidate_sha256": "0f520d4b0f04a85c632ca22317a03482529b09a97e3e3b707f4c1824a38d2c49",
+      "reason": "Backend integration/reliability/Behavior runtime change; see FINAL_INTEGRATION_REPORT_VI.md."
+    },
+    {
+      "path": "src/main/java/service/BehaviorSessionPredictionCoordinator.java",
+      "status": "MODIFY",
+      "baseline_sha256": "b7ada9e9819e45947e6ae2bad1c30a7f9b0a142e3e54fca8d6f0b12a3d0614b3",
+      "candidate_sha256": "fe6cc9044155a08546eb1c2f1b1ad3a55bc72146d165180da5520f2390e1335e",
+      "reason": "Backend integration/reliability/Behavior runtime change; see FINAL_INTEGRATION_REPORT_VI.md."
+    },
+    {
+      "path": "src/main/java/service/BehaviorTrackingService.java",
+      "status": "MODIFY",
+      "baseline_sha256": "8bbdba41e44c23f0718fab94a4c1d1ba4fff5c29195dd1af2cd9b87521fb05ad",
+      "candidate_sha256": "bd0b9426a1d1975ba2eec97cb5d4b01b667bc7a3d61315227c7b1d620645b55a",
+      "reason": "Backend integration/reliability/Behavior runtime change; see FINAL_INTEGRATION_REPORT_VI.md."
+    },
+    {
+      "path": "src/main/java/service/FeedbackSentimentCoordinator.java",
+      "status": "MODIFY",
+      "baseline_sha256": "e6c7aed546741b0d13689057e6c284f330dbe7b6e0e2108256883228027e9152",
+      "candidate_sha256": "03747b6ca3a6313bb385dcba0ad4c0ba43e27c94fb47a6a74af32b755dcc4ef5",
+      "reason": "Backend integration/reliability/Behavior runtime change; see FINAL_INTEGRATION_REPORT_VI.md."
+    },
+    {
+      "path": "src/main/java/service/SentimentModel.java",
+      "status": "KEEP",
+      "baseline_sha256": "63c6f0c576963fccfdcbd405aea2b2af2dbd0914c03085117f07c8dd24f827fe",
+      "candidate_sha256": "63c6f0c576963fccfdcbd405aea2b2af2dbd0914c03085117f07c8dd24f827fe",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/java/service/SentimentService.java",
+      "status": "KEEP",
+      "baseline_sha256": "3a4d6c44f23848a43f8e1768949ab3da9c24d1f139726a5c81548053f0329945",
+      "candidate_sha256": "3a4d6c44f23848a43f8e1768949ab3da9c24d1f139726a5c81548053f0329945",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/java/utils/EmailUtils.java",
+      "status": "KEEP",
+      "baseline_sha256": "7e0d16f87a35ce037a23f4a2942ee2343864b1ebc0e27ab87f08b5594d77f4ef",
+      "candidate_sha256": "7e0d16f87a35ce037a23f4a2942ee2343864b1ebc0e27ab87f08b5594d77f4ef",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/resources/models/behavior_catboost_visitor_history_d5.json.gz",
+      "status": "KEEP",
+      "baseline_sha256": "ab81b2bb5028ef650a6d5610924258640d4c98255ea02976605d3b57618a1838",
+      "candidate_sha256": "ab81b2bb5028ef650a6d5610924258640d4c98255ea02976605d3b57618a1838",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/resources/models/sentiment_svm_v1.json.gz",
+      "status": "KEEP",
+      "baseline_sha256": "2bfd48144d0dc08d69530a086fff6abadeacc17cd5279d88c79e44570fd698e4",
+      "candidate_sha256": "2bfd48144d0dc08d69530a086fff6abadeacc17cd5279d88c79e44570fd698e4",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/resources/models/sentiment_svm_v2_candidate.json.gz",
+      "status": "KEEP",
+      "baseline_sha256": "8704eac1371191e83869d0e9f2f69ab8a8c26f0a0abddd9bcdf91fc3e26ad312",
+      "candidate_sha256": "8704eac1371191e83869d0e9f2f69ab8a8c26f0a0abddd9bcdf91fc3e26ad312",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/webapp/WEB-INF/web.xml",
+      "status": "KEEP",
+      "baseline_sha256": "e054afae042de1b4957f5ce6bd8be68be3393af34e64bfbd09cd52437b0c65b7",
+      "candidate_sha256": "e054afae042de1b4957f5ce6bd8be68be3393af34e64bfbd09cd52437b0c65b7",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/webapp/about.jsp",
+      "status": "KEEP",
+      "baseline_sha256": "2ec6d1dbcf8813e0aad533a8f97f8f6e3f2a6e224fed03f7e9dac8f8a6cf50b4",
+      "candidate_sha256": "2ec6d1dbcf8813e0aad533a8f97f8f6e3f2a6e224fed03f7e9dac8f8a6cf50b4",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/webapp/account.jsp",
+      "status": "KEEP",
+      "baseline_sha256": "e826eb63bb221e053ec0715a9c18b778af9939ae6042cbb68cad59297dd3c922",
+      "candidate_sha256": "e826eb63bb221e053ec0715a9c18b778af9939ae6042cbb68cad59297dd3c922",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/webapp/admin_add_slider.jsp",
+      "status": "KEEP",
+      "baseline_sha256": "c3459d795355bdb96b63ef87f46fe8cea81208ee7de728520e3bef55d0d2b4bd",
+      "candidate_sha256": "c3459d795355bdb96b63ef87f46fe8cea81208ee7de728520e3bef55d0d2b4bd",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/webapp/admin_behavior.jsp",
+      "status": "MODIFY",
+      "baseline_sha256": "2a7f1d464372d994b2ed69b59307b60202d6b2cc105c36514fb9950f4589d383",
+      "candidate_sha256": "421139e21045f0520b2fc2c8805d8dd068c2acf6a401f1b15b94d682bd1daa6c",
+      "reason": "Request/tracking/action-ID wiring or Behavior dashboard model-label/data-field update; inline visual styles verified identical."
+    },
+    {
+      "path": "src/main/webapp/admin_category.jsp",
+      "status": "KEEP",
+      "baseline_sha256": "8b67a417695cb09199557a9d43a821b208b552bf29a5c807c16a86ef09655655",
+      "candidate_sha256": "8b67a417695cb09199557a9d43a821b208b552bf29a5c807c16a86ef09655655",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/webapp/admin_dashboard.jsp",
+      "status": "KEEP",
+      "baseline_sha256": "e7cec5d0e86ba1b5250c26518dd2c1379f4a3c06f67f835899f36fbaf01c9541",
+      "candidate_sha256": "e7cec5d0e86ba1b5250c26518dd2c1379f4a3c06f67f835899f36fbaf01c9541",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/webapp/admin_feedback.jsp",
+      "status": "KEEP",
+      "baseline_sha256": "ebe166c33ccbacd91943d27ea8f1555a8a85e2f355f7aa3d52fcf0978f031f06",
+      "candidate_sha256": "ebe166c33ccbacd91943d27ea8f1555a8a85e2f355f7aa3d52fcf0978f031f06",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/webapp/admin_layout/sidebar.jsp",
+      "status": "KEEP",
+      "baseline_sha256": "55c1210829c4df3f6f7c6f4363e0ced580d9575df98f40d28bd2e995dbdd632c",
+      "candidate_sha256": "55c1210829c4df3f6f7c6f4363e0ced580d9575df98f40d28bd2e995dbdd632c",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/webapp/admin_orders.jsp",
+      "status": "KEEP",
+      "baseline_sha256": "ed7fe4673049c06a5a5b280a3ab6dbee5100e2894227a0431f2d411d04d4346c",
+      "candidate_sha256": "ed7fe4673049c06a5a5b280a3ab6dbee5100e2894227a0431f2d411d04d4346c",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/webapp/admin_product.jsp",
+      "status": "KEEP",
+      "baseline_sha256": "9c6c0972361532f304dd76ef16bffa637cd55e6214e36b85acafe169dafb4fb9",
+      "candidate_sha256": "9c6c0972361532f304dd76ef16bffa637cd55e6214e36b85acafe169dafb4fb9",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/webapp/admin_slider.jsp",
+      "status": "KEEP",
+      "baseline_sha256": "b4e7f4712b6608f636262ed87ab28b7d427d82f8c67c9cd13b556798f8599c19",
+      "candidate_sha256": "b4e7f4712b6608f636262ed87ab28b7d427d82f8c67c9cd13b556798f8599c19",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/webapp/admin_users.jsp",
+      "status": "KEEP",
+      "baseline_sha256": "25d32a9304ba2c0b70536b49d15cc702d6ee5dd4566ff271f06833428bbf8619",
+      "candidate_sha256": "25d32a9304ba2c0b70536b49d15cc702d6ee5dd4566ff271f06833428bbf8619",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/webapp/cart.jsp",
+      "status": "MODIFY",
+      "baseline_sha256": "9ddbe548679e1ceddd4298a0a5b5a513b6168643ae1e93fd1533991e76996228",
+      "candidate_sha256": "543c23607f4eac852605a99e92dcd13dd27903df0b65861ab9d81eb481153170",
+      "reason": "Request/tracking/action-ID wiring or Behavior dashboard model-label/data-field update; inline visual styles verified identical."
+    },
+    {
+      "path": "src/main/webapp/checkout.jsp",
+      "status": "KEEP",
+      "baseline_sha256": "31fd3beb1ce2d8223bf6d13e966452855b37af5f3a731b50ee19243258b3b635",
+      "candidate_sha256": "31fd3beb1ce2d8223bf6d13e966452855b37af5f3a731b50ee19243258b3b635",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/webapp/detail.jsp",
+      "status": "MODIFY",
+      "baseline_sha256": "3dc4559ce5ccec805a37b85aab27adb00f3e8a06b519e7f2a2637e5db93fb957",
+      "candidate_sha256": "e25aaec2a6f29a0582f634201840af1e5594fea2062cad99df3d3bce51a8708a",
+      "reason": "Request/tracking/action-ID wiring or Behavior dashboard model-label/data-field update; inline visual styles verified identical."
+    },
+    {
+      "path": "src/main/webapp/edit_profile.jsp",
+      "status": "KEEP",
+      "baseline_sha256": "8e8a1067e984887caa53f1e24ef42ecdc608ca33d155813c9ce82174642dfaa5",
+      "candidate_sha256": "8e8a1067e984887caa53f1e24ef42ecdc608ca33d155813c9ce82174642dfaa5",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/webapp/forgot_password.jsp",
+      "status": "KEEP",
+      "baseline_sha256": "4918ed4b070e28c916e8ed2b50c7b9b58d7875aac9d96e1f0cf4e9a7f8d4d96e",
+      "candidate_sha256": "4918ed4b070e28c916e8ed2b50c7b9b58d7875aac9d96e1f0cf4e9a7f8d4d96e",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/webapp/index.jsp",
+      "status": "KEEP",
+      "baseline_sha256": "28dce760f6412dbd7cb6b056470ba5c1495b9921ec61d7e2617f7523d065af7d",
+      "candidate_sha256": "28dce760f6412dbd7cb6b056470ba5c1495b9921ec61d7e2617f7523d065af7d",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/webapp/installment_policy.jsp",
+      "status": "KEEP",
+      "baseline_sha256": "dd7a3d7e291eeb18c3c120308710a0eca32bdde38c0f3db5803325d82230bc88",
+      "candidate_sha256": "dd7a3d7e291eeb18c3c120308710a0eca32bdde38c0f3db5803325d82230bc88",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/webapp/layout/footer.jsp",
+      "status": "MODIFY",
+      "baseline_sha256": "d7fff263963922d26641e77e20267a7207c63eaeb4c00bfdc809e54ba636ea27",
+      "candidate_sha256": "1309b14ab3c947beb8490b4b0ee4f2048c8e9eb0e8331cd8b4b615543d904bd2",
+      "reason": "Request/tracking/action-ID wiring or Behavior dashboard model-label/data-field update; inline visual styles verified identical."
+    },
+    {
+      "path": "src/main/webapp/layout/header.jsp",
+      "status": "MODIFY",
+      "baseline_sha256": "6440df0e4254330ff892e88c28ee15ac1214ec1a8221976bfaaf175d5e86b84f",
+      "candidate_sha256": "5636eeed47e3e106fd949e0178bc3c752ed1779fdb391f1344dd00cd517326da",
+      "reason": "Request/tracking/action-ID wiring or Behavior dashboard model-label/data-field update; inline visual styles verified identical."
+    },
+    {
+      "path": "src/main/webapp/login.jsp",
+      "status": "KEEP",
+      "baseline_sha256": "14100f5cca6324c340638e9dbf8f1b9f38695aaa6272643ada25281c89fb36e3",
+      "candidate_sha256": "14100f5cca6324c340638e9dbf8f1b9f38695aaa6272643ada25281c89fb36e3",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/webapp/order_detail.jsp",
+      "status": "KEEP",
+      "baseline_sha256": "fe102edc5554147f912eab2d5ead5d3a5e56808d970d461296d079f5101543bf",
+      "candidate_sha256": "fe102edc5554147f912eab2d5ead5d3a5e56808d970d461296d079f5101543bf",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/webapp/privacy_policy.jsp",
+      "status": "KEEP",
+      "baseline_sha256": "e45912f78fe74b6974665fc64f1c7d13721f6be3ac14af7cea8e9f7ad95ce461",
+      "candidate_sha256": "e45912f78fe74b6974665fc64f1c7d13721f6be3ac14af7cea8e9f7ad95ce461",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/webapp/register.jsp",
+      "status": "KEEP",
+      "baseline_sha256": "fefd8af89ac672104525f982c20065e2420b6a05a7686d1ec445d0d807c2aa36",
+      "candidate_sha256": "fefd8af89ac672104525f982c20065e2420b6a05a7686d1ec445d0d807c2aa36",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/webapp/repair_service.jsp",
+      "status": "KEEP",
+      "baseline_sha256": "0fd96074fa5c9e53d3f5ec3a746e517f9d2401e9a34c4efa7f74be2502461ad3",
+      "candidate_sha256": "0fd96074fa5c9e53d3f5ec3a746e517f9d2401e9a34c4efa7f74be2502461ad3",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/main/webapp/shopping_guide.jsp",
+      "status": "KEEP",
+      "baseline_sha256": "ee1995dddcc321f819400ebd99cbe149b7d0f7fa70ab64fbf7cda8d4384b076b",
+      "candidate_sha256": "ee1995dddcc321f819400ebd99cbe149b7d0f7fa70ab64fbf7cda8d4384b076b",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/test/java/model/BehaviorFeaturesTest.java",
+      "status": "MODIFY",
+      "baseline_sha256": "ce157cab2e8300a9eeb20a7de9beede543a93c495dc4cd2cc921824ef8ea2b17",
+      "candidate_sha256": "bb79684c99ac1bb5aae0b0fab93150dbdb2fcc0c76d61117a5332de1189a33aa",
+      "reason": "Backend integration/reliability/Behavior runtime change; see FINAL_INTEGRATION_REPORT_VI.md."
+    },
+    {
+      "path": "src/test/java/service/BehaviorPredictionServiceTest.java",
+      "status": "MODIFY",
+      "baseline_sha256": "fe78363033702da25daaab1bb4119838bd2b153e366d2e42a799be49625fcdcb",
+      "candidate_sha256": "e002ba1ccd0813f704ff0dc4e1d68f199f7f9f274353ba2fd9f5209daa9ba281",
+      "reason": "Backend integration/reliability/Behavior runtime change; see FINAL_INTEGRATION_REPORT_VI.md."
+    },
+    {
+      "path": "src/test/java/service/SentimentServiceTest.java",
+      "status": "KEEP",
+      "baseline_sha256": "868553878b81392a17dfd629420c15b8e22e097f27958d8ff65da441de77adc6",
+      "candidate_sha256": "868553878b81392a17dfd629420c15b8e22e097f27958d8ff65da441de77adc6",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "src/test/resources/behavior_catboost_visitor_history_d5_parity_cases.json",
+      "status": "KEEP",
+      "baseline_sha256": "73c1cb212e91ea5cbfcbec2ea11f4796bbaeba8c55d88049d80ca18e386fec9c",
+      "candidate_sha256": "73c1cb212e91ea5cbfcbec2ea11f4796bbaeba8c55d88049d80ca18e386fec9c",
+      "reason": "Byte-for-byte identical to supplied PreGit baseline."
+    },
+    {
+      "path": "FINAL_INTEGRATION_REPORT_VI.md",
+      "status": "ADD",
+      "baseline_sha256": null,
+      "candidate_sha256": "70c8d2888a9989269fdf2a09fd1ee6dc147b380876079b8b6e42da907eab42d1",
+      "reason": "New integration runtime, model/resource, TEST migration, tests, documentation or evidence file."
+    },
+    {
+      "path": "FINAL_SOURCE_DIFF_MANIFEST.json",
+      "status": "ADD",
+      "baseline_sha256": null,
+      "candidate_sha256": null,
+      "reason": "This manifest itself; its own hash is intentionally excluded to avoid self-reference."
+    },
+    {
+      "path": "ML_API_PHASE1_HANDOFF.md",
+      "status": "ADD",
+      "baseline_sha256": null,
+      "candidate_sha256": "e6abc7f0b86425376e8385b59f77a9729ebfa4f8390509d78e70a37ef7d544eb",
+      "reason": "New integration runtime, model/resource, TEST migration, tests, documentation or evidence file."
+    },
+    {
+      "path": "database/behavior_svm_k5_sessionization_migration_TEST.sql",
+      "status": "ADD",
+      "baseline_sha256": null,
+      "candidate_sha256": "6c2ae870692a97414128a55f3160c6f3cf6a02c2cd6362d246707e1ba2079211",
+      "reason": "New integration runtime, model/resource, TEST migration, tests, documentation or evidence file."
+    },
+    {
+      "path": "database/sentiment_inference_source_migration_TEST.sql",
+      "status": "ADD",
+      "baseline_sha256": null,
+      "candidate_sha256": "9e10b95b0e7f4eb094d52f247388de5b00aa0ebe4667f8e3a12d0413c288481a",
+      "reason": "New integration runtime, model/resource, TEST migration, tests, documentation or evidence file."
+    },
+    {
+      "path": "docs/behavior-svm-k5-rbf/INTEGRATION_NOTES_VI.md",
+      "status": "ADD",
+      "baseline_sha256": null,
+      "candidate_sha256": "015c1cb8443a14bfe4f51a6cc634a9d1ac4a855bc243ceb95e33885fac09a24c",
+      "reason": "New integration runtime, model/resource, TEST migration, tests, documentation or evidence file."
+    },
+    {
+      "path": "docs/behavior-svm-k5-rbf/MODEL_CARD_VI.md",
+      "status": "ADD",
+      "baseline_sha256": null,
+      "candidate_sha256": "8169b6548afda499d2f221a4189ec484cc659d727723ec09e024ac32de1fb253",
+      "reason": "New integration runtime, model/resource, TEST migration, tests, documentation or evidence file."
+    },
+    {
+      "path": "docs/behavior-svm-k5-rbf/RESEARCH_MODEL_CARD_VI.json",
+      "status": "ADD",
+      "baseline_sha256": null,
+      "candidate_sha256": "575ace60c3565094e1fded5adac613de9e2c7c1bf841571ff1e0d41bded1c38d",
+      "reason": "New integration runtime, model/resource, TEST migration, tests, documentation or evidence file."
+    },
+    {
+      "path": "docs/behavior-svm-k5-rbf/SESSIONIZATION_SPEC_V1_VI.md",
+      "status": "ADD",
+      "baseline_sha256": null,
+      "candidate_sha256": "33b260b63cca82fb51c74b6e3bcdd892d12b867ef0bad3440888fd9b51867264",
+      "reason": "New integration runtime, model/resource, TEST migration, tests, documentation or evidence file."
+    },
+    {
+      "path": "docs/history/MERGE_REPORT_BEHAVIOR_SVM_K5_API_V1_VI_HISTORICAL.md",
+      "status": "ADD",
+      "baseline_sha256": null,
+      "candidate_sha256": "8a17e576096728f3e7bbc1bf4a76f45749719f5499b901832f24796a6f958412",
+      "reason": "New integration runtime, model/resource, TEST migration, tests, documentation or evidence file."
+    },
+    {
+      "path": "docs/history/PHASE1_FILE_AUDIT_HISTORICAL.json",
+      "status": "ADD",
+      "baseline_sha256": null,
+      "candidate_sha256": "d6c3cb44ccdda3cf44eccab7ffa3227ad3d37dbb44072eaa0ab42d5e064724f9",
+      "reason": "New integration runtime, model/resource, TEST migration, tests, documentation or evidence file."
+    },
+    {
+      "path": "docs/history/R2_R3_CHANGE_MANIFEST_HISTORICAL.json",
+      "status": "ADD",
+      "baseline_sha256": null,
+      "candidate_sha256": "76f1af63165b3d8868b2c450515f12103dafe482c22ae1b3d152b5411b7ba09d",
+      "reason": "New integration runtime, model/resource, TEST migration, tests, documentation or evidence file."
+    },
+    {
+      "path": "docs/history/R2_R3_FIX_AUDIT_2026-11-24_HISTORICAL.md",
+      "status": "ADD",
+      "baseline_sha256": null,
+      "candidate_sha256": "a1dc08573de79460ff3b85346a201fd0d38188e624ef107f592950a39d3e14b1",
+      "reason": "New integration runtime, model/resource, TEST migration, tests, documentation or evidence file."
+    },
+    {
+      "path": "docs/history/test-evidence_pre_r3/API_UVICORN_SMOKE_2026-11-24.log",
+      "status": "ADD",
+      "baseline_sha256": null,
+      "candidate_sha256": "76b6ecb2d348311fd94e1bdaabde03512727816d4a20d20825e4851919c1849a",
+      "reason": "New integration runtime, model/resource, TEST migration, tests, documentation or evidence file."
+    },
+    {
+      "path": "docs/history/test-evidence_pre_r3/BEHAVIOR_K5_PARITY_2026-11-24.log",
+      "status": "ADD",
+      "baseline_sha256": null,
+      "candidate_sha256": "06d34fbebd9212c750fdb3dcbc1f2e415fdab1dce90d99024b87f4c834091bbd",
+      "reason": "New integration runtime, model/resource, TEST migration, tests, documentation or evidence file."
+    },
+    {
+      "path": "docs/history/test-evidence_pre_r3/JAVA_API_CIRCUIT_SMOKE_2026-11-24.log",
+      "status": "ADD",
+      "baseline_sha256": null,
+      "candidate_sha256": "bd88aa787b1ddc9415e5d44eaffb317b48abff26dbab293aa8f5c12814368fbf",
+      "reason": "New integration runtime, model/resource, TEST migration, tests, documentation or evidence file."
+    },
+    {
+      "path": "docs/history/test-evidence_pre_r3/PYTHON_API_TESTS_2026-11-24.log",
+      "status": "ADD",
+      "baseline_sha256": null,
+      "candidate_sha256": "a928a9b2049a8eb82bc6bcc0f1e5f2bd3b050579c2dbb62b2682932d900dab01",
+      "reason": "New integration runtime, model/resource, TEST migration, tests, documentation or evidence file."
+    },
+    {
+      "path": "docs/history/test-evidence_pre_r3/SENTIMENT_V2_DIFFERENTIAL_2026-11-24.log",
+      "status": "ADD",
+      "baseline_sha256": null,
+      "candidate_sha256": "b7ca8a1084245f2e44e759a89c85ae8eacc95ee9ab52eb41482666ee79ac01c3",
+      "reason": "New integration runtime, model/resource, TEST migration, tests, documentation or evidence file."
+    },
+    {
+      "path": "docs/history/test-evidence_pre_r3/WEB_AND_JAVASCRIPT_STATIC_CHECKS_2026-11-24.log",
+      "status": "ADD",
+      "baseline_sha256": null,
+      "candidate_sha256": "4f13b91c8a7a6df0575355956a8b8c02d350fd77b35425332d7b404abc594975",
+      "reason": "New integration runtime, model/resource, TEST migration, tests, documentation or evidence file."
+    },
+    {
+      "path": "ml_service/README.md",
+      "status": "ADD",
+      "baseline_sha256": null,
+      "candidate_sha256": "3eda5ad0f9e79f114a82009d52541db5e4135cf7cedffc13941f28cdf64e6479",
+      "reason": "New integration runtime, model/resource, TEST migration, tests, documentation or evidence file."
+    },
+    {
+      "path": "ml_service/app/__init__.py",
+      "status": "ADD",
+      "baseline_sha256": null,
+      "candidate_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "New integration runtime, model/resource, TEST migration, tests, documentation or evidence file."
+    },
+    {
+      "path": "ml_service/app/main.py",
+      "status": "ADD",
+      "baseline_sha256": null,
+      "candidate_sha256": "a9e046b1b8c88faa4bc74b2be6d9f8f0853e1d6bf4dbe0ef0d88419ef1b3a78e",
+      "reason": "New integration runtime, model/resource, TEST migration, tests, documentation or evidence file."
+    },
+    {
+      "path": "ml_service/app/predictors.py",
+      "status": "ADD",
+      "baseline_sha256": null,
+      "candidate_sha256": "46e2bb00ec2cf5668ef1c9325879ec30f46950e08b6918e2bb4c19fd401e3ba7",
+      "reason": "New integration runtime, model/resource, TEST migration, tests, documentation or evidence file."
+    },
+    {
+      "path": "ml_service/app/sentiment_v2_json.py",
+      "status": "ADD",
+      "baseline_sha256": null,
+      "candidate_sha256": "2d318a3c9aa24bbb447a962a15d34fe429d237a1c2ff5feedfe0063226274913",
+      "reason": "New integration runtime, model/resource, TEST migration, tests, documentation or evidence file."
+    },
+    {
+      "path": "ml_service/export_models.py",
+      "status": "ADD",
+      "baseline_sha256": null,
+      "candidate_sha256": "3a4ea6efd7aedff47eb5decda6e631c8acbbaf0f8513b9f03e60dd2fe2ab0018",
+      "reason": "New integration runtime, model/resource, TEST migration, tests, documentation or evidence file."
+    },
+    {
+      "path": "ml_service/models/behavior-v4d.pkl",
+      "status": "ADD",
+      "baseline_sha256": null,
+      "candidate_sha256": "4f696d5f381a09311cbd35d7fe2f7f55fcfefa462384913d0fdc4c5bdf35bf2b",
+      "reason": "New integration runtime, model/resource, TEST migration, tests, documentation or evidence file."
+    },
+    {
+      "path": "ml_service/models/sentiment-v1.pkl",
+      "status": "ADD",
+      "baseline_sha256": null,
+      "candidate_sha256": "0b1bd97be31a8005cdaf7a4aa6ef63edc86c726d720fcea1c22b37495054fb4f",
+      "reason": "New integration runtime, model/resource, TEST migration, tests, documentation or evidence file."
+    },
+    {
+      "path": "ml_service/requirements-api.txt",
+      "status": "ADD",
+      "baseline_sha256": null,
+      "candidate_sha256": "93428e67a4b281ba02907124f084824b31b4dae14c9294d9f657411173991d26",
+      "reason": "New integration runtime, model/resource, TEST migration, tests, documentation or evidence file."
+    },
+    {
+      "path": "ml_service/requirements-test.txt",
+      "status": "ADD",
+      "baseline_sha256": null,
+      "candidate_sha256": "acd313654f68f0cf8bb25516e4563b866fcf3ff286cb8091edb12b29eee9207f",
+      "reason": "New integration runtime, model/resource, TEST migration, tests, documentation or evidence file."
+    },
+    {
+      "path": "ml_service/requirements.txt",
+      "status": "ADD",
+      "baseline_sha256": null,
+      "candidate_sha256": "e2783986fd5b4c39899f43fbdbaf70f4ec5238d1d084d9ab1251c3fb2d0b3214",
+      "reason": "New integration runtime, model/resource, TEST migration, tests, documentation or evidence file."
+    },
+    {
+      "path": "ml_service/tests/benchmark_100_behavior.py",
+      "status": "ADD",
+      "baseline_sha256": null,
+      "candidate_sha256": "6255565abc4a6ddc8ecb4f2f36e2879a99b883141afbd349e331356553888db4",
+      "reason": "New integration runtime, model/resource, TEST migration, tests, documentation or evidence file."
+    },
+    {
+      "path": "ml_service/tests/benchmark_100_final.json",
+      "status": "ADD",
+      "baseline_sha256": null,
+      "candidate_sha256": "d179fc865dde11d9b7f9a42e45a9d5c497d0b729eea47f688a0916ce57766401",
+      "reason": "New integration runtime, model/resource, TEST migration, tests, documentation or evidence file."
+    },
+    {
+      "path": "ml_service/tests/e2e_integration_benchmark.json",
+      "status": "ADD",
+      "baseline_sha256": null,
+      "candidate_sha256": "caea0defd326aa2cbc6b8236a7938be3d83b1abef7ed4ca3189cf9f1c2b1163d",
+      "reason": "New integration runtime, model/resource, TEST migration, tests, documentation or evidence file."
+    },
+    {
+      "path": "ml_service/tests/parity_cases.json",
+      "status": "ADD",
+      "baseline_sha256": null,
+      "candidate_sha256": "9a7ca13897ec22d28e82b1f8515b021869a86442f327768085d1b1c55da2ca6b",
+      "reason": "New integration runtime, model/resource, TEST migration, tests, documentation or evidence file."
+    },
+    {
+      "path": "ml_service/tests/test_api.py",
+      "status": "ADD",
+      "baseline_sha256": null,
+      "candidate_sha256": "7fabad84495fb338272080ca594d8ad3253b7b6aacb78ea661302f17556b1c04",
+      "reason": "New integration runtime, model/resource, TEST migration, tests, documentation or evidence file."
+    },
+    {
+      "path": "ml_service/tests/verify_e2e_integration.py",
+      "status": "ADD",
+      "baseline_sha256": null,
+      "candidate_sha256": "5c6bd6fbe34a2fa52702f479ef0aa1da54921f680c15be9f761a1a4d169ec0e0",
+      "reason": "New integration runtime, model/resource, TEST migration, tests, documentation or evidence file."
+    },
+    {
+      "path": "run_ml_service.bat",
+      "status": "ADD",
+      "baseline_sha256": null,
+      "candidate_sha256": "1c910d94e5077eb533f2374cc91fc214e4b64f7e8190f9f87af907bf65b2ce79",
+      "reason": "New integration runtime, model/resource, TEST migration, tests, documentation or evidence file."
+    },
+    {
+      "path": "run_ml_service.ps1",
+      "status": "ADD",
+      "baseline_sha256": null,
+      "candidate_sha256": "e7a018a6b9ab2581699fce75bf0f891d782fec594eeb06ec359503aee9f1d20b",
+      "reason": "New integration runtime, model/resource, TEST migration, tests, documentation or evidence file."
+    },
+    {
+      "path": "src/main/java/controller/BehaviorEventServlet.java",
+      "status": "ADD",
+      "baseline_sha256": null,
+      "candidate_sha256": "8ecad2a7ef827da3085ccf6abe7ab821907824c2247ee92043e7a0796c6f54aa",
+      "reason": "New integration runtime, model/resource, TEST migration, tests, documentation or evidence file."
+    },
+    {
+      "path": "src/main/java/service/BehaviorSessionPolicy.java",
+      "status": "ADD",
+      "baseline_sha256": null,
+      "candidate_sha256": "02cc0fee2fcbc0029956890e63320993aecfaf743fa1479011516a2fac3d8b6c",
+      "reason": "New integration runtime, model/resource, TEST migration, tests, documentation or evidence file."
+    },
+    {
+      "path": "src/main/java/service/CartActionRegistry.java",
+      "status": "ADD",
+      "baseline_sha256": null,
+      "candidate_sha256": "aa533a865b1569ec682bc8729e2de69123163138b2c7a23917637a1bb1006772",
+      "reason": "New integration runtime, model/resource, TEST migration, tests, documentation or evidence file."
+    },
+    {
+      "path": "src/main/java/service/MlServiceClient.java",
+      "status": "ADD",
+      "baseline_sha256": null,
+      "candidate_sha256": "ab89625818dcb4592fc1db12476c1a896085c793a2097beab7ceef5be56be2af",
+      "reason": "New integration runtime, model/resource, TEST migration, tests, documentation or evidence file."
+    },
+    {
+      "path": "src/main/resources/models/behavior_svm_k5_rbf_59.bin.gz",
+      "status": "ADD",
+      "baseline_sha256": null,
+      "candidate_sha256": "2d62c8fd30355ead8e802c9c0603e3da478ee9b3d40b3acd2d94c191efc197a8",
+      "reason": "New integration runtime, model/resource, TEST migration, tests, documentation or evidence file."
+    },
+    {
+      "path": "src/test/java/service/BehaviorSessionPolicyTest.java",
+      "status": "ADD",
+      "baseline_sha256": null,
+      "candidate_sha256": "36714fef3d4ad0f5605c71021346c55faa4ce9ba3a9c27abcbc2ce11ce13ac4d",
+      "reason": "New integration runtime, model/resource, TEST migration, tests, documentation or evidence file."
+    },
+    {
+      "path": "src/test/java/service/CartActionRegistryTest.java",
+      "status": "ADD",
+      "baseline_sha256": null,
+      "candidate_sha256": "1b8ec9878556faf6d0d768675e6857557e2cde460bb8555b61ae1a004f573542",
+      "reason": "New integration runtime, model/resource, TEST migration, tests, documentation or evidence file."
+    },
+    {
+      "path": "src/test/java/service/MlServiceClientTest.java",
+      "status": "ADD",
+      "baseline_sha256": null,
+      "candidate_sha256": "37b46076889bac686281c34cb893e43e5ede72aedaf8202e17fb708a2a1fb4ef",
+      "reason": "New integration runtime, model/resource, TEST migration, tests, documentation or evidence file."
+    },
+    {
+      "path": "src/test/resources/behavior_svm_k5_rbf_parity_cases.json.gz",
+      "status": "ADD",
+      "baseline_sha256": null,
+      "candidate_sha256": "9226a2259487f4858d37442ee4e26a70b89ea117fe0524a09ab1f79e105c43ff",
+      "reason": "New integration runtime, model/resource, TEST migration, tests, documentation or evidence file."
+    },
+    {
+      "path": "src/test/resources/behavior_svm_v4d_parity_cases.json",
+      "status": "ADD",
+      "baseline_sha256": null,
+      "candidate_sha256": "cfd67ba4b3061fb88ec2c894b551b216ba97fcb9a4056c01a237914d6f8aa9cc",
+      "reason": "New integration runtime, model/resource, TEST migration, tests, documentation or evidence file."
+    },
+    {
+      "path": "test-evidence/API_CIRCUIT_REGRESSION_R3_FINAL.log",
+      "status": "ADD",
+      "baseline_sha256": null,
+      "candidate_sha256": "6539fc75c20285d01efab7d51250f7aad533ee7d5e0271b1415edd0d9c74e4e8",
+      "reason": "New integration runtime, model/resource, TEST migration, tests, documentation or evidence file."
+    },
+    {
+      "path": "test-evidence/API_UVICORN_SMOKE_R3_FINAL.log",
+      "status": "ADD",
+      "baseline_sha256": null,
+      "candidate_sha256": "7a230d10f4f53e99fba01edfd3eb32bfcf9e4892b4ec8da0f3379f611cfe3191",
+      "reason": "New integration runtime, model/resource, TEST migration, tests, documentation or evidence file."
+    },
+    {
+      "path": "test-evidence/BEHAVIOR_K5_PARITY_R3_FINAL.log",
+      "status": "ADD",
+      "baseline_sha256": null,
+      "candidate_sha256": "fc84e354d8033e7cbf0b93e4c9a2039dd5d876ab4205d30e1a841aa5c30164c6",
+      "reason": "New integration runtime, model/resource, TEST migration, tests, documentation or evidence file."
+    },
+    {
+      "path": "test-evidence/CART_ACTION_REGRESSION_R3_FINAL.log",
+      "status": "ADD",
+      "baseline_sha256": null,
+      "candidate_sha256": "915ea3af7275c4b1fde9090a892b2096362e004dfb75dc89d03262e78e5befb9",
+      "reason": "New integration runtime, model/resource, TEST migration, tests, documentation or evidence file."
+    },
+    {
+      "path": "test-evidence/JAVA_TARGETED_COMPILE_R3_FINAL.log",
+      "status": "ADD",
+      "baseline_sha256": null,
+      "candidate_sha256": "f2558606b2d2b576eb3482f1a4bb43b20aa3a2734a1c4977bb0562b035574a81",
+      "reason": "New integration runtime, model/resource, TEST migration, tests, documentation or evidence file."
+    },
+    {
+      "path": "test-evidence/MAVEN_ATTEMPT_R3_FINAL.log",
+      "status": "ADD",
+      "baseline_sha256": null,
+      "candidate_sha256": "2196cb6ef3079b4fe806cd378b883810c44656e185d0b342ed33696e90585b58",
+      "reason": "New integration runtime, model/resource, TEST migration, tests, documentation or evidence file."
+    },
+    {
+      "path": "test-evidence/PYTHON_API_TESTS_R3_FINAL.log",
+      "status": "ADD",
+      "baseline_sha256": null,
+      "candidate_sha256": "8677d47d145205f8c5849e431ffd516829b44de21066d0438e107d8d33213abc",
+      "reason": "New integration runtime, model/resource, TEST migration, tests, documentation or evidence file."
+    },
+    {
+      "path": "test-evidence/SENTIMENT_V2_DIFFERENTIAL_R3_FINAL.log",
+      "status": "ADD",
+      "baseline_sha256": null,
+      "candidate_sha256": "fb4be72313f3d6592a15893fa7fda3555c53e4a2b2386d53793617ed40737b15",
+      "reason": "New integration runtime, model/resource, TEST migration, tests, documentation or evidence file."
+    },
+    {
+      "path": "test-evidence/UI_AND_JAVASCRIPT_STATIC_R3_FINAL.log",
+      "status": "ADD",
+      "baseline_sha256": null,
+      "candidate_sha256": "d3a916412585160d04c9b548128f5fd74b77962e354215bdc6de979d723fa1c2",
+      "reason": "New integration runtime, model/resource, TEST migration, tests, documentation or evidence file."
+    },
+    {
+      "path": "test-evidence/UI_DESIGN_LOCK_R3_FINAL.json",
+      "status": "ADD",
+      "baseline_sha256": null,
+      "candidate_sha256": "33ddbf646e806b5c75fd21c6b8bd5d83faa97ff7b0654ea6773a7bce9bc35f69",
+      "reason": "New integration runtime, model/resource, TEST migration, tests, documentation or evidence file."
+    },
+    {
+      "path": "tools/sentiment-v2-parity/JavaSentimentV2Reference.java",
+      "status": "ADD",
+      "baseline_sha256": null,
+      "candidate_sha256": "d56bd2887bb149987b3cb162f76abf2e3a0d3f535299514adff892a1f2979289",
+      "reason": "New integration runtime, model/resource, TEST migration, tests, documentation or evidence file."
+    },
+    {
+      "path": "tools/sentiment-v2-parity/verify_parity.py",
+      "status": "ADD",
+      "baseline_sha256": null,
+      "candidate_sha256": "6f59d51c3ad170cae44ed4b90871d80dfa89f070ea001d313b549b06e6c28ef0",
+      "reason": "New integration runtime, model/resource, TEST migration, tests, documentation or evidence file."
+    }
+  ]
+}

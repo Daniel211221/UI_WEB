@@ -1,0 +1,118 @@
+{
+  "base": "UI_WEB_Integrated_Behavior_K5_API (prior merged candidate)",
+  "follow_up": "R1/R2/R3 reliability fixes, 2026-11-24",
+  "comparison": {
+    "base_files": 190,
+    "working_files_excluding_this_manifest": 194,
+    "unchanged": 179,
+    "modified": 11,
+    "added": 4,
+    "missing_base_files": []
+  },
+  "excluded_generated_artifacts": [
+    "__pycache__",
+    "*.pyc",
+    "*.pyo",
+    ".pytest_cache",
+    ".mypy_cache",
+    ".ruff_cache",
+    ".venv",
+    "venv",
+    "target",
+    "out"
+  ],
+  "images_included": false,
+  "files_changed": [
+    {
+      "path": "MERGE_REPORT_BEHAVIOR_SVM_K5_API_V1_VI.md",
+      "status": "modified",
+      "size_bytes": 15388,
+      "sha256": "833871885ecf120edeba6269cc472ccef7f6520e70b17c01800e66ab80faae46"
+    },
+    {
+      "path": "PRE_GIT_CHECKLIST.md",
+      "status": "modified",
+      "size_bytes": 4078,
+      "sha256": "a8fd3e7906432a13633b5d68aa51b8f160489ac7fc72422e1b8d60a30c1ec123"
+    },
+    {
+      "path": "R2_R3_FIX_AUDIT_2026-11-24.md",
+      "status": "added",
+      "size_bytes": 5991,
+      "sha256": "6fc40549b9423a781d2992816868e7e4d66d2c169930018719d9b58971485905"
+    },
+    {
+      "path": "README.md",
+      "status": "modified",
+      "size_bytes": 14320,
+      "sha256": "a65c32971789a56c09f72f710ef214fcf0ce91c73926ec2b9614a205438d93eb"
+    },
+    {
+      "path": "src/main/java/controller/AddToCartServlet.java",
+      "status": "modified",
+      "size_bytes": 6129,
+      "sha256": "8642378b12ea70d648a074bd308bb0690811f1217bf458325befbb1a1063a33e"
+    },
+    {
+      "path": "src/main/java/controller/BehaviorEventServlet.java",
+      "status": "added",
+      "size_bytes": 2798,
+      "sha256": "8ecad2a7ef827da3085ccf6abe7ab821907824c2247ee92043e7a0796c6f54aa"
+    },
+    {
+      "path": "src/main/java/controller/DetailServlet.java",
+      "status": "modified",
+      "size_bytes": 4995,
+      "sha256": "2d98f861fd141fcfaf8f1a533932b36216c8982d07ad9c37e380605c64aadf20"
+    },
+    {
+      "path": "src/main/java/dal/BehaviorTrackingDAO.java",
+      "status": "modified",
+      "size_bytes": 21943,
+      "sha256": "c05a109b83e5931a47a6bdf92c3398afd8e5b706f12f0bfaa68d434d8666a81f"
+    },
+    {
+      "path": "src/main/java/dal/CartDAO.java",
+      "status": "modified",
+      "size_bytes": 4302,
+      "sha256": "20f57d4333019f0160b3960304b4b2ba5cbed682fbaaaebd893f8a459a3ed311"
+    },
+    {
+      "path": "src/main/java/service/BehaviorSessionPredictionCoordinator.java",
+      "status": "modified",
+      "size_bytes": 2040,
+      "sha256": "fe6cc9044155a08546eb1c2f1b1ad3a55bc72146d165180da5520f2390e1335e"
+    },
+    {
+      "path": "src/main/java/service/BehaviorTrackingService.java",
+      "status": "modified",
+      "size_bytes": 10528,
+      "sha256": "a4acc43f5780710b65f742dd4c4da5fe9a483142ea0d26c36535a8b1f189200d"
+    },
+    {
+      "path": "src/main/java/service/CartActionRegistry.java",
+      "status": "added",
+      "size_bytes": 2478,
+      "sha256": "0cf3b2140022d26f50860ae6ecb61957cdf4a859b3732d88525c0c5912d4ae60"
+    },
+    {
+      "path": "src/main/webapp/detail.jsp",
+      "status": "modified",
+      "size_bytes": 39178,
+      "sha256": "ca2b253c9a39d459109058350980a106fc9e5df9adb2087096ca943495aad1c9"
+    },
+    {
+      "path": "src/main/webapp/layout/header.jsp",
+      "status": "modified",
+      "size_bytes": 16006,
+      "sha256": "5636eeed47e3e106fd949e0178bc3c752ed1779fdb391f1344dd00cd517326da"
+    },
+    {
+      "path": "src/test/java/service/CartActionRegistryTest.java",
+      "status": "added",
+      "size_bytes": 2624,
+      "sha256": "34fa3e3291ee05a8fcb84f91da462b9cad192548aa7ae15aab5cc29fc764c8db"
+    }
+  ],
+  "integrity_note": "SHA-256 values apply to the exact files in this R2/R3 working copy. This manifest excludes itself."
+}

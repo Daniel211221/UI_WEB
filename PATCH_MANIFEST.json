@@ -1,0 +1,22 @@
+{
+  "patch": "R3_Behavior_AppLock_Fix_Patch_v3",
+  "purpose": "Apply the v2 explicit SQL Server transaction bootstrap to BehaviorPredictionDAO prediction-lock path.",
+  "precondition": "AppLock Fix Patch v2 already applied; SqlServerTransactionBootstrap.java exists.",
+  "files": [
+    {
+      "path": "src/main/java/dal/BehaviorPredictionDAO.java",
+      "operation": "replace",
+      "original_sha256": "0E0E00E80B2DE9ED3A75E8CA03380BC4BED7554AC0C54BFDFE968A9440C5DA41",
+      "patched_sha256": "12E0A4C5B8533DC9F1D4727D7BB2E39792477F69C341A8008E4AB0EB518879B3"
+    }
+  ],
+  "invariants_preserved": [
+    "30-minute session policy",
+    "visitor identity and sessionization",
+    "Behavior SVM K5 RBF 59-feature contract and model artifacts",
+    "prediction revision and stale-snapshot checks",
+    "prediction lock resource/mode/owner/timeout",
+    "commit, rollback and auto-commit restoration semantics"
+  ],
+  "testing": "Not yet run in the user local environment; run Maven tests and TEST runtime verification."
+}

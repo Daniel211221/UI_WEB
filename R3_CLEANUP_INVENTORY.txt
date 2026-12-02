@@ -1,0 +1,50 @@
+﻿R3 PROJECT CLEANUP INVENTORY
+ROOT: D:\Nam4\ZZZ\NEW_2911\UI_WEB_Final_SVM_Integrated_R3_FIXED_TEST_Candidate\UI_WEB_Final_SVM_Integrated_TEST_Candidate
+TOTAL FILES: 2330
+TOTAL SIZE GB: 1.338
+
+=== TOP LEVEL FOLDERS ===
+
+Folder                                      Files SizeGB
+------                                      ----- ------
+.gitattributes                                  1      0
+.gitignore                                      1      0
+FINAL_INTEGRATION_REPORT_VI.md                  1      0
+FINAL_SOURCE_DIFF_MANIFEST.json                 1      0
+ML_API_PHASE1_HANDOFF.md                        1      0
+mvnw                                            1      0
+mvnw.cmd                                        1      0
+PATCH_MANIFEST.json                             1      0
+PATCH_README_VI.md                              1      0
+pom.xml                                         1      0
+PRE_GIT_CHECKLIST.md                            1      0
+R3_AI_CALLSITES.txt                             1      0
+R3_CART_MODEL_AUDIT.zip                         1      0
+R3_CHECKOUT_JSP_AUDIT.zip                       1      0
+R3_CHECKOUT_SOURCE.txt                          1      0
+R3_CONTROLLER_AUDIT.zip                         1      0
+R3_DATABASE_SQL_AUDIT.zip                       1      0
+R3_ORDERDAO_AUDIT.zip                           1      0
+README.md                                       1      0
+run_ml_service.bat                              1      0
+run_ml_service.ps1                              1      0
+SHA256SUMS.txt                                  1      0
+.idea                                           6      0
+.mvn                                            2      0
+BACKUP_CHECKOUT_MINIMAL_FIX_20261130_024654     2      0
+database                                        4      0
+docs                                           26      0
+ml                                              3      0
+ml_service                                     17  0.003
+src                                          1013  0.427
+target                                       1223  0.907
+test-evidence                                  10      0
+tools                                           2      0
+
+
+
+=== LARGEST FILES ===
+
+FullName                                                                                                                                           SizeMB
+--------                                                                                                                                           ------
+D:\Nam4\ZZZ\NEW_2911\UI_WEB_Final_SVM_Integrated_R3_FIXED_TEST_Candidate\UI_WEB_Final_SVM_Integrated_TEST_Candidate\target\UI_WEB-1.0-SNAPSHOT.war 458.54

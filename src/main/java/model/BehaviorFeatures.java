@@ -1,18 +1,15 @@
 package model;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Behavior SVM candidate feature vector.
- *
- * The first 17 values are the original behavior features. The last 10 values
- * are deterministic transformations used by behavior-svm-prefix-v4d.
- *
- * IMPORTANT: all values are computed only from events available before the
- * prediction point; Java must keep the same feature order as the Python model.
+ * Complete 59-feature input contract for the Behavior SVM K5 model.
+ * The first 27 values describe the current observable prefix; the final 32
+ * values are strictly-prior visitor-history aggregates.
  */
 public class BehaviorFeatures {
-    public static final List<String> FEATURE_ORDER = List.of(
+    private static final List<String> BASE_FEATURE_ORDER = List.of(
             "duration_sec",
             "event_count",
             "view_count",
@@ -41,6 +38,15 @@ public class BehaviorFeatures {
             "views_per_sec",
             "cart_position_ratio"
     );
+
+    public static final List<String> FEATURE_ORDER;
+
+    static {
+        List<String> names = new ArrayList<>(BASE_FEATURE_ORDER);
+        names.addAll(VisitorHistoryFeatures.FEATURE_ORDER);
+        FEATURE_ORDER = List.copyOf(names);
+    }
+
     private final double durationSec;
     private final double eventCount;
     private final double viewCount;
@@ -58,6 +64,8 @@ public class BehaviorFeatures {
     private final double timeSinceFirstCartSec;
     private final double cartEventRatio;
     private final double cartRepeatCount;
+    private final VisitorHistoryFeatures visitorHistory;
+    private final long sourceRevision;
 
     public BehaviorFeatures(double durationSec, double eventCount, double viewCount,
                             double addToCartCount, double uniqueItems,
@@ -65,13 +73,28 @@ public class BehaviorFeatures {
                             double weekend, double returning, double uniqueViewItems,
                             double uniqueCartItems, double viewsAfterFirstCart,
                             double lastEventIsCart, double timeSinceFirstCartSec,
-                            double cartEventRatio, double cartRepeatCount) {
+                            double cartEventRatio, double cartRepeatCount,
+                            VisitorHistoryFeatures visitorHistory) {
+        this(durationSec, eventCount, viewCount, addToCartCount, uniqueItems,
+                timeToFirstCartSec, meanGapSec, maxGapSec, weekend, returning,
+                uniqueViewItems, uniqueCartItems, viewsAfterFirstCart, lastEventIsCart,
+                timeSinceFirstCartSec, cartEventRatio, cartRepeatCount, visitorHistory, 0L);
+    }
+
+    /** Revision-aware constructor used by the database-backed K5 feature builder. */
+    public BehaviorFeatures(double durationSec, double eventCount, double viewCount,
+                            double addToCartCount, double uniqueItems,
+                            double timeToFirstCartSec, double meanGapSec, double maxGapSec,
+                            double weekend, double returning, double uniqueViewItems,
+                            double uniqueCartItems, double viewsAfterFirstCart,
+                            double lastEventIsCart, double timeSinceFirstCartSec,
+                            double cartEventRatio, double cartRepeatCount,
+                            VisitorHistoryFeatures visitorHistory, long sourceRevision) {
         this.durationSec = durationSec;
         this.eventCount = eventCount;
         this.viewCount = viewCount;
         this.addToCartCount = addToCartCount;
         this.uniqueItems = uniqueItems;
-        // Training data uses 0.0 (not -1.0) when no add-to-cart event exists.
         this.timeToFirstCartSec = addToCartCount <= 0.0 ? 0.0 : Math.max(0.0, timeToFirstCartSec);
         this.meanGapSec = meanGapSec;
         this.maxGapSec = maxGapSec;
@@ -84,57 +107,59 @@ public class BehaviorFeatures {
         this.timeSinceFirstCartSec = addToCartCount <= 0.0 ? 0.0 : Math.max(0.0, timeSinceFirstCartSec);
         this.cartEventRatio = cartEventRatio;
         this.cartRepeatCount = cartRepeatCount;
+        this.visitorHistory = visitorHistory == null ? VisitorHistoryFeatures.empty(0L) : visitorHistory;
+        this.sourceRevision = Math.max(0L, sourceRevision);
     }
 
-    /**
-     * Returns the exact 27-feature order expected by behavior-svm-prefix-v4d.
-     */
-    public double[] toArray() {
-        double[] base = new double[]{
-                durationSec,
-                eventCount,
-                viewCount,
-                addToCartCount,
-                uniqueItems,
-                uniqueViewItems,
-                uniqueCartItems,
-                timeToFirstCartSec,
-                viewsAfterFirstCart,
-                timeSinceFirstCartSec,
-                lastEventIsCart,
-                meanGapSec,
-                maxGapSec,
-                weekend,
-                returning,
-                cartEventRatio,
-                cartRepeatCount
-        };
+    /** Convenience constructor for isolated feature tests and cold-start vectors. */
+    public BehaviorFeatures(double durationSec, double eventCount, double viewCount,
+                            double addToCartCount, double uniqueItems,
+                            double timeToFirstCartSec, double meanGapSec, double maxGapSec,
+                            double weekend, double returning, double uniqueViewItems,
+                            double uniqueCartItems, double viewsAfterFirstCart,
+                            double lastEventIsCart, double timeSinceFirstCartSec,
+                            double cartEventRatio, double cartRepeatCount) {
+        this(durationSec, eventCount, viewCount, addToCartCount, uniqueItems,
+                timeToFirstCartSec, meanGapSec, maxGapSec, weekend, returning,
+                uniqueViewItems, uniqueCartItems, viewsAfterFirstCart, lastEventIsCart,
+                timeSinceFirstCartSec, cartEventRatio, cartRepeatCount,
+                VisitorHistoryFeatures.empty(0L));
+    }
 
-        double logDuration = log1pNonNegative(durationSec);
-        double logMeanGap = log1pNonNegative(meanGapSec);
-        double logMaxGap = log1pNonNegative(maxGapSec);
-        double logTimeToFirstCart = log1pNonNegative(timeToFirstCartSec);
-        double logTimeSinceFirstCart = log1pNonNegative(timeSinceFirstCartSec);
-        double viewRepeatCount = Math.max(0.0, viewCount - uniqueViewItems);
-        double itemRepeatCount = Math.max(0.0, eventCount - uniqueItems);
-        double uniqueItemRatio = eventCount <= 0.0 ? 0.0 : uniqueItems / eventCount;
-        double viewsPerSec = viewCount / (durationSec + 1.0);
-        double cartPositionRatio = addToCartCount > 0.0
+    /** Returns all 59 values in the exact order used to train the model. */
+    public double[] toArray() {
+        double[] result = new double[FEATURE_ORDER.size()];
+        result[0] = durationSec;
+        result[1] = eventCount;
+        result[2] = viewCount;
+        result[3] = addToCartCount;
+        result[4] = uniqueItems;
+        result[5] = uniqueViewItems;
+        result[6] = uniqueCartItems;
+        result[7] = timeToFirstCartSec;
+        result[8] = viewsAfterFirstCart;
+        result[9] = timeSinceFirstCartSec;
+        result[10] = lastEventIsCart;
+        result[11] = meanGapSec;
+        result[12] = maxGapSec;
+        result[13] = weekend;
+        result[14] = returning;
+        result[15] = cartEventRatio;
+        result[16] = cartRepeatCount;
+        result[17] = log1pNonNegative(durationSec);
+        result[18] = log1pNonNegative(meanGapSec);
+        result[19] = log1pNonNegative(maxGapSec);
+        result[20] = log1pNonNegative(timeToFirstCartSec);
+        result[21] = log1pNonNegative(timeSinceFirstCartSec);
+        result[22] = Math.max(0.0, viewCount - uniqueViewItems);
+        result[23] = Math.max(0.0, eventCount - uniqueItems);
+        result[24] = eventCount <= 0.0 ? 0.0 : uniqueItems / eventCount;
+        result[25] = viewCount / (durationSec + 1.0);
+        result[26] = addToCartCount > 0.0
                 ? 1.0 - clamp(viewsAfterFirstCart / Math.max(eventCount, 1.0), 0.0, 1.0)
                 : 0.0;
-
-        double[] result = new double[27];
-        System.arraycopy(base, 0, result, 0, base.length);
-        result[17] = logDuration;
-        result[18] = logMeanGap;
-        result[19] = logMaxGap;
-        result[20] = logTimeToFirstCart;
-        result[21] = logTimeSinceFirstCart;
-        result[22] = viewRepeatCount;
-        result[23] = itemRepeatCount;
-        result[24] = uniqueItemRatio;
-        result[25] = viewsPerSec;
-        result[26] = cartPositionRatio;
+        double[] history = visitorHistory.toArray();
+        System.arraycopy(history, 0, result, BASE_FEATURE_ORDER.size(), history.length);
         return result;
     }
 
@@ -146,21 +171,24 @@ public class BehaviorFeatures {
         return Math.max(min, Math.min(max, value));
     }
 
-    public double getDurationSec(){return durationSec;}
-    public double getEventCount(){return eventCount;}
-    public double getViewCount(){return viewCount;}
-    public double getAddToCartCount(){return addToCartCount;}
-    public double getUniqueItems(){return uniqueItems;}
-    public double getTimeToFirstCartSec(){return timeToFirstCartSec;}
-    public double getMeanGapSec(){return meanGapSec;}
-    public double getMaxGapSec(){return maxGapSec;}
-    public double getWeekend(){return weekend;}
-    public double getReturning(){return returning;}
-    public double getUniqueViewItems(){return uniqueViewItems;}
-    public double getUniqueCartItems(){return uniqueCartItems;}
-    public double getViewsAfterFirstCart(){return viewsAfterFirstCart;}
-    public double getLastEventIsCart(){return lastEventIsCart;}
-    public double getTimeSinceFirstCartSec(){return timeSinceFirstCartSec;}
-    public double getCartEventRatio(){return cartEventRatio;}
-    public double getCartRepeatCount(){return cartRepeatCount;}
+    public VisitorHistoryFeatures getVisitorHistory() { return visitorHistory; }
+    /** Monotonic database revision captured with the source event snapshot; not an ML feature. */
+    public long getSourceRevision() { return sourceRevision; }
+    public double getDurationSec() { return durationSec; }
+    public double getEventCount() { return eventCount; }
+    public double getViewCount() { return viewCount; }
+    public double getAddToCartCount() { return addToCartCount; }
+    public double getUniqueItems() { return uniqueItems; }
+    public double getTimeToFirstCartSec() { return timeToFirstCartSec; }
+    public double getMeanGapSec() { return meanGapSec; }
+    public double getMaxGapSec() { return maxGapSec; }
+    public double getWeekend() { return weekend; }
+    public double getReturning() { return returning; }
+    public double getUniqueViewItems() { return uniqueViewItems; }
+    public double getUniqueCartItems() { return uniqueCartItems; }
+    public double getViewsAfterFirstCart() { return viewsAfterFirstCart; }
+    public double getLastEventIsCart() { return lastEventIsCart; }
+    public double getTimeSinceFirstCartSec() { return timeSinceFirstCartSec; }
+    public double getCartEventRatio() { return cartEventRatio; }
+    public double getCartRepeatCount() { return cartRepeatCount; }
 }

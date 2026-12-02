@@ -32,53 +32,54 @@ public class AdminBehaviorServlet extends HttpServlet {
             return;
         }
 
-        BehaviorAnalyticsDAO dao = new BehaviorAnalyticsDAO();
-        boolean schemaReady = dao.isSchemaAvailable();
-        request.setAttribute("behaviorSchemaReady", schemaReady);
-        request.setAttribute("behaviorModelReady", BehaviorPredictionService.getInstance().isAvailable());
-        request.setAttribute("behaviorModelVersion", BehaviorPredictionService.getInstance().getModelVersion());
+        try (BehaviorAnalyticsDAO dao = new BehaviorAnalyticsDAO()) {
+            boolean schemaReady = dao.isSchemaAvailable();
+            request.setAttribute("behaviorSchemaReady", schemaReady);
+            request.setAttribute("behaviorModelReady", BehaviorPredictionService.getInstance().isAvailable());
+            request.setAttribute("behaviorModelVersion", BehaviorPredictionService.getInstance().getModelVersion());
 
-        if (!schemaReady) {
-            request.getRequestDispatcher("/admin_behavior.jsp").forward(request, response);
-            return;
-        }
-
-        request.setAttribute("summary", dao.getSummary());
-
-        String filter = request.getParameter("prediction");
-        if (filter == null || !VALID_FILTERS.contains(filter)) {
-            filter = "ALL";
-        }
-        final String selectedFilter = filter;
-
-        List<BehaviorSessionAnalytics> sessions = dao.getRecentSessions(200);
-        if (!"ALL".equals(filter)) {
-            sessions = sessions.stream()
-                    .filter(s -> selectedFilter.equals(s.getLatestPrediction()))
-                    .toList();
-        }
-        request.setAttribute("sessions", sessions);
-        request.setAttribute("predictionFilter", filter);
-
-        Long selectedSessionId = parseLong(request.getParameter("sessionId"));
-        if (selectedSessionId == null && !sessions.isEmpty()) {
-            selectedSessionId = sessions.getFirst().getSessionId();
-        }
-
-        if (selectedSessionId != null) {
-            final long id = selectedSessionId;
-            BehaviorSessionAnalytics selectedSession = dao.getRecentSessions(500).stream()
-                    .filter(s -> s.getSessionId() == id)
-                    .findFirst()
-                    .orElse(null);
-            if (selectedSession != null) {
-                request.setAttribute("selectedSession", selectedSession);
-                request.setAttribute("selectedEvents", dao.getEvents(id));
-                request.setAttribute("selectedPredictions", dao.getPredictions(id));
+            if (!schemaReady) {
+                request.getRequestDispatcher("/admin_behavior.jsp").forward(request, response);
+                return;
             }
-        }
 
-        request.getRequestDispatcher("/admin_behavior.jsp").forward(request, response);
+            request.setAttribute("summary", dao.getSummary());
+
+            String filter = request.getParameter("prediction");
+            if (filter == null || !VALID_FILTERS.contains(filter)) {
+                filter = "ALL";
+            }
+            final String selectedFilter = filter;
+
+            List<BehaviorSessionAnalytics> sessions = dao.getRecentSessions(200);
+            if (!"ALL".equals(filter)) {
+                sessions = sessions.stream()
+                        .filter(s -> selectedFilter.equals(s.getLatestPrediction()))
+                        .toList();
+            }
+            request.setAttribute("sessions", sessions);
+            request.setAttribute("predictionFilter", filter);
+
+            Long selectedSessionId = parseLong(request.getParameter("sessionId"));
+            if (selectedSessionId == null && !sessions.isEmpty()) {
+                selectedSessionId = sessions.getFirst().getSessionId();
+            }
+
+            if (selectedSessionId != null) {
+                final long id = selectedSessionId;
+                BehaviorSessionAnalytics selectedSession = dao.getRecentSessions(500).stream()
+                        .filter(s -> s.getSessionId() == id)
+                        .findFirst()
+                        .orElse(null);
+                if (selectedSession != null) {
+                    request.setAttribute("selectedSession", selectedSession);
+                    request.setAttribute("selectedEvents", dao.getEvents(id));
+                    request.setAttribute("selectedPredictions", dao.getPredictions(id));
+                }
+            }
+
+            request.getRequestDispatcher("/admin_behavior.jsp").forward(request, response);
+        }
     }
 
     private Long parseLong(String value) {

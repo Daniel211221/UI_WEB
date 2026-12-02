@@ -6,7 +6,6 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
-import service.BehaviorTrackingService;
 import java.io.IOException;
 
 @WebServlet(name = "LogoutServlet", value = "/logout")
@@ -18,9 +17,8 @@ public class LogoutServlet extends HttpServlet {
 
         HttpSession session = request.getSession(false);
         if (session != null) {
-            // Close the behavior-tracking session before invalidating the login session.
-            // Tracking failures must never prevent logout itself.
-            BehaviorTrackingService.closeCurrentSession(session);
+            // Login/session invalidation is independent from the persistent visitor's
+            // K5 behavior session. Logout must not create a model-session boundary.
             session.invalidate();
         }
 

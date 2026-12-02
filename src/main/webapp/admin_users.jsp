@@ -118,6 +118,7 @@
                                         <%-- Nếu người dùng hiện tại là ADMIN (role_id == 1) và DÒNG NÀY KHÔNG PHẢI LÀ CHÍNH HỌ --%>
                                         <c:when test="${sessionScope.acc.role_id == 1 && u.user_id != sessionScope.acc.user_id}">
                                             <form action="update-role" method="post" class="m-0">
+                                                <input type="hidden" name="_csrf" value="${sessionScope.CSRF_TOKEN}">
                                                 <input type="hidden" name="userId" value="${u.user_id}" />
                                                 <select name="roleId" class="form-select form-select-sm text-center fw-bold border-secondary-subtle" onchange="this.form.submit()">
                                                     <option value="0" ${u.role_id == 0 ? 'selected' : ''}>Khách hàng</option>
@@ -176,18 +177,22 @@
                                     <c:choose>
                                         <c:when test="${canManage}">
                                             <c:if test="${u.status_usr == 1}">
-                                                <a href="block-user?id=${u.user_id}&action=block"
-                                                   class="btn btn-sm btn-outline-danger px-3"
-                                                   onclick="return confirm('Bạn có chắc muốn KHÓA tài khoản [${u.username}]?');">
-                                                    <i class="bi bi-lock-fill"></i> Khóa
-                                                </a>
+                                                <form action="block-user" method="post" class="d-inline"
+                                                      onsubmit="return confirm('Bạn có chắc muốn KHÓA tài khoản [${u.username}]?');">
+                                                    <input type="hidden" name="_csrf" value="${sessionScope.CSRF_TOKEN}">
+                                                    <input type="hidden" name="id" value="${u.user_id}">
+                                                    <input type="hidden" name="action" value="block">
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger px-3"><i class="bi bi-lock-fill"></i> Khóa</button>
+                                                </form>
                                             </c:if>
                                             <c:if test="${u.status_usr == 0}">
-                                                <a href="block-user?id=${u.user_id}&action=unblock"
-                                                   class="btn btn-sm btn-success px-3"
-                                                   onclick="return confirm('Bạn có chắc muốn MỞ KHÓA tài khoản [${u.username}]?');">
-                                                    <i class="bi bi-unlock-fill"></i> Mở khóa
-                                                </a>
+                                                <form action="block-user" method="post" class="d-inline"
+                                                      onsubmit="return confirm('Bạn có chắc muốn MỞ KHÓA tài khoản [${u.username}]?');">
+                                                    <input type="hidden" name="_csrf" value="${sessionScope.CSRF_TOKEN}">
+                                                    <input type="hidden" name="id" value="${u.user_id}">
+                                                    <input type="hidden" name="action" value="unblock">
+                                                    <button type="submit" class="btn btn-sm btn-success px-3"><i class="bi bi-unlock-fill"></i> Mở khóa</button>
+                                                </form>
                                             </c:if>
                                         </c:when>
                                         <c:otherwise>

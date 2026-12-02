@@ -1,6 +1,7 @@
 package controller;
 
 import dal.UserDAO;
+import security.PasswordPolicy;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -13,52 +14,42 @@ import java.io.IOException;
 
 @WebServlet("/changePasswordProfile")
 public class ChangePasswordProfileServlet extends HttpServlet {
+    @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+        request.setCharacterEncoding("UTF-8");
+        HttpSession session = request.getSession(false);
+        User account = session == null ? null : (User) session.getAttribute("acc");
 
-        HttpSession session = request.getSession();
-        User acc = (User) session.getAttribute("acc");
-
-        if (acc == null) {
+        if (account == null) {
             response.sendRedirect("login.jsp");
             return;
         }
 
-        String oldPass = request.getParameter("oldPass");
-        String newPass = request.getParameter("newPass");
-        String confirmPass = request.getParameter("confirmPass");
+        String oldPassword = request.getParameter("oldPass");
+        String newPassword = request.getParameter("newPass");
+        String confirmPassword = request.getParameter("confirmPass");
+        String message;
+        String status = "error";
 
-        UserDAO dao = new UserDAO();
-        String msg = "";
-        String status = "error"; // Mặc định là lỗi (màu đỏ)
-
-        // 1. Kiểm tra mật khẩu cũ có đúng không
-        if (!oldPass.equals(acc.getPassword())) {
-            msg = "Mật khẩu cũ không chính xác!";
-        }
-        // 2. Kiểm tra mật khẩu mới không được trùng mật khẩu cũ
-        else if (newPass.equals(oldPass)) {
-            msg = "Mật khẩu mới không được giống mật khẩu cũ!";
-        }
-        // 3. Kiểm tra xác nhận mật khẩu mới
-        else if (!newPass.equals(confirmPass)) {
-            msg = "Xác nhận mật khẩu mới không khớp!";
-        }
-        // 4. Thực hiện đổi nếu các bước trên hợp lệ
-        else {
-            boolean success = dao.updatePassword(acc.getUser_id(), newPass);
-            if (success) {
-                acc.setPassword(newPass);
-                session.setAttribute("acc", acc);
-                msg = "Đổi mật khẩu thành công!";
-                status = "success"; // Thành công (màu xanh)
-            } else {
-                msg = "Lỗi hệ thống, vui lòng thử lại!";
-            }
+        if (oldPassword == null || oldPassword.isEmpty()) {
+            message = "Vui lòng nhập mật khẩu hiện tại.";
+        } else if (!PasswordPolicy.isValid(newPassword)) {
+            message = PasswordPolicy.validationMessage();
+        } else if (!newPassword.equals(confirmPassword)) {
+            message = "Xác nhận mật khẩu mới không khớp!";
+        } else if (newPassword.equals(oldPassword)) {
+            message = "Mật khẩu mới không được giống mật khẩu hiện tại!";
+        } else if (new UserDAO().changePassword(account.getUser_id(), oldPassword, newPassword)) {
+            message = "Đổi mật khẩu thành công!";
+            status = "success";
+            request.changeSessionId();
+        } else {
+            message = "Không thể đổi mật khẩu. Mật khẩu hiện tại có thể không đúng hoặc hệ thống đang gặp lỗi.";
         }
 
-        request.setAttribute("message", msg);
-        request.setAttribute("status", status); // Gửi trạng thái về JSP
+        request.setAttribute("message", message);
+        request.setAttribute("status", status);
         request.getRequestDispatcher("edit_profile.jsp").forward(request, response);
     }
 }

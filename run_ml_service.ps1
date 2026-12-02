@@ -1,19 +1,16 @@
-# Technomous Python ML Service Starter (PowerShell)
-Write-Host "====================================================" -ForegroundColor Cyan
-Write-Host "Khoi dong Technomous Python ML Service tren cong 8000..." -ForegroundColor Cyan
-Write-Host "====================================================" -ForegroundColor Cyan
+$ErrorActionPreference = 'Stop'
+$ProjectRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
+Set-Location $ProjectRoot
 
-$ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
-Set-Location $ScriptDir
-
-if (-not (Test-Path "$ScriptDir\.venv\Scripts\python.exe")) {
-    Write-Host "[LOI] Khong tim thay moi truong ao .venv!" -ForegroundColor Red
-    Write-Host "Vui long tao .venv bang lenh: python -m venv .venv; pip install -r ml_service/requirements.txt" -ForegroundColor Yellow
+$Python = Join-Path $ProjectRoot '.venv\Scripts\python.exe'
+if (-not (Test-Path $Python)) {
+    Write-Host 'Chua co .venv. Tao moi truong ao va cai dat dependencies truoc:' -ForegroundColor Yellow
+    Write-Host '  py -3.11 -m venv .venv' -ForegroundColor Cyan
+    Write-Host '  .\.venv\Scripts\python.exe -m pip install -r ml_service\requirements-api.txt' -ForegroundColor Cyan
     exit 1
 }
 
-$env:PYTHONIOENCODING = "utf-8"
-$env:PYTHONPATH = Join-Path $ScriptDir "ml_service"
-
-& "$ScriptDir\.venv\Scripts\Activate.ps1"
-python -m uvicorn ml_service.app.main:app --host 127.0.0.1 --port 8000
+$env:PYTHONIOENCODING = 'utf-8'
+$env:PYTHONPATH = $ProjectRoot
+Write-Host 'Starting Sentiment V2 Python API at http://127.0.0.1:8000' -ForegroundColor Cyan
+& $Python -m uvicorn ml_service.app.main:app --host 127.0.0.1 --port 8000

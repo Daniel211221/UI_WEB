@@ -1,0 +1,51 @@
+{
+  "artifact": "UI_WEB_Final_SVM_Integrated_TEST_Candidate",
+  "base_project": "UI_WEB-main_Integrated_PreGit",
+  "api_source": "UI_WEB-support-phuoc/support-phuoc; selected FastAPI/Java client components adapted to Sentiment V2",
+  "behavior_model": "behavior-svm-k5-rbf-59f-20261123",
+  "sentiment_model": "svm-vietnamese-binary-word-tfidf-exp1-20261119",
+  "source_integrity": {
+    "baseline_file_count": 160,
+    "candidate_file_count": 208,
+    "counts": {
+      "KEEP": 125,
+      "MODIFY": 33,
+      "ADD": 50,
+      "OMIT_LOCAL_METADATA": 2
+    },
+    "missing_application_source_files": 0,
+    "local_metadata_omitted": [
+      ".ai/mcp/mcp.json",
+      ".idea/workspace.xml"
+    ],
+    "images_included": false
+  },
+  "runtime": {
+    "sentiment": "Python FastAPI V2 primary; Java V2 then V1 fallback",
+    "behavior": "Java SVM K5 RBF only",
+    "python_legacy_behavior": "V4D endpoint disabled with HTTP 410",
+    "shadow": "No Shadow class or mode in this candidate",
+    "ml_service_mode_default": "PRIMARY"
+  },
+  "verification": {
+    "python_api_pytest": "10 passed, 4 deprecation warnings",
+    "uvicorn_smoke": "PASS: health 200; positive/negative/neutral samples correct; 422 no-vocabulary; Behavior legacy endpoint 410",
+    "sentiment_differential": "200/200 synthetic cases labels/margins match, max margin difference 0 (Java reference harness mirrors production algorithm)",
+    "behavior_k5_parity": "200/200 labels match, max probability absolute error 2.36070767101193e-10",
+    "session_policy": "4/4 smoke cases pass",
+    "api_circuit": "JDK21 isolated HTTP smoke: 3x422 leaves circuit closed; 3x503 opens circuit",
+    "javascript": "10 inline JSP JS blocks parse with Node after JSP fragments normalized",
+    "xml": "pom.xml and web.xml parse PASS",
+    "maven": "NOT RUN/NOT CONFIRMED; Maven absent and wrapper download failed DNS",
+    "war": "NOT RUN",
+    "sql_server": "TEST migrations/concurrency NOT RUN",
+    "tomcat_e2e": "NOT RUN",
+    "visual_ui": "NOT RUN; images absent"
+  },
+  "limitations": [
+    "Final K5 Python feature builder/trainer/export script and complete 59-column matrices not supplied; parity starts from prebuilt vectors.",
+    "Exact Sentiment V2 Binary exp1 training script not supplied; project ml/train_sentiment_svm.py is V1 historical trainer.",
+    "CartActionRegistry is session-scoped for a single Tomcat; multi-node deployments need a shared SQL idempotency ledger.",
+    "No production/main database was touched."
+  ]
+}

@@ -9,308 +9,332 @@
     <title>${detail.product_name} - Technomous</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Helvetica+Neue:wght@400;500;700&display=swap" rel="stylesheet">
 
     <style>
+        :root {
+            --text-main: #111111;
+            --text-muted: #707072;
+            --bg-body: #ffffff;
+            --border-color: #e5e5e5;
+        }
+
         body {
-            font-family: 'Roboto', sans-serif;
-            background-color: #f8f9fa;
-            color: #4a4a4a;
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            font-size: 16px;
         }
 
-        .custom-wrapper-1200 {
-            max-width: 1200px !important;
-            margin-left: auto !important;
-            margin-right: auto !important;
-            font-size: 13px;
-            color: #4a4a4a;
+        .custom-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
         }
 
-        .main-product-title {
-            font-size: 24px !important;
-            font-weight: 700;
-            color: #333333 !important;
+        /* --- LAYOUT SẢN PHẨM --- */
+        .product-layout {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 40px;
         }
 
-        .section-title-custom {
-            font-size: 20px !important;
-            font-weight: 700;
-            color: #333333 !important;
+        .product-media {
+            flex: 1 1 65%;
+            display: flex;
+            gap: 20px;
         }
 
-        .main-product-price {
-            font-size: 32px !important;
-            font-weight: 700;
-            color: #007bff !important;
+        .product-info-sidebar {
+            flex: 1 1 30%;
+            min-width: 300px;
         }
 
-        .text-content-custom, .product-description, .feedback-text-content {
-            font-size: 13px !important;
-            color: #4a4a4a !important;
-            line-height: 1.6;
+        /* --- THUMBNAILS (BÊN TRÁI) --- */
+        .thumbnails-vertical {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            width: 70px;
+            flex-shrink: 0;
+            max-height: 600px;
+            overflow-y: auto;
         }
 
-        .related-price-text {
-            font-size: 14px !important;
-            font-weight: 700;
-            color: #007bff !important;
-        }
-
-        .btn-action-main {
-            height: 39px !important;
-            font-size: 14px !important;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 500;
-        }
-
-        .btn-action-primary {
-            background-color: #007bff !important;
-            border-color: #007bff !important;
-            color: #ffffff !important;
-        }
-        .btn-action-primary:hover {
-            background-color: #0056b3 !important;
-            border-color: #0056b3 !important;
-        }
-        .btn-action-outline {
-            color: #333333 !important;
-            border-color: #333333 !important;
-            background-color: transparent !important;
-        }
-        .btn-action-outline:hover {
-            background-color: #333333 !important;
-            color: #ffffff !important;
-        }
-
-        /* --- ZOOM AREA RE-FIXED --- */
-        #zoomArea {
-            position: relative;
-            cursor: crosshair;
-            background: #fff;
-            border: 1px solid #e9ecef;
-            border-radius: 12px;
-            width: 100%;
-        }
-        #mainProductImg {
-            width: 100%;
-            height: 400px;
-            object-fit: contain;
-            display: block;
-        }
-        #lens {
-            position: absolute;
-            border: 1px solid #007bff;
-            background-color: rgba(0, 123, 255, 0.15);
-            width: 150px;
-            height: 150px;
-            display: none;
-            pointer-events: none;
-            z-index: 10;
-        }
-        #myresult {
-            position: absolute;
-            top: 0;
-            left: 102%;
-            width: 100%;
-            height: 100%;
-            background-repeat: no-repeat;
-            border: 1px solid #e9ecef;
-            border-radius: 12px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
-            display: none;
-            z-index: 999;
-            background-color: #fff;
-        }
+        .thumbnails-vertical::-webkit-scrollbar { width: 0px; }
 
         .thumb-box {
-            width: 70px;
-            height: 70px;
-            border: 2px solid transparent;
+            width: 100%;
+            aspect-ratio: 1/1;
+            background: #f6f6f6;
             border-radius: 8px;
-            padding: 4px;
             cursor: pointer;
-            background: #fff;
-            transition: all 0.2s;
-        }
-        .thumb-box:hover, .active-thumb {
-            border-color: #007bff;
+            overflow: hidden;
+            border: 1px solid transparent;
+            transition: all 0.2s ease;
         }
         .thumb-box img {
             width: 100%;
             height: 100%;
-            object-fit: contain;
+            object-fit: cover;
+        }
+        .thumb-box:hover, .thumb-box.active-thumb {
+            border-color: #111;
+            opacity: 0.7;
         }
 
-        #productLightbox {
-            position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.85);
-            z-index: 10000;
-            display: none;
+        /* --- ẢNH CHÍNH & ZOOM --- */
+        #zoomArea {
+            flex-grow: 1;
+            position: relative;
+            background: #f6f6f6;
+            border-radius: 12px;
+            cursor: crosshair;
+            display: flex;
             align-items: center;
             justify-content: center;
+            min-height: 500px;
+        }
+        #mainProductImg {
+            width: 100%;
+            max-height: 600px;
+            object-fit: contain;
+            display: block;
         }
 
-        .star-rating-orange { color: #ffc107; }
-        .star-rating-gray { color: #e4e5e9; }
-        .progress-bar-primary-custom {
-            background-color: #007bff !important;
+        #lens {
+            position: absolute;
+            border: 1px solid rgba(0,0,0,0.1);
+            background-color: rgba(255, 255, 255, 0.3);
+            width: 250px;
+            height: 250px;
+            display: none;
+            pointer-events: none;
+            z-index: 10;
         }
 
-        /* --- HIỆU ỨNG THẺ SẢN PHẨM TƯƠNG TỰ --- */
-        .related-product-card {
-            transition: all 0.25s ease-in-out;
+        #myresult {
+            position: absolute;
+            top: 0;
+            left: calc(100% + 40px);
+            width: 100%;
+            min-width: 400px;
+            height: 600px;
+            background-repeat: no-repeat;
+            background-color: #fff;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            display: none;
+            z-index: 9999;
             border-radius: 12px;
-            overflow: hidden;
         }
-        .related-product-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1) !important;
+
+        /* --- CHI TIẾT SẢN PHẨM (BÊN PHẢI) --- */
+        .product-title {
+            font-size: 28px;
+            font-weight: 500;
+            margin-bottom: 4px;
         }
-        .related-product-card .card-img-top {
-            transition: transform 0.3s ease;
+        .product-subtitle {
+            font-size: 16px;
+            color: var(--text-main);
+            margin-bottom: 16px;
         }
-        .related-product-card:hover .card-img-top {
-            transform: scale(1.06);
+        .product-price {
+            font-size: 20px;
+            font-weight: 500;
+            margin-bottom: 30px;
         }
-        /* --- SENTIMENT ANALYSIS & FEEDBACK SUMMARY (SVM) --- */
-        .sentiment-summary-card {
-            background-color: #f8fafc;
-            border: 1px solid #e2e8f0;
-            border-radius: 12px;
-            padding: 20px 22px;
-            margin-bottom: 24px;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
-        }
-        .sentiment-summary-card .header-title {
-            font-size: 14.5px;
-            font-weight: 700;
-            color: #0f172a;
-        }
-        .sentiment-summary-card .header-badge {
-            background: #ffffff;
-            color: #2563eb;
-            border: 1px solid #dbeafe;
-            font-size: 11px;
-            font-weight: 600;
-            padding: 3px 9px;
-            border-radius: 9999px;
-            display: inline-flex;
-            align-items: center;
-        }
-        .sentiment-summary-card .satisfaction-pill {
-            background: #ecfdf5;
-            color: #059669;
-            border: 1px solid #a7f3d0;
-            font-size: 13px;
-            font-weight: 700;
-            padding: 4px 12px;
-            border-radius: 9999px;
-            display: inline-flex;
-            align-items: center;
-            white-space: nowrap;
-        }
-        .sentiment-progress-bar {
-            height: 8px;
-            border-radius: 9999px;
-            background-color: #e2e8f0;
-            overflow: hidden;
+        .product-description-box { margin-top: 30px; margin-bottom: 30px; }
+        .desc-content { font-size: 15px; line-height: 1.6; color: var(--text-main); white-space: pre-line; }
+        .desc-list { margin-top: 15px; padding-left: 20px; font-size: 15px; color: var(--text-main); }
+
+        /* --- BUTTONS --- */
+        .action-buttons {
             display: flex;
-            margin: 14px 0;
-            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05);
-        }
-        .sentiment-color-dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            display: inline-block;
-            flex-shrink: 0;
-        }
-        .sentiment-stats-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
+            flex-direction: column;
             gap: 12px;
-            font-size: 12.5px;
-            color: #64748b;
+            margin-bottom: 40px;
         }
-        .sentiment-aspects-section {
-            border-top: 1px solid #e2e8f0;
-            margin-top: 16px;
-            padding-top: 14px;
+        .btn-nike-dark {
+            background-color: #111;
+            color: #fff;
+            border: 1px solid #111;
+            border-radius: 30px;
+            padding: 18px 24px;
+            font-size: 16px;
+            font-weight: 500;
+            width: 100%;
+            transition: background-color 0.2s;
+        }
+        .btn-nike-dark:hover { background-color: #333; border-color: #333; color: #fff; }
+        .btn-nike-light {
+            background-color: #fff;
+            color: #111;
+            border: 1px solid #e5e5e5;
+            border-radius: 30px;
+            padding: 18px 24px;
+            font-size: 16px;
+            font-weight: 500;
+            width: 100%;
+            transition: border-color 0.2s;
+        }
+        .btn-nike-light:hover { border-color: #111; }
+
+        /* --- THÔNG TIN THÊM (ACCORDION) --- */
+        .details-accordion { border-top: 1px solid var(--border-color); }
+        .accordion-item { border: none; border-bottom: 1px solid var(--border-color); background: transparent; }
+        .accordion-button { background: transparent !important; color: #111 !important; font-size: 18px; font-weight: 500; padding: 24px 0; box-shadow: none !important; }
+        .accordion-button::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='%23111'%3E%3Cpath fill-rule='evenodd' d='M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z'/%3E%3C/svg%3E"); }
+        .accordion-body { padding: 0 0 24px 0; font-size: 15px; color: var(--text-muted); }
+
+        /* --- CSS ĐÁNH GIÁ (REVIEWS) ĐÃ ĐƯỢC CHUẨN HÓA THEO NIKE STYLE --- */
+        .rating-overview {
+            background-color: #f6f6f6;
+            border-radius: 12px;
+            padding: 30px;
             display: flex;
             align-items: center;
-            gap: 8px;
-            flex-wrap: wrap;
+            gap: 40px;
+            margin-bottom: 30px;
         }
+        .rating-score { text-align: center; color: var(--text-main); }
+        .rating-score h2 { font-size: 36px; font-weight: 500; margin: 0; }
+        .rating-filters { display: flex; gap: 10px; flex-wrap: wrap; }
+        .filter-btn {
+            background-color: #fff;
+            border: 1px solid var(--border-color);
+            padding: 8px 20px;
+            border-radius: 30px;
+            color: var(--text-main);
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        .filter-btn:hover { border-color: #111; }
+        .filter-btn.active { background-color: #111; border-color: #111; color: #fff; }
+
+        .review-item {
+            border-bottom: 1px solid var(--border-color);
+            padding: 24px 0;
+            display: flex;
+            gap: 16px;
+        }
+        .review-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: #e5e5e5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 500;
+            color: #111;
+            flex-shrink: 0;
+            font-size: 18px;
+        }
+        .review-content { flex-grow: 1; }
+        .review-author { font-size: 15px; font-weight: 500; color: #111; margin-bottom: 4px; }
+        .review-insights-card {
+            background: #fafafa;
+            border: 1px solid #e8e8e8;
+            border-radius: 12px;
+            padding: 18px 20px;
+            margin: 18px 0 26px;
+        }
+        .review-insights-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        .review-insights-title { font-size: 15px; font-weight: 600; color: #111; margin: 0; }
+        .review-insights-note { font-size: 12px; color: #707072; }
+        .sentiment-distribution {
+            display: flex;
+            width: 100%;
+            height: 9px;
+            overflow: hidden;
+            border-radius: 999px;
+            background: #e9e9e9;
+        }
+        .sentiment-distribution-segment { height: 100%; min-width: 0; }
+        .sentiment-distribution-positive { background: #198754; }
+        .sentiment-distribution-neutral { background: #9aa0a6; }
+        .sentiment-distribution-negative { background: #dc3545; }
+        .sentiment-legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px 18px;
+            margin-top: 10px;
+            font-size: 12px;
+            color: #555;
+        }
+        .sentiment-legend-item { display: inline-flex; align-items: center; gap: 6px; }
+        .sentiment-legend-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+        .aspect-summary-block { border-top: 1px solid #e5e5e5; margin-top: 15px; padding-top: 14px; }
         .aspect-highlight-pill {
             display: inline-flex;
             align-items: center;
-            gap: 6px;
-            background: #ffffff;
-            border: 1px solid #cbd5e1;
-            border-radius: 8px;
-            padding: 4px 10px;
+            flex-wrap: wrap;
+            gap: 6px 10px;
+            padding: 8px 12px;
+            border: 1px solid #e5e5e5;
+            border-radius: 999px;
+            background: #fff;
+            color: #111;
             font-size: 12px;
-            color: #334155;
-            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
-            transition: all 0.15s ease-in-out;
+        }
+        .review-author-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; margin-bottom: 4px; }
+        .review-author-row .review-author { margin-bottom: 0; }
+        .review-purchase-badge,
+        .review-sentiment-badge {
+            display: inline-flex;
+            align-items: center;
+            border-radius: 999px;
+            padding: 3px 8px;
+            font-size: 11px;
+            line-height: 1.25;
+            font-weight: 500;
             white-space: nowrap;
         }
-        .aspect-highlight-pill:hover {
-            border-color: #94a3b8;
-            background: #f8fafc;
+        .review-purchase-badge { color: #176b45; background: #edf7f1; border: 1px solid #cfe8d8; }
+        .review-sentiment-positive { color: #176b45; background: #edf7f1; border: 1px solid #cfe8d8; }
+        .review-sentiment-neutral { color: #5d6268; background: #f2f3f4; border: 1px solid #dfe1e3; }
+        .review-sentiment-negative { color: #a52834; background: #fff0f1; border: 1px solid #f4cbd0; }
+        .review-stars { font-size: 13px; margin-bottom: 12px; }
+        .review-text { font-size: 15px; color: #111; line-height: 1.6; white-space: pre-line; }
+        .review-date { font-size: 13px; color: var(--text-muted); margin-top: 12px; }
+        .review-media img, .review-media video {
+            width: 80px; height: 80px;
+            object-fit: cover;
+            border-radius: 8px;
+            cursor: pointer;
+            border: 1px solid #e5e5e5;
+            transition: opacity 0.2s;
         }
-        .feedback-card-item {
-            background: #ffffff;
-            border: 1px solid #e9ecef;
-            border-radius: 10px;
-            padding: 16px 18px;
-            margin-bottom: 12px;
-        }
-        .user-avatar-circle {
-            width: 36px;
-            height: 36px;
-            border-radius: 50%;
-            background-color: #f1f5f9;
-            color: #475569;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 600;
+        .review-media img:hover, .review-media video:hover { opacity: 0.8; }
+        .shop-reply {
+            background-color: #f6f6f6;
+            padding: 16px;
+            margin-top: 16px;
+            border-radius: 8px;
             font-size: 14px;
-            flex-shrink: 0;
-            border: 1px solid #e2e8f0;
+            color: #111;
+            border-left: 3px solid #111;
         }
-        .badge-sentiment-pos {
-            background-color: #f0fdf4;
-            color: #15803d;
-            border: 1px solid #bbf7d0;
-            font-size: 11px;
-            font-weight: 500;
-            padding: 2px 7px;
-            border-radius: 4px;
-        }
-        .badge-sentiment-neg {
-            background-color: #fef2f2;
-            color: #b91c1c;
-            border: 1px solid #fecaca;
-            font-size: 11px;
-            font-weight: 500;
-            padding: 2px 7px;
-            border-radius: 4px;
-        }
-        .badge-sentiment-neu {
-            background-color: #f8fafc;
-            color: #475569;
-            border: 1px solid #e2e8f0;
-            font-size: 11px;
-            font-weight: 500;
-            padding: 2px 7px;
-            border-radius: 4px;
+
+        /* --- RESPONSIVE --- */
+        @media (max-width: 991px) {
+            .product-layout { flex-direction: column; }
+            .product-media { flex-direction: column-reverse; }
+            .thumbnails-vertical { flex-direction: row; width: 100%; height: 70px; overflow-x: auto; }
+            .thumb-box { width: 70px; }
+            #myresult { display: none !important; }
+            .rating-overview { flex-direction: column; align-items: flex-start; gap: 20px; }
+            .ms-auto.text-end { width: 100%; text-align: left !important; }
         }
     </style>
 </head>
@@ -318,423 +342,298 @@
 
 <jsp:include page="layout/header.jsp" />
 
-<!-- BREADCRUMB -->
-<div class="bg-white border-bottom py-2 mb-4">
-    <div class="container custom-wrapper-1200">
-        <nav aria-label="breadcrumb" class="m-0">
-            <ol class="breadcrumb m-0" style="font-size: 0.85rem; letter-spacing: 0.3px;">
-                <li class="breadcrumb-item d-flex align-items-center">
-                    <a href="${pageContext.request.contextPath}/home" class="text-decoration-none text-secondary" style="color: #6c757d !important;">
-                        Trang chủ
-                    </a>
-                </li>
+<div class="custom-container">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" style="margin-bottom: 20px;">
+        <ol class="breadcrumb m-0" style="font-size: 15px;">
+            <li class="breadcrumb-item"><a href="${pageContext.request.contextPath}/home" class="text-dark text-decoration-none">Trang chủ</a></li>
+            <li class="breadcrumb-item"><a href="${pageContext.request.contextPath}/home?cateID=${currCate.category_id}" class="text-dark text-decoration-none">${not empty currCate.category_name ? currCate.category_name : 'Danh mục'}</a></li>
+            <li class="breadcrumb-item active text-muted" aria-current="page">${detail.product_name}</li>
+        </ol>
+    </nav>
 
-                <li class="breadcrumb-item d-flex align-items-center">
-                    <a href="${pageContext.request.contextPath}/home?cateID=${currCate.category_id}" class="text-decoration-none text-secondary" style="color: #6c757d !important;">
-                        ${not empty currCate.category_name ? currCate.category_name : 'Danh mục'}
-                    </a>
-                </li>
-
-                <li class="breadcrumb-item d-flex align-items-center">
-                    <a href="${pageContext.request.contextPath}/home?cateID=${currCate.category_id}&brandId=${detail.brand_id}" class="text-decoration-none text-secondary" style="color: #6c757d !important;">
-                        ${not empty detailBrandName ? detailBrandName : 'Thương hiệu'}
-                    </a>
-                </li>
-
-                <li class="breadcrumb-item active fw-bold text-truncate" style="max-width: 400px; color: #212529 !important;" aria-current="page">
-                    ${detail.product_name}
-                </li>
-            </ol>
-        </nav>
-    </div>
-</div>
-
-<!-- THÔNG TIN SẢN PHẨM CHÍNH -->
-<div class="container my-4 custom-wrapper-1200">
-    <div class="row g-4 bg-white p-4 rounded-4 shadow-sm">
-
-        <!-- ẢNH SẢN PHẨM -->
-        <div class="col-md-5">
-            <div id="zoomArea">
-                <img id="mainProductImg" src="${pageContext.request.contextPath}/${detail.image_url}" alt="${detail.product_name}" onclick="openLightbox()">
-                <div id="lens"></div>
-                <div id="myresult"></div>
-            </div>
-
-            <div class="d-flex gap-2 justify-content-center mt-3 flex-wrap">
+    <!-- THÔNG TIN SẢN PHẨM CHÍNH -->
+    <div class="product-layout">
+        <!-- CỘT TRÁI: ẢNH VÀ THUMBNAILS -->
+        <div class="product-media">
+            <div class="thumbnails-vertical">
                 <c:forEach items="${productImages}" var="img" varStatus="status">
-                    <div class="thumb-box ${status.first ? 'active-thumb' : ''}">
-                        <img src="${pageContext.request.contextPath}/${img}" onclick="changeImage(this.src, this, ${status.index})">
+                    <div class="thumb-box ${status.first ? 'active-thumb' : ''}" onmouseover="changeImage('${pageContext.request.contextPath}/${img}', this, ${status.index})">
+                        <img src="${pageContext.request.contextPath}/${img}" alt="Thumbnail">
                     </div>
                 </c:forEach>
             </div>
+            <div id="zoomArea">
+                <img id="mainProductImg" src="${pageContext.request.contextPath}/${detail.image_url}" alt="${detail.product_name}">
+                <div id="lens"></div>
+                <div id="myresult"></div>
+            </div>
         </div>
 
-        <!-- CHI TIẾT SẢN PHẨM -->
-        <div class="col-md-7 d-flex flex-column justify-content-between">
-            <div>
-                <h2 class="main-product-title mb-2">${detail.product_name}</h2>
+        <!-- CỘT PHẢI: THÔNG TIN SẢN PHẨM -->
+        <div class="product-info-sidebar">
+            <h1 class="product-title">${detail.product_name}</h1>
+            <div class="product-subtitle">${not empty detailBrandName ? detailBrandName : 'Thương hiệu'} - ${not empty currCate.category_name ? currCate.category_name : 'Sản phẩm'}</div>
 
-                <div class="d-flex align-items-center gap-3 mb-3 text-content-custom">
-                    <div class="text-nowrap">
-                        <c:forEach var="i" begin="1" end="5">
-                            <i class="bi bi-star-fill ${i <= avgRating ? 'star-rating-orange' : 'star-rating-gray'}"></i>
-                        </c:forEach>
-                        <span class="ms-1 fw-bold text-dark">${avgRating > 0 ? avgRating : '5.0'}</span>
-                    </div>
-                    <span class="text-muted">|</span>
-                    <span class="text-muted"><i class="bi bi-chat-left-text me-1"></i>${totalFb} Đánh giá</span>
-                    <span class="text-muted">|</span>
+            <div class="product-price">
+                <c:choose>
+                    <c:when test="${detail.discount_percent > 0}">
+                        <span class="text-danger"><fmt:formatNumber value="${detail.price * (1 - detail.discount_percent/100)}" pattern="#,###"/>₫</span>
+                        <span class="text-decoration-line-through text-muted ms-2 fs-6"><fmt:formatNumber value="${detail.price}" pattern="#,###"/>₫</span>
+                    </c:when>
+                    <c:otherwise>
+                        <fmt:formatNumber value="${detail.price}" pattern="#,###"/>₫
+                    </c:otherwise>
+                </c:choose>
+            </div>
 
-                    <span class="text-muted">Trạng thái:
-                        <c:choose>
-                            <c:when test="${detail.quantity > 0}">
-                                <strong class="text-dark">Kho còn: ${detail.quantity}</strong>
-                            </c:when>
-                            <c:otherwise>
-                                <strong class="text-secondary opacity-75">Hết hàng</strong>
-                            </c:otherwise>
-                        </c:choose>
-                    </span>
-                </div>
-
-                <div class="p-3 bg-light rounded-3 mb-4">
-                    <c:choose>
-                        <c:when test="${detail.discount_percent > 0}">
-                            <div class="d-flex align-items-baseline gap-3 flex-wrap">
-                                <span class="main-product-price">
-                                    <fmt:formatNumber value="${detail.price * (1 - detail.discount_percent/100)}" pattern="#,###"/>đ
-                                </span>
-                                <span class="text-muted text-decoration-line-through fs-5">
-                                    <fmt:formatNumber value="${detail.price}" pattern="#,###"/>đ
-                                </span>
-                                <span class="badge bg-danger rounded-pill px-2 py-1" style="font-size: 0.75rem;">
-                                    Giảm ${detail.discount_percent}%
-                                </span>
-                            </div>
-                        </c:when>
-                        <c:otherwise>
-                            <span class="main-product-price">
-                                <fmt:formatNumber value="${detail.price}" pattern="#,###"/>đ
-                            </span>
-                        </c:otherwise>
-                    </c:choose>
-                </div>
-
-                <div class="product-description mb-4">
-                    <h6 class="fw-bold text-dark mb-2" style="font-size: 14px;">Mô tả sản phẩm:</h6>
-                    <div class="text-muted">${detail.description}</div>
-                </div>
+            <div class="product-description-box">
+                <div class="desc-content">${detail.description}</div>
+                <ul class="desc-list">
+                    <li>Thương hiệu: ${not empty detailBrandName ? detailBrandName : 'Đang cập nhật'}</li>
+                    <li>Danh mục: ${not empty currCate.category_name ? currCate.category_name : 'Đang cập nhật'}</li>
+                    <li>Tình trạng: ${detail.quantity > 0 ? 'Còn hàng' : 'Hết hàng'}</li>
+                </ul>
             </div>
 
             <c:set var="isLoggedIn" value="${not empty sessionScope.acc ? 'true' : 'false'}" />
 
-            <c:choose>
-                <c:when test="${detail.quantity > 0}">
-                    <div class="d-flex gap-3 mt-3">
-                        <button type="button" onclick="checkLoginBeforeAction('${isLoggedIn}', 'cart')" class="btn btn-action-outline btn-action-main px-4 flex-grow-1">
-                            <i class="bi bi-cart-plus me-2 fs-5"></i>Thêm vào giỏ hàng
-                        </button>
-                        <button type="button" onclick="checkLoginBeforeAction('${isLoggedIn}', 'buy')" class="btn btn-action-primary btn-action-main px-5 flex-grow-1">
-                            Mua ngay
-                        </button>
+            <div class="action-buttons">
+                <c:choose>
+                    <c:when test="${detail.quantity > 0}">
+                        <button type="button" onclick="checkLoginBeforeAction('${isLoggedIn}', 'cart')" class="btn-nike-dark">Thêm vào giỏ hàng</button>
+                        <button type="button" onclick="checkLoginBeforeAction('${isLoggedIn}', 'buy')" class="btn-nike-light">Mua ngay</button>
+                    </c:when>
+                    <c:otherwise>
+                        <button type="button" class="btn-nike-dark" disabled style="opacity: 0.5; cursor: not-allowed;">Sản phẩm tạm hết hàng</button>
+                    </c:otherwise>
+                </c:choose>
+            </div>
+
+            <div class="details-accordion">
+                <div class="accordion" id="productAccordion">
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseDelivery">Giao hàng & Hoàn trả miễn phí</button>
+                        </h2>
+                        <div id="collapseDelivery" class="accordion-collapse collapse" data-bs-parent="#productAccordion">
+                            <div class="accordion-body">Giao hàng tiêu chuẩn miễn phí cho mọi đơn hàng. Hoàn trả miễn phí trong vòng 30 ngày.</div>
+                        </div>
                     </div>
-                </c:when>
-                <c:otherwise>
-                    <div class="mt-3">
-                        <button type="button" class="btn btn-secondary disabled w-100 py-2 fw-bold opacity-50" style="font-size: 15px; cursor: not-allowed;">
-                            <i class="bi bi-x-circle me-2"></i>SẢN PHẨM TẠM HẾT HÀNG
-                        </button>
+                </div>
+
+                <!-- Tóm tắt Đánh giá ở Sidebar -->
+                <div style="border-bottom: 1px solid var(--border-color); padding: 24px 0;">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span style="font-size: 18px; font-weight: 500; color: #111;">Đánh giá (${totalFb})</span>
+                        <span class="text-warning">
+                            <c:forEach var="i" begin="1" end="5">
+                                <i class="bi bi-star-fill ${i <= avgRating ? '' : 'text-muted opacity-25'}" style="font-size: 14px;"></i>
+                            </c:forEach>
+                        </span>
                     </div>
-                </c:otherwise>
-            </c:choose>
+                    <a href="#feedback-section" class="text-dark text-decoration-underline" style="font-size: 15px;">Xem chi tiết đánh giá bên dưới</a>
+                </div>
+            </div>
         </div>
     </div>
 
-    <!-- SẢN PHẨM TƯƠNG TỰ -->
-    <c:if test="${not empty listRelated}">
-        <div class="mt-5 pt-2">
-            <div class="d-flex align-items-center justify-content-between mb-3">
-                <h5 class="section-title-custom border-start border-primary border-4 ps-2 m-0">
-                    SẢN PHẨM TƯƠNG TỰ
-                </h5>
+    <!-- KHU VỰC HIỂN THỊ ĐÁNH GIÁ (FULL WIDTH BÊN DƯỚI) -->
+    <div class="mt-5 pt-5 border-top" id="feedback-section">
+        <h2 class="mb-4" style="font-size: 24px; font-weight: 500;">Đánh Giá Sản Phẩm</h2>
 
-            </div>
-
-            <div class="row g-3 row-cols-2 row-cols-md-4 row-cols-lg-5">
-                <c:forEach items="${listRelated}" var="r">
-                    <div class="col">
-                        <div class="card h-100 border-0 shadow-sm p-2 position-relative related-product-card bg-white"
-                             style="cursor: pointer; font-size: 13px;"
-                             onclick="window.location.href='detail?pid=${r.product_id}'">
-
-                            <c:if test="${r.discount_percent > 0}">
-                                <span class="badge bg-danger position-absolute shadow-sm"
-                                      style="top:10px; left:10px; z-index:2; font-size: 11px; font-weight: 600;">
-                                    -${r.discount_percent}%
-                                </span>
-                            </c:if>
-
-                            <div class="text-center overflow-hidden rounded-3 bg-light p-2" style="height: 150px;">
-                                <img src="${pageContext.request.contextPath}/${r.image_url}"
-                                     class="card-img-top w-100 h-100"
-                                     style="object-fit: contain;"
-                                     alt="${r.product_name}">
-                            </div>
-
-                            <div class="card-body p-0 mt-2 d-flex flex-column">
-                                <h6 class="card-title text-dark fw-medium mb-1"
-                                    style="font-size: 13px; line-height: 1.4; height: 36px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;"
-                                    title="${r.product_name}">
-                                        ${r.product_name}
-                                </h6>
-
-                                <div class="my-2 d-flex align-items-baseline gap-1 flex-wrap">
-                                    <c:choose>
-                                        <c:when test="${r.discount_percent > 0}">
-                                            <span class="related-price-text fw-bold text-primary" style="font-size: 14px;">
-                                                <fmt:formatNumber value="${r.price * (1 - r.discount_percent/100)}" pattern="#,###" />đ
-                                            </span>
-                                            <span class="text-muted text-decoration-line-through" style="font-size: 11px;">
-                                                <fmt:formatNumber value="${r.price}" pattern="#,###" />đ
-                                            </span>
-                                        </c:when>
-                                        <c:otherwise>
-                                            <span class="related-price-text fw-bold text-primary" style="font-size: 14px;">
-                                                <fmt:formatNumber value="${r.price}" pattern="#,###" />đ
-                                            </span>
-                                        </c:otherwise>
-                                    </c:choose>
-                                </div>
-
-                                <div class="mt-auto">
-                                    <c:choose>
-                                        <c:when test="${r.quantity > 0}">
-                                            <button type="button"
-                                                    onclick="event.stopPropagation(); checkLoginBeforeAction('${isLoggedIn}', 'cart_related', '${r.product_id}')"
-                                                    class="btn btn-outline-primary w-100 py-1.5 d-flex align-items-center justify-content-center rounded-3 shadow-sm"
-                                                    style="font-size: 12px; font-weight: 500;">
-                                                <i class="bi bi-cart-plus me-1 fs-6"></i>Thêm vào giỏ
-                                            </button>
-                                        </c:when>
-                                        <c:otherwise>
-                                            <button type="button" disabled
-                                                    class="btn btn-secondary w-100 py-1.5 opacity-50 rounded-3 shadow-sm"
-                                                    style="font-size: 12px; font-weight: 500;">
-                                                Hết hàng
-                                            </button>
-                                        </c:otherwise>
-                                    </c:choose>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </c:forEach>
-            </div>
-        </div>
-    </c:if>
-
-    <!-- ĐÁNH GIÁ & PHẢN HỒI -->
-    <div class="row g-4 mt-4" id="feedback-section">
-        <div class="col-md-4">
-            <div class="card border shadow-sm p-4 rounded-3 bg-white sticky-md-top" style="top: 92px; z-index: 100; border-color: #eaecf0 !important;">
-                <h5 class="fw-bold text-dark mb-3" style="font-size: 16px;">Tổng quan đánh giá</h5>
-
-                <div class="text-center py-3 bg-light rounded-3 mb-4">
-                    <h1 class="display-4 fw-bold text-dark mb-0">${totalFb > 0 ? String.format("%.1f", avgRating) : "5.0"}</h1>
-                    <div class="my-2">
-                        <c:forEach var="i" begin="1" end="5">
-                            <i class="bi bi-star-fill ${i <= avgRating ? 'star-rating-orange' : 'star-rating-gray'} fs-5"></i>
-                        </c:forEach>
-                    </div>
-                    <p class="text-muted mb-0 small">(${totalFb} nhận xét từ khách hàng)</p>
-                </div>
-
-                <div class="mb-4">
-                    <c:forEach var="star" begin="1" end="5">
-                        <c:set var="starIdx" value="${6 - star}"/>
-                        <c:set var="starCount" value="${starIdx == 5 ? star5 : (starIdx == 4 ? star4 : (starIdx == 3 ? star3 : (starIdx == 2 ? star2 : star1)))}"/>
-                        <c:set var="percent" value="${totalFb > 0 ? (starCount * 100 / totalFb) : 0}"/>
-                        <div class="d-flex align-items-center mb-2 text-content-custom">
-                            <span style="width: 45px;" class="fw-semibold text-dark">${starIdx} sao</span>
-                            <div class="progress flex-grow-1 mx-2" style="height: 8px;">
-                                <div class="progress-bar progress-bar-primary-custom" style="width: ${percent}%"></div>
-                            </div>
-                            <span style="width: 35px;" class="text-end text-muted small">${starCount}</span>
-                        </div>
+        <div class="rating-overview">
+            <div class="rating-score">
+                <h2>${totalFb > 0 ? String.format("%.1f", avgRating) : "5.0"}<span class="fs-5 text-muted">/5</span></h2>
+                <div class="stars my-2 text-warning">
+                    <c:forEach var="i" begin="1" end="5">
+                        <i class="bi bi-star-fill ${i <= avgRating ? '' : 'text-muted opacity-25'}"></i>
                     </c:forEach>
                 </div>
-
-                <div class="border-top pt-3">
-                    <h6 class="fw-bold text-dark mb-2" style="font-size: 13px;">Bộ lọc theo số sao:</h6>
-                    <div class="d-flex flex-wrap gap-1.5">
-                        <a href="detail?pid=${detail.product_id}#feedback-section" class="btn btn-sm ${empty param.star ? 'btn-primary' : 'btn-outline-secondary'} py-1 px-2.5 rounded-pill small">Tất cả</a>
-                        <c:forEach var="s" begin="1" end="5">
-                            <c:set var="sIdx" value="${6 - s}"/>
-                            <a href="detail?pid=${detail.product_id}&star=${sIdx}#feedback-section" class="btn btn-sm ${param.star == sIdx ? 'btn-primary' : 'btn-outline-secondary'} py-1 px-2.5 rounded-pill small">
-                                    ${sIdx} <i class="bi bi-star-fill small"></i>
-                            </a>
-                        </c:forEach>
-                    </div>
-                </div>
-
-                <div class="border-top pt-4 mt-4 text-center">
-                    <h4 class="section-title-custom mb-2">Đã mua sản phẩm này?</h4>
-                    <p class="text-muted mb-3">Hãy chia sẻ trải nghiệm thực tế của bạn để giúp đỡ những người mua sau.</p>
-                    <button class="btn btn-primary rounded-3 px-4 py-2 fw-medium w-100 shadow-sm text-content-custom" onclick="toggleFeedbackForm()">
-                        Viết đánh giá của bạn
-                    </button>
-                </div>
+            </div>
+            <div class="rating-filters">
+                <a href="detail?pid=${detail.product_id}#feedback-section" class="filter-btn text-decoration-none ${empty param.star ? 'active' : ''}">Tất cả</a>
+                <c:forEach var="s" begin="1" end="5">
+                    <c:set var="sIdx" value="${6 - s}"/>
+                    <c:set var="starCount" value="${sIdx == 5 ? star5 : (sIdx == 4 ? star4 : (sIdx == 3 ? star3 : (sIdx == 2 ? star2 : star1)))}"/>
+                    <a href="detail?pid=${detail.product_id}&star=${sIdx}#feedback-section" class="filter-btn text-decoration-none ${param.star == sIdx ? 'active' : ''}">
+                        ${sIdx} Sao (${starCount})
+                    </a>
+                </c:forEach>
+            </div>
+            <div class="ms-auto text-end">
+                <button class="btn-nike-dark px-4 py-2" style="width: auto; font-size: 14px;" onclick="toggleFeedbackForm()">Viết đánh giá</button>
             </div>
         </div>
 
-        <div class="col-md-8">
-            <div class="card border shadow-sm p-4 rounded-3 bg-white mb-4" style="border-color: #eaecf0 !important;">
-                <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-                    <h5 class="fw-bold text-dark mb-0" style="font-size: 16px;">Đánh giá từ khách hàng</h5>
-                </div>
-
-                <%-- Hộp tổng hợp đánh giá khách hàng bằng mô hình SVM --%>
+        <c:if test="${sentimentAnalyzedTotal > 0 or not empty aspectHighlights}">
+            <section class="review-insights-card" aria-label="Tổng hợp đánh giá sản phẩm">
                 <c:if test="${sentimentAnalyzedTotal > 0}">
-                    <div class="sentiment-summary-card">
-                        <%-- Hàng tiêu đề: Rõ ràng, có khoảng thở và badge chuyên nghiệp --%>
-                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-                            <div class="d-flex align-items-center gap-2">
-                                <span class="header-title">Tổng hợp cảm xúc đánh giá</span>
-                                <span class="header-badge"><i class="bi bi-cpu me-1"></i>Mô hình SVM</span>
-                            </div>
-                            <span class="satisfaction-pill">
-                                <i class="bi bi-shield-check me-1"></i>${sentimentPositiveRate}% hài lòng
+                    <div class="sentiment-summary-block">
+                        <div class="review-insights-heading">
+                            <h3 class="review-insights-title"><i class="bi bi-chat-heart me-2"></i>Cảm nhận từ đánh giá</h3>
+                            <span class="review-insights-note">
+                                ${sentimentAnalyzedTotal}/${totalFb} đánh giá đã có kết quả
+                                <c:if test="${sentimentUnanalyzedTotal > 0}">
+                                    · ${sentimentUnanalyzedTotal} chưa phân tích
+                                </c:if>
                             </span>
                         </div>
-
-                        <%-- Thanh phân bố cảm xúc: Dày dặn 8px, bo góc tròn, margin tách bạch --%>
-                        <div class="sentiment-progress-bar">
-                            <div class="bg-success" role="progressbar" 
-                                 style="width: ${(sentimentStats['POSITIVE'] * 100.0) / sentimentAnalyzedTotal}%;" 
-                                 title="Tích cực: ${sentimentStats['POSITIVE']}"></div>
-                            <div class="bg-secondary opacity-50" role="progressbar" 
-                                 style="width: ${(sentimentStats['NEUTRAL'] * 100.0) / sentimentAnalyzedTotal}%;" 
-                                 title="Trung lập: ${sentimentStats['NEUTRAL']}"></div>
-                            <div class="bg-danger" role="progressbar" 
-                                 style="width: ${(sentimentStats['NEGATIVE'] * 100.0) / sentimentAnalyzedTotal}%;" 
-                                 title="Tiêu cực: ${sentimentStats['NEGATIVE']}"></div>
+                        <div class="sentiment-distribution" role="img"
+                             aria-label="Phân bố cảm xúc: ${sentimentStats['POSITIVE']} tích cực, ${sentimentStats['NEUTRAL']} trung tính, ${sentimentStats['NEGATIVE']} tiêu cực">
+                            <span class="sentiment-distribution-segment sentiment-distribution-positive"
+                                  style="width: ${(sentimentStats['POSITIVE'] * 100.0) / sentimentAnalyzedTotal}%"></span>
+                            <span class="sentiment-distribution-segment sentiment-distribution-neutral"
+                                  style="width: ${(sentimentStats['NEUTRAL'] * 100.0) / sentimentAnalyzedTotal}%"></span>
+                            <span class="sentiment-distribution-segment sentiment-distribution-negative"
+                                  style="width: ${(sentimentStats['NEGATIVE'] * 100.0) / sentimentAnalyzedTotal}%"></span>
                         </div>
-
-                        <%-- Hàng thống kê 4 nhóm: Phân bố đều, có chấm màu định danh, không đè lằn kẻ --%>
-                        <div class="sentiment-stats-row">
-                            <div class="d-flex align-items-center" style="gap: 6px;">
-                                <span class="sentiment-color-dot bg-success"></span>
-                                <span>Tích cực: <strong class="text-success">${sentimentStats['POSITIVE']}</strong></span>
-                            </div>
-                            <div class="d-flex align-items-center" style="gap: 6px;">
-                                <span class="sentiment-color-dot bg-secondary"></span>
-                                <span>Trung lập: <strong class="text-secondary">${sentimentStats['NEUTRAL']}</strong></span>
-                            </div>
-                            <div class="d-flex align-items-center" style="gap: 6px;">
-                                <span class="sentiment-color-dot bg-danger"></span>
-                                <span>Tiêu cực: <strong class="text-danger">${sentimentStats['NEGATIVE']}</strong></span>
-                            </div>
-                            <div class="d-flex align-items-center" style="gap: 6px;">
-                                <span class="sentiment-color-dot bg-dark"></span>
-                                <span>Tổng cộng: <strong class="text-dark">${sentimentAnalyzedTotal}</strong></span>
-                            </div>
+                        <div class="sentiment-legend">
+                            <span class="sentiment-legend-item"><i class="sentiment-legend-dot sentiment-distribution-positive"></i>Tích cực: <strong>${sentimentStats['POSITIVE']}</strong></span>
+                            <span class="sentiment-legend-item"><i class="sentiment-legend-dot sentiment-distribution-neutral"></i>Trung tính: <strong>${sentimentStats['NEUTRAL']}</strong></span>
+                            <span class="sentiment-legend-item"><i class="sentiment-legend-dot sentiment-distribution-negative"></i>Tiêu cực: <strong>${sentimentStats['NEGATIVE']}</strong></span>
+                            <span class="sentiment-legend-item text-muted">${sentimentPositiveRate}% cảm xúc tích cực trong số đánh giá đã phân tích</span>
                         </div>
-
-                        <%-- Khía cạnh nổi bật: Tách biệt bằng đường kẻ mượt mà, khoảng cách thoáng đãng --%>
-                        <c:if test="${not empty aspectHighlights}">
-                            <div class="sentiment-aspects-section">
-                                <span class="text-muted fw-semibold" style="font-size: 12px; margin-right: 2px;"><i class="bi bi-tags me-1"></i>Khía cạnh:</span>
-                                <c:forEach var="ah" items="${aspectHighlights}">
-                                    <div class="aspect-highlight-pill">
-                                        <span>${ah.aspectName}</span>
-                                        <c:if test="${ah.positiveCount > 0}">
-                                            <span class="text-success fw-bold">+${ah.positiveCount}</span>
-                                        </c:if>
-                                        <c:if test="${ah.negativeCount > 0}">
-                                            <span class="text-danger fw-bold">-${ah.negativeCount}</span>
-                                        </c:if>
-                                    </div>
-                                </c:forEach>
-                            </div>
-                        </c:if>
                     </div>
                 </c:if>
 
-                <c:choose>
-                    <c:when test="${empty feedbackList}">
-                        <div class="text-center py-5 text-muted">
-                            <i class="bi bi-chat-square-dots display-3 opacity-25 d-block mb-3"></i>
-                            Chưa có đánh giá nào phù hợp với bộ lọc hiện tại.
+                <c:if test="${not empty aspectHighlights}">
+                    <div class="aspect-summary-block">
+                        <div class="review-insights-heading">
+                            <h3 class="review-insights-title"><i class="bi bi-tags me-2"></i>Khách hàng thường nhắc đến</h3>
+                            <span class="review-insights-note">Tổng hợp từ nội dung các đánh giá đang hiển thị.</span>
                         </div>
-                    </c:when>
-                    <c:otherwise>
-                        <c:forEach var="fb" items="${feedbackList}">
-                            <div class="feedback-card-item">
-                                <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
-                                    <div class="d-flex align-items-center gap-2.5">
-                                        <div class="user-avatar-circle">
-                                            ${not empty fb.fullname ? fn:substring(fb.fullname, 0, 1) : 'U'}
-                                        </div>
-                                        <div>
-                                            <div class="d-flex align-items-center gap-2 flex-wrap">
-                                                <span class="fw-semibold text-dark" style="font-size: 13.5px;">${fb.fullname}</span>
+                        <div class="d-flex flex-wrap gap-2">
+                            <c:forEach var="ah" items="${aspectHighlights}">
+                                <span class="aspect-highlight-pill">
+                                    <span>${ah.aspectName}</span>
+                                    <c:if test="${ah.positiveCount > 0}"><span class="text-success fw-semibold">${ah.positiveCount} tích cực</span></c:if>
+                                    <c:if test="${ah.negativeCount > 0}"><span class="text-danger fw-semibold">${ah.negativeCount} tiêu cực</span></c:if>
+                                </span>
+                            </c:forEach>
+                        </div>
+                    </div>
+                </c:if>
+            </section>
+        </c:if>
+
+        <!-- FORM VIẾT ĐÁNH GIÁ -->
+        <div id="form-feedback-container" style="display: none; background: #f9f9f9; padding: 24px; border-radius: 12px; margin-bottom: 30px; border: 1px solid #e5e5e5;">
+            <h6 class="fw-bold mb-3 fs-5">Gửi đánh giá của bạn</h6>
+            <c:choose>
+                <c:when test="${empty sessionScope.acc}">
+                    <div class="alert alert-warning m-0 py-3">
+                        Vui lòng <a href="${pageContext.request.contextPath}/login?url=detail%3Fpid%3D${detail.product_id}" class="fw-bold">đăng nhập</a> để gửi đánh giá.
+                    </div>
+                </c:when>
+                <c:otherwise>
+                    <form action="add-feedback" method="post" enctype="multipart/form-data">
+                        <input type="hidden" name="productId" value="${detail.product_id}">
+                        <div class="mb-3">
+                            <label class="form-label fw-medium">Chất lượng sản phẩm:</label>
+                            <select class="form-select w-auto d-inline-block ms-2" name="rating" required>
+                                <option value="5">⭐⭐⭐⭐⭐ Tuyệt vời</option>
+                                <option value="4">⭐⭐⭐⭐ Rất tốt</option>
+                                <option value="3">⭐⭐⭐ Bình thường</option>
+                                <option value="2">⭐⭐ Kém</option>
+                                <option value="1">⭐ Rất tệ</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <textarea class="form-control" name="comment" rows="4" placeholder="Hãy chia sẻ những điều bạn thích về sản phẩm này nhé..." required style="resize: none;"></textarea>
+                        </div>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label class="form-label small text-muted">Thêm hình ảnh (Tối đa 3):</label>
+                                <input type="file" class="form-control form-control-sm" name="imageFiles" id="imageFilesInput" accept="image/*" multiple>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small text-muted">Thêm video (Tối đa 1):</label>
+                                <input type="file" class="form-control form-control-sm" name="videoFile" id="videoFileInput" accept="video/*">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-nike-dark px-4 py-2" style="width: auto;">Gửi Đánh Giá</button>
+                    </form>
+                </c:otherwise>
+            </c:choose>
+        </div>
+
+        <!-- DANH SÁCH ĐÁNH GIÁ -->
+        <div>
+            <c:choose>
+                <c:when test="${empty feedbackList}">
+                    <div class="text-center py-5 text-muted">
+                        <i class="bi bi-chat-square-text mb-3 d-block" style="font-size: 3rem;"></i>
+                        Chưa có đánh giá nào cho sản phẩm này.
+                    </div>
+                </c:when>
+                <c:otherwise>
+                    <c:forEach var="fb" items="${feedbackList}">
+                        <div class="review-item">
+                            <div class="review-avatar">${fn:substring(fb.fullname, 0, 1)}</div>
+                            <div class="review-content">
+                                <div class="review-author-row">
+                                    <span class="review-author">${fb.fullname}</span>
+                                    <c:if test="${fb.purchased}">
+                                        <span class="review-purchase-badge" title="Người đánh giá đã mua sản phẩm và đơn hàng đã được giao">
+                                            <i class="bi bi-patch-check-fill me-1"></i>Đã mua hàng
+                                        </span>
+                                    </c:if>
+                                    <c:if test="${fb.analysis != null}">
+                                        <c:set var="reviewSentimentLabel" value="${fb.analysis.effectiveLabel}"/>
+                                        <c:choose>
+                                            <c:when test="${reviewSentimentLabel == 'POSITIVE'}">
                                                 <c:choose>
-                                                    <c:when test="${fb.purchased}">
-                                                        <span class="badge bg-light text-success border px-2 py-0.5" style="font-size: 10.5px; font-weight: 500;">Đã mua hàng</span>
+                                                    <c:when test="${fb.analysis.overridden}">
+                                                        <span class="review-sentiment-badge review-sentiment-positive" title="Nhãn cảm xúc đã được quản trị viên hiệu chỉnh">Tích cực</span>
                                                     </c:when>
                                                     <c:otherwise>
-                                                        <span class="badge bg-light text-muted border px-2 py-0.5" style="font-size: 10.5px; font-weight: 500;">Chưa mua hàng</span>
+                                                        <span class="review-sentiment-badge review-sentiment-positive" title="Nhãn cảm xúc được phân tích tự động">Tích cực</span>
                                                     </c:otherwise>
                                                 </c:choose>
-
-                                                <%-- Nhãn phân loại cảm xúc SVM tinh gọn chuẩn UX --%>
-                                                <c:if test="${fb.analysis != null}">
-                                                    <c:set var="svmLabel" value="${not empty fb.analysis.finalLabel ? fb.analysis.finalLabel : fb.analysis.predictedLabel}"/>
-                                                    <c:choose>
-                                                        <c:when test="${svmLabel == 'POSITIVE'}">
-                                                            <span class="badge-sentiment-pos" title="Mô hình SVM: Tích cực">Tích cực</span>
-                                                        </c:when>
-                                                        <c:when test="${svmLabel == 'NEGATIVE'}">
-                                                            <span class="badge-sentiment-neg" title="Mô hình SVM: Tiêu cực">Tiêu cực</span>
-                                                        </c:when>
-                                                        <c:when test="${svmLabel == 'NEUTRAL'}">
-                                                            <span class="badge-sentiment-neu" title="Mô hình SVM: Trung lập">Trung lập</span>
-                                                        </c:when>
-                                                    </c:choose>
-                                                </c:if>
-                                            </div>
-
-                                            <div class="d-flex align-items-center gap-2 mt-1">
-                                                <div class="d-inline-flex">
-                                                    <c:forEach var="i" begin="1" end="5">
-                                                        <i class="bi bi-star-fill ${i <= fb.rating ? 'star-rating-orange' : 'star-rating-gray'}" style="font-size: 11.5px;"></i>
-                                                    </c:forEach>
-                                                </div>
-                                                <small class="text-muted" style="font-size: 11px;">• <fmt:formatDate value="${fb.created_at}" pattern="dd/MM/yyyy HH:mm"/></small>
-                                            </div>
-                                        </div>
-                                    </div>
+                                            </c:when>
+                                            <c:when test="${reviewSentimentLabel == 'NEUTRAL'}">
+                                                <c:choose>
+                                                    <c:when test="${fb.analysis.overridden}">
+                                                        <span class="review-sentiment-badge review-sentiment-neutral" title="Nhãn cảm xúc đã được quản trị viên hiệu chỉnh">Trung tính</span>
+                                                    </c:when>
+                                                    <c:otherwise>
+                                                        <span class="review-sentiment-badge review-sentiment-neutral" title="Nhãn cảm xúc được phân tích tự động">Trung tính</span>
+                                                    </c:otherwise>
+                                                </c:choose>
+                                            </c:when>
+                                            <c:when test="${reviewSentimentLabel == 'NEGATIVE'}">
+                                                <c:choose>
+                                                    <c:when test="${fb.analysis.overridden}">
+                                                        <span class="review-sentiment-badge review-sentiment-negative" title="Nhãn cảm xúc đã được quản trị viên hiệu chỉnh">Tiêu cực</span>
+                                                    </c:when>
+                                                    <c:otherwise>
+                                                        <span class="review-sentiment-badge review-sentiment-negative" title="Nhãn cảm xúc được phân tích tự động">Tiêu cực</span>
+                                                    </c:otherwise>
+                                                </c:choose>
+                                            </c:when>
+                                        </c:choose>
+                                    </c:if>
                                 </div>
-
-                                <p class="text-dark my-2 ps-0.5" style="word-break: break-word; white-space: pre-line; font-size: 13.5px; line-height: 1.6;">${fb.comment}</p>
+                                <div class="review-stars text-warning">
+                                    <c:forEach var="i" begin="1" end="5">
+                                        <i class="bi bi-star-fill ${i <= fb.rating ? '' : 'text-muted opacity-25'}"></i>
+                                    </c:forEach>
+                                </div>
+                                <div class="review-text">${fb.comment}</div>
 
                                 <c:set var="mediaList" value="${mediaMap[fb.feedback_id]}"/>
                                 <c:if test="${not empty mediaList}">
-                                    <div class="d-flex gap-2 flex-wrap my-2.5 ps-0.5">
+                                    <div class="review-media d-flex gap-2 mt-3 flex-wrap">
                                         <c:forEach var="media" items="${mediaList}">
-                                            <div class="position-relative border rounded overflow-hidden shadow-sm bg-light"
-                                                 style="width: 70px; height: 70px; cursor: pointer;"
-                                                 onclick="viewMediaFull('${pageContext.request.contextPath}/${media.media_url}', '${media.media_type}')">
+                                            <div class="position-relative" onclick="viewMediaFull('${pageContext.request.contextPath}/${media.media_url}', '${media.media_type}')">
                                                 <c:choose>
                                                     <c:when test="${media.media_type == 'image'}">
-                                                        <img src="${pageContext.request.contextPath}/${media.media_url}" class="w-100 h-100" style="object-fit: cover;">
+                                                        <img src="${pageContext.request.contextPath}/${media.media_url}">
                                                     </c:when>
                                                     <c:otherwise>
-                                                        <div class="w-100 h-100 d-flex align-items-center justify-content-center position-relative">
-                                                            <video src="${pageContext.request.contextPath}/${media.media_url}" class="w-100 h-100" style="object-fit: cover;"></video>
-                                                            <i class="bi bi-play-circle-fill text-white position-absolute fs-5"></i>
-                                                        </div>
+                                                        <video src="${pageContext.request.contextPath}/${media.media_url}"></video>
+                                                        <i class="bi bi-play-circle-fill position-absolute text-white fs-4" style="top:50%; left:50%; transform:translate(-50%,-50%); pointer-events:none;"></i>
                                                     </c:otherwise>
                                                 </c:choose>
                                             </div>
@@ -742,98 +641,37 @@
                                     </div>
                                 </c:if>
 
+                                <div class="review-date">
+                                    <fmt:formatDate value="${fb.created_at}" pattern="dd-MM-yyyy HH:mm"/>
+                                </div>
+
                                 <c:set var="reply" value="${replyMap[fb.feedback_id]}"/>
                                 <c:if test="${not empty reply}">
-                                    <div class="p-2.5 bg-light border-start border-primary border-2 rounded-end my-2 ms-0.5 small text-muted">
-                                        <div class="fw-semibold text-primary mb-1">Phản hồi từ cửa hàng:</div>
+                                    <div class="shop-reply">
+                                        <div class="fw-bold mb-1">Phản hồi từ Technomous</div>
                                         <div style="white-space: pre-line;">${reply.reply_text}</div>
-                                        <div class="text-end text-muted opacity-75" style="font-size: 11px;"><fmt:formatDate value="${reply.replied_at}" pattern="dd/MM/yyyy HH:mm"/></div>
                                     </div>
                                 </c:if>
 
-                                <div class="d-flex align-items-center gap-2 mt-2 pt-2 border-top">
-                                    <button type="button"
-                                            class="btn btn-sm py-1 px-2.5 reaction-btn like-btn ${fb.userReaction == 1 ? 'btn-primary text-white' : 'btn-outline-secondary'}"
-                                            data-id="${fb.feedback_id}"
-                                            onclick="handleReaction(this, 1)"
-                                            style="font-size: 12px;">
-                                        <i class="bi ${fb.userReaction == 1 ? 'bi-hand-thumbs-up-fill' : 'bi-hand-thumbs-up'}"></i>
-                                        Thích (<span class="like-count">${fb.likes}</span>)
+                                <div class="d-flex align-items-center gap-3 mt-3">
+                                    <button class="btn btn-sm reaction-btn like-btn ${fb.userReaction == 1 ? 'text-primary' : 'text-muted'} bg-transparent border-0 p-0" data-id="${fb.feedback_id}" onclick="handleReaction(this, 1)">
+                                        <i class="bi ${fb.userReaction == 1 ? 'bi-hand-thumbs-up-fill' : 'bi-hand-thumbs-up'} fs-6"></i> Hữu ích (<span class="like-count">${fb.likes}</span>)
                                     </button>
-
-                                    <button type="button"
-                                            class="btn btn-sm py-1 px-2.5 reaction-btn dislike-btn ${fb.userReaction == -1 ? 'btn-danger text-white' : 'btn-outline-secondary'}"
-                                            data-id="${fb.feedback_id}"
-                                            onclick="handleReaction(this, -1)"
-                                            style="font-size: 12px;">
-                                        <i class="bi ${fb.userReaction == -1 ? 'bi-hand-thumbs-down-fill' : 'bi-hand-thumbs-down'}"></i>
-                                        Không thích (<span class="dislike-count">${fb.dislikes}</span>)
+                                    <button class="btn btn-sm reaction-btn dislike-btn ${fb.userReaction == -1 ? 'text-danger' : 'text-muted'} bg-transparent border-0 p-0" data-id="${fb.feedback_id}" onclick="handleReaction(this, -1)">
+                                        <i class="bi ${fb.userReaction == -1 ? 'bi-hand-thumbs-down-fill' : 'bi-hand-thumbs-down'} fs-6"></i> (<span class="dislike-count">${fb.dislikes}</span>)
                                     </button>
 
                                     <c:if test="${sessionScope.acc != null && sessionScope.acc.user_id == fb.user_id}">
-                                        <button class="btn btn-sm btn-outline-warning py-1 px-2.5 ms-auto rounded"
-                                                data-id="${fb.feedback_id}" data-rating="${fb.rating}" data-comment="${fb.comment}"
-                                                onclick="openEditModalWithData(this)"
-                                                style="font-size: 12px;">
-                                            Sửa
+                                        <button class="btn btn-sm text-dark fw-medium bg-transparent border-0 p-0 ms-auto" data-id="${fb.feedback_id}" data-rating="${fb.rating}" data-comment="${fb.comment}" onclick="openEditModalWithData(this)">
+                                            <i class="bi bi-pencil-square"></i> Sửa đánh giá
                                         </button>
                                     </c:if>
                                 </div>
                             </div>
-                        </c:forEach>
-                    </c:otherwise>
-                </c:choose>
-            </div>
-
-            <div class="card border shadow-sm p-4 rounded-3 bg-white" id="form-feedback-container" style="display: none; border-color: #eaecf0 !important;">
-                <h5 class="fw-bold text-dark mb-3" style="font-size: 16px;">Gửi đánh giá của bạn</h5>
-
-                <c:choose>
-                    <c:when test="${empty sessionScope.acc}">
-                        <div class="alert alert-warning m-0 text-center py-4 text-content-custom">
-                            <i class="bi bi-exclamation-triangle-fill fs-4 d-block mb-2"></i>
-                            Vui lòng <a href="${pageContext.request.contextPath}/login?url=detail%3Fpid%3D${detail.product_id}" class="fw-bold text-decoration-underline text-primary">đăng nhập</a> tài khoản của bạn để có thể viết bình luận bình chọn cho sản phẩm này.
                         </div>
-                    </c:when>
-                    <c:otherwise>
-                        <form action="add-feedback" method="post" enctype="multipart/form-data" class="text-content-custom">
-                            <input type="hidden" name="productId" value="${detail.product_id}">
-
-                            <div class="mb-3">
-                                <label class="form-label fw-bold text-dark">1. Chọn số sao đánh giá sản phẩm: <span class="text-danger">*</span></label>
-                                <div class="d-flex gap-2 fs-4">
-                                    <select class="form-select w-auto" name="rating" required style="font-size: 14px;">
-                                        <option value="5">⭐⭐⭐⭐⭐ 5 Sao (Rất tốt)</option>
-                                        <option value="4">⭐⭐⭐⭐ 4 Sao (Tốt)</option>
-                                        <option value="3">⭐⭐⭐ 3 Sao (Bình thường)</option>
-                                        <option value="2">⭐⭐ 2 Sao (Tệ)</option>
-                                        <option value="1">⭐ 1 Sao (Quá tệ)</option>
-                                    </select>
-                                </div>
-                            </div>
-
-                            <div class="mb-3">
-                                <label for="fbCommentText" class="form-label fw-bold text-dark">2. Viết nội dung nhận xét chi tiết: <span class="text-danger">*</span></label>
-                                <textarea class="form-control" name="comment" id="fbCommentText" rows="4"
-                                          placeholder="Nhập cảm nhận thực tế khi sử dụng sản phẩm (Tối thiểu 10 ký tự)..." required style="font-size: 13px;"></textarea>
-                            </div>
-
-                            <div class="row g-3 mb-4">
-                                <div class="col-md-6">
-                                    <label class="form-label fw-semibold text-dark small">Đính kèm hình ảnh (Tối đa 3 ảnh):</label>
-                                    <input type="file" class="form-control" name="imageFiles" id="imageFilesInput" accept="image/*" multiple style="font-size: 13px;">
-                                </div>
-                                <div class="col-md-6">
-                                    <label class="form-label fw-semibold text-dark small">Đính kèm Clip ngắn (Tối đa 1 video):</label>
-                                    <input type="file" class="form-control" name="videoFile" id="videoFileInput" accept="video/*" style="font-size: 13px;">
-                                </div>
-                            </div>
-
-                            <button type="submit" class="btn btn-primary w-100 rounded-3 py-2 fw-semibold shadow-sm" style="font-size: 14px;">Gửi nhận xét</button>
-                        </form>
-                    </c:otherwise>
-                </c:choose>
-            </div>
+                    </c:forEach>
+                </c:otherwise>
+            </c:choose>
         </div>
     </div>
 </div>
@@ -845,42 +683,31 @@
             <form action="edit-feedback" method="post">
                 <input type="hidden" name="productId" value="${detail.product_id}">
                 <input type="hidden" name="feedbackId" id="editFbId">
-
-                <div class="modal-header border-bottom py-3">
-                    <h5 class="modal-title small fw-semibold text-dark">Chỉnh sửa đánh giá</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold">Sửa Đánh Giá</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
-                <div class="modal-body small text-content-custom">
+                <div class="modal-body">
                     <div class="mb-3">
-                        <label class="form-label fw-bold">Thay đổi số sao bình chọn:</label>
-                        <select class="form-select" name="rating" id="editFbRating" style="font-size: 13px;">
-                            <option value="5">⭐⭐⭐⭐⭐ 5 Sao</option>
-                            <option value="4">⭐⭐⭐⭐ 4 Sao</option>
-                            <option value="3">⭐⭐⭐ 3 Sao</option>
-                            <option value="2">⭐⭐ 2 Sao</option>
-                            <option value="1">⭐ 1 Sao</option>
+                        <select class="form-select" name="rating" id="editFbRating">
+                            <option value="5">5 Sao</option>
+                            <option value="4">4 Sao</option>
+                            <option value="3">3 Sao</option>
+                            <option value="2">2 Sao</option>
+                            <option value="1">1 Sao</option>
                         </select>
                     </div>
-                    <div class="mb-3">
-                        <label class="form-label fw-bold">Chỉnh sửa chữ bình luận:</label>
-                        <textarea class="form-control" name="comment" id="editFbComment" rows="4" required style="font-size: 13px;"></textarea>
+                    <div class="mb-2">
+                        <textarea class="form-control" name="comment" id="editFbComment" rows="4" required style="resize:none;"></textarea>
                     </div>
                 </div>
-                <div class="modal-footer border-top py-2.5">
-                    <button type="button" class="btn btn-sm btn-outline-secondary rounded-2 px-3" data-bs-dismiss="modal">Hủy</button>
-                    <button type="submit" class="btn btn-sm btn-primary rounded-2 px-3 fw-medium">Lưu thay đổi</button>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn-nike-light py-2" style="width: auto;" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn-nike-dark py-2" style="width: auto;">Lưu Thay Đổi</button>
                 </div>
             </form>
         </div>
     </div>
-</div>
-
-<!-- LIGHTBOX XEM ẢNH -->
-<div id="productLightbox" onclick="closeLightbox()">
-    <button class="btn btn-dark btn-sm position-absolute rounded-circle p-2" style="top:20px; right:20px; width:40px; height:40px;" onclick="closeLightbox()"><i class="bi bi-x-lg"></i></button>
-    <button class="btn btn-dark btn-lg position-absolute rounded-circle p-2" style="left:20px; top:50%; transform:translateY(-50%); width:50px; height:50px;" onclick="event.stopPropagation(); changeLightboxImage(-1)"><i class="bi bi-chevron-left"></i></button>
-    <img id="lightboxImg" src="" style="max-width: 85%; max-height: 85%; object-fit: contain; border-radius: 8px; box-shadow: 0 5px 25px rgba(0,0,0,0.5);" onclick="event.stopPropagation()">
-    <button class="btn btn-dark btn-lg position-absolute rounded-circle p-2" style="right:20px; top:50%; transform:translateY(-50%); width:50px; height:50px;" onclick="event.stopPropagation(); changeLightboxImage(1)"><i class="bi bi-chevron-right"></i></button>
 </div>
 
 <!-- SCRIPTS -->
@@ -889,225 +716,49 @@
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
 <script>
-    function toggleFeedbackForm() {
-        const formContainer = document.getElementById('form-feedback-container');
-        if (formContainer.style.display === 'none') {
-            formContainer.style.display = 'block';
-            formContainer.scrollIntoView({ behavior: 'smooth' });
-        } else {
-            formContainer.style.display = 'none';
-        }
-    }
-
     document.addEventListener("DOMContentLoaded", function() {
+        setTimeout(initZoom, 500);
+
         const imgInput = document.getElementById('imageFilesInput');
         const vidInput = document.getElementById('videoFileInput');
 
         if(imgInput) {
             imgInput.addEventListener('change', function() {
                 if (this.files.length > 3) {
-                    Swal.fire({ icon: 'warning', title: 'Quá số lượng ảnh', text: 'Bạn chỉ được chọn tối đa 3 hình ảnh. Vui lòng chọn lại!', confirmButtonColor: '#007bff' });
+                    Swal.fire({ icon: 'warning', text: 'Chỉ được chọn tối đa 3 hình ảnh!', confirmButtonColor: '#111' });
                     this.value = '';
                 }
             });
         }
-
         if(vidInput) {
             vidInput.addEventListener('change', function() {
                 if (this.files.length > 1) {
-                    Swal.fire({ icon: 'warning', title: 'Quá số lượng video', text: 'Bạn chỉ được chọn tối đa 1 video clip!', confirmButtonColor: '#007bff' });
+                    Swal.fire({ icon: 'warning', text: 'Chỉ được chọn tối đa 1 video!', confirmButtonColor: '#111' });
                     this.value = '';
                 }
             });
         }
-
-        setTimeout(initZoom, 300);
     });
 
-    function handleReaction(button, type) {
-        const feedbackId = button.getAttribute('data-id');
-        const container = button.parentElement;
-
-        const likeBtn = container.querySelector('.like-btn');
-        const dislikeBtn = container.querySelector('.dislike-btn');
-
-        const likeCountSpan = likeBtn.querySelector('.like-count');
-        const dislikeCountSpan = dislikeBtn.querySelector('.dislike-count');
-
-        $.ajax({
-            url: '${pageContext.request.contextPath}/reaction-feedback',
-            type: 'POST',
-            data: {
-                feedbackId: feedbackId,
-                type: type
-            },
-            success: function(response) {
-                if (response === 'login_required') {
-                    Swal.fire({
-                        icon: 'warning',
-                        title: 'Yêu cầu đăng nhập',
-                        text: 'Vui lòng đăng nhập tài khoản để thực hiện tính năng tương tác!',
-                        confirmButtonColor: '#007bff'
-                    });
-                    return;
-                }
-
-                if (response === 'error') {
-                    Swal.fire({ icon: 'error', title: 'Lỗi', text: 'Thao tác không thành công!' });
-                    return;
-                }
-
-                let likes = parseInt(likeCountSpan.innerText);
-                let dislikes = parseInt(dislikeCountSpan.innerText);
-
-                const wasLikeActive = likeBtn.classList.contains('btn-primary');
-                const wasDislikeActive = dislikeBtn.classList.contains('btn-danger');
-
-                likeBtn.className = "btn btn-sm py-1 px-2.5 reaction-btn like-btn btn-outline-secondary";
-                likeBtn.querySelector('i').className = "bi bi-hand-thumbs-up";
-
-                dislikeBtn.className = "btn btn-sm py-1 px-2.5 reaction-btn dislike-btn btn-outline-secondary";
-                dislikeBtn.querySelector('i').className = "bi bi-hand-thumbs-down";
-
-                if (response === 'liked') {
-                    likeBtn.classList.remove('btn-outline-secondary');
-                    likeBtn.classList.add('btn-primary', 'text-white');
-                    likeBtn.querySelector('i').className = "bi bi-hand-thumbs-up-fill";
-
-                    likeCountSpan.innerText = likes + 1;
-                    if (wasDislikeActive && dislikes > 0) {
-                        dislikeCountSpan.innerText = dislikes - 1;
-                    }
-                }
-                else if (response === 'disliked') {
-                    dislikeBtn.classList.remove('btn-outline-secondary');
-                    dislikeBtn.classList.add('btn-danger', 'text-white');
-                    dislikeBtn.querySelector('i').className = "bi bi-hand-thumbs-down-fill";
-
-                    dislikeCountSpan.innerText = dislikes + 1;
-                    if (wasLikeActive && likes > 0) {
-                        likeCountSpan.innerText = likes - 1;
-                    }
-                }
-                else if (response === 'cleared') {
-                    if (type === 1) {
-                        likeCountSpan.innerText = Math.max(0, likes - 1);
-                    } else {
-                        dislikeCountSpan.innerText = Math.max(0, dislikes - 1);
-                    }
-                }
-            },
-            error: function() {
-                Swal.fire({ icon: 'error', title: 'Lỗi', text: 'Mất kết nối tới máy chủ!' });
-            }
-        });
-    }
-
-    // BỔ SUNG HÀM THÊM VÀO GIỎ HÀNG KHÔNG RELOAD TRANG (AJAX)
-    function addToCartAsync(productId) {
-        $.ajax({
-            url: '${pageContext.request.contextPath}/add-to-cart',
-            type: 'GET',
-            data: {
-                id: productId,
-                action: 'ajax'
-            },
-            success: function(response) {
-                Swal.fire({
-                    icon: 'success',
-                    title: 'Đã thêm vào giỏ hàng!',
-                    text: 'Sản phẩm đã được thêm vào giỏ hàng thành công.',
-                    showConfirmButton: false,
-                    timer: 1500
-                });
-            },
-            error: function() {
-                window.location.href = '${pageContext.request.contextPath}/add-to-cart?id=' + productId;
-            }
-        });
-    }
-
-    function checkLoginBeforeAction(isLoggedIn, actionType, relatedProductId) {
-        if (isLoggedIn === 'true') {
-            if (actionType === 'cart') {
-                addToCartAsync('${detail.product_id}');
-            } else if (actionType === 'cart_related') {
-                addToCartAsync(relatedProductId);
-            } else if (actionType === 'buy') {
-                window.location.href = 'add-to-cart?id=${detail.product_id}&action=buynow';
-            }
-        } else {
-            let pid = (actionType === 'cart_related') ? relatedProductId : '${detail.product_id}';
-            const currentUrl = encodeURIComponent("detail?pid=" + pid);
-
-            Swal.fire({
-                title: 'Yêu cầu đăng nhập',
-                text: 'Bạn cần đăng nhập tài khoản để thực hiện chức năng mua sắm này!',
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonColor: '#007bff',
-                cancelButtonColor: '#6c757d',
-                confirmButtonText: 'Đăng nhập ngay',
-                cancelButtonText: 'Hủy bỏ'
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    window.location.href = "${pageContext.request.contextPath}/login?url=" + currentUrl;
-                }
-            });
-        }
-    }
-
-    function openEditModalWithData(element) {
-        var id = element.getAttribute('data-id');
-        var rating = element.getAttribute('data-rating');
-        var comment = element.getAttribute('data-comment');
-
-        document.getElementById('editFbId').value = id;
-        document.getElementById('editFbRating').value = rating;
-        document.getElementById('editFbComment').value = comment;
-
-        var myModal = new bootstrap.Modal(document.getElementById('editFeedbackModal'));
-        myModal.show();
-    }
-
-    function viewMediaFull(url, type) {
-        if (type === 'image') {
-            Swal.fire({
-                imageUrl: url,
-                imageAlt: 'Feedback Image',
-                showConfirmButton: false,
-                showCloseButton: true,
-                customClass: { popup: 'bg-transparent border-0' }
-            });
-        } else if (type === 'video') {
-            Swal.fire({
-                html: `<video controls autoplay class="w-100 rounded shadow-lg"><source src="${url}" type="video/mp4"></video>`,
-                showConfirmButton: false,
-                showCloseButton: true,
-                customClass: { popup: 'bg-transparent border-0' }
-            });
-        }
-    }
-
-    let imageList = [];
-    <c:forEach items="${productImages}" var="img">
-    imageList.push('${pageContext.request.contextPath}/${img}');
-    </c:forEach>
-
-    let currentIndex = 0;
-
+    // --- LOGIC ZOOM ẢNH ---
     function initZoom() {
+        if(window.innerWidth < 992) return;
         const img = document.getElementById("mainProductImg");
         const lens = document.getElementById("lens");
         const result = document.getElementById("myresult");
         const zoomArea = document.getElementById("zoomArea");
+
         if(!img || !lens || !result || !zoomArea) return;
 
-        const moveLens = (e) => {
+        zoomArea.onmousemove = null;
+        zoomArea.onmouseleave = null;
+
+        zoomArea.onmousemove = function(e) {
             lens.style.display = "block";
             result.style.display = "block";
 
             const rect = img.getBoundingClientRect();
+            if(rect.width === 0 || rect.height === 0) return;
 
             const cx = result.offsetWidth / lens.offsetWidth;
             const cy = result.offsetHeight / lens.offsetHeight;
@@ -1131,66 +782,148 @@
             result.style.backgroundPosition = "-" + (lensX * cx) + "px -" + (lensY * cy) + "px";
         };
 
-        zoomArea.removeEventListener("mousemove", moveLens);
-        zoomArea.addEventListener("mousemove", moveLens);
-
-        zoomArea.addEventListener("mouseleave", () => {
+        zoomArea.onmouseleave = function() {
             lens.style.display = "none";
             result.style.display = "none";
-        });
+        };
     }
 
     function changeImage(newSrc, element, index) {
-        currentIndex = index;
         const mainImg = document.getElementById('mainProductImg');
-        if(!mainImg) return;
-        mainImg.style.opacity = '0';
-        setTimeout(() => {
-            mainImg.src = newSrc;
-            mainImg.style.opacity = '1';
-            initZoom();
-        }, 200);
+        mainImg.src = newSrc;
         document.querySelectorAll('.thumb-box').forEach(box => box.classList.remove('active-thumb'));
-        element.parentElement.classList.add('active-thumb');
-        const resEl = document.getElementById("myresult");
-        if(resEl) resEl.style.backgroundImage = "url('" + newSrc + "')";
+        element.classList.add('active-thumb');
+        setTimeout(initZoom, 50);
     }
-
-    function openLightbox() {
-        document.getElementById("productLightbox").style.display = "flex";
-        document.getElementById("lightboxImg").src = imageList[currentIndex];
-    }
-
-    function closeLightbox() {
-        document.getElementById("productLightbox").style.display = "none";
-    }
-
-    function changeLightboxImage(step) {
-        if(imageList.length === 0) return;
-        currentIndex = (currentIndex + step + imageList.length) % imageList.length;
-        const newSrc = imageList[currentIndex];
-        document.getElementById("lightboxImg").src = newSrc;
-        const mainImg = document.getElementById('mainProductImg');
-        if(mainImg) mainImg.src = newSrc;
-        const thumbs = document.querySelectorAll('.thumb-box');
-        thumbs.forEach(t => t.classList.remove('active-thumb'));
-        if(thumbs[currentIndex]) thumbs[currentIndex].classList.add('active-thumb');
-        initZoom();
-    }
-
-    window.addEventListener("load", initZoom);
     window.addEventListener("resize", initZoom);
 
-    document.addEventListener("DOMContentLoaded", function() {
-        <c:if test="${not empty sessionScope.errorFb}">
-        Swal.fire({ icon: 'error', title: 'Thao tác thất bại', text: '${sessionScope.errorFb}', confirmButtonColor: '#dc3545' });
+    // --- LOGIC MUA HÀNG ---
+    function newBehaviorEventId() {
+        if (window.crypto && typeof window.crypto.randomUUID === 'function') return window.crypto.randomUUID();
+        return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
+            const r = Math.random() * 16 | 0;
+            return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
+        });
+    }
+
+    function addToCartAsync(productId) {
+        const eventId = newBehaviorEventId();
+        $.ajax({
+            url: '${pageContext.request.contextPath}/add-to-cart',
+            type: 'GET',
+            data: { id: productId, action: 'ajax', behavior_event_id: eventId },
+            success: function(response) {
+                Swal.fire({ icon: 'success', title: 'Đã thêm vào giỏ', showConfirmButton: false, timer: 1500, toast: true, position: 'top-end' });
+            },
+            error: function() {
+                window.location.href = '${pageContext.request.contextPath}/add-to-cart?id=' + encodeURIComponent(productId) + '&behavior_event_id=' + encodeURIComponent(eventId);
+            }
+        });
+    }
+
+    function buyNowWithRetry(productId) {
+        const eventId = newBehaviorEventId();
+        const ajaxUrl = '${pageContext.request.contextPath}/add-to-cart?id=' + encodeURIComponent(productId)
+            + '&action=ajax&behavior_event_id=' + encodeURIComponent(eventId);
+        const fallbackUrl = '${pageContext.request.contextPath}/add-to-cart?id=' + encodeURIComponent(productId)
+            + '&action=buynow&behavior_event_id=' + encodeURIComponent(eventId);
+        fetch(ajaxUrl, { credentials: 'same-origin' })
+            .then(function (response) {
+                if (!response.ok) throw new Error('add-to-cart retry required: ' + response.status);
+                window.location.href = '${pageContext.request.contextPath}/cart';
+            })
+            .catch(function () {
+                // The fallback reuses the same UUID; server-side session registry
+                // prevents the cart quantity from being incremented twice.
+                window.location.href = fallbackUrl;
+            });
+    }
+
+    function checkLoginBeforeAction(isLoggedIn, actionType) {
+        if (isLoggedIn === 'true') {
+            if (actionType === 'cart') addToCartAsync('${detail.product_id}');
+            else if (actionType === 'buy') buyNowWithRetry('${detail.product_id}');
+        } else {
+            window.location.href = "${pageContext.request.contextPath}/login?url=" + encodeURIComponent("detail?pid=${detail.product_id}");
+        }
+    }
+
+    // --- LOGIC REVIEW ĐÁNH GIÁ ---
+    function toggleFeedbackForm() {
+        $('#form-feedback-container').slideToggle();
+    }
+
+    function handleReaction(button, type) {
+        const feedbackId = button.getAttribute('data-id');
+        const container = button.parentElement;
+        const likeBtn = container.querySelector('.like-btn');
+        const dislikeBtn = container.querySelector('.dislike-btn');
+        const likeCountSpan = likeBtn.querySelector('.like-count');
+        const dislikeCountSpan = dislikeBtn.querySelector('.dislike-count');
+
+        $.ajax({
+            url: '${pageContext.request.contextPath}/reaction-feedback',
+            type: 'POST',
+            data: { feedbackId: feedbackId, type: type },
+            success: function(response) {
+                if (response === 'login_required') {
+                    Swal.fire({ icon: 'info', text: 'Vui lòng đăng nhập để thao tác!', confirmButtonColor: '#111' });
+                    return;
+                }
+                if (response === 'error') return;
+
+                let likes = parseInt(likeCountSpan.innerText);
+                let dislikes = parseInt(dislikeCountSpan.innerText);
+                const wasLikeActive = likeBtn.classList.contains('text-primary');
+                const wasDislikeActive = dislikeBtn.classList.contains('text-danger');
+
+                likeBtn.className = "btn btn-sm reaction-btn like-btn text-muted bg-transparent border-0 p-0";
+                likeBtn.querySelector('i').className = "bi bi-hand-thumbs-up fs-6";
+                dislikeBtn.className = "btn btn-sm reaction-btn dislike-btn text-muted bg-transparent border-0 p-0";
+                dislikeBtn.querySelector('i').className = "bi bi-hand-thumbs-down fs-6";
+
+                if (response === 'liked') {
+                    likeBtn.classList.remove('text-muted'); likeBtn.classList.add('text-primary');
+                    likeBtn.querySelector('i').className = "bi bi-hand-thumbs-up-fill fs-6";
+                    likeCountSpan.innerText = likes + 1;
+                    if (wasDislikeActive && dislikes > 0) dislikeCountSpan.innerText = dislikes - 1;
+                } else if (response === 'disliked') {
+                    dislikeBtn.classList.remove('text-muted'); dislikeBtn.classList.add('text-danger');
+                    dislikeBtn.querySelector('i').className = "bi bi-hand-thumbs-down-fill fs-6";
+                    dislikeCountSpan.innerText = dislikes + 1;
+                    if (wasLikeActive && likes > 0) likeCountSpan.innerText = likes - 1;
+                } else if (response === 'cleared') {
+                    if (type === 1) likeCountSpan.innerText = Math.max(0, likes - 1);
+                    else dislikeCountSpan.innerText = Math.max(0, dislikes - 1);
+                }
+            }
+        });
+    }
+
+    function openEditModalWithData(element) {
+        document.getElementById('editFbId').value = element.getAttribute('data-id');
+        document.getElementById('editFbRating').value = element.getAttribute('data-rating');
+        document.getElementById('editFbComment').value = element.getAttribute('data-comment');
+        new bootstrap.Modal(document.getElementById('editFeedbackModal')).show();
+    }
+
+    function viewMediaFull(url, type) {
+        if (type === 'image') {
+            Swal.fire({ imageUrl: url, showConfirmButton: false, customClass: { popup: 'bg-transparent border-0' } });
+        } else if (type === 'video') {
+            Swal.fire({ html: `<video controls autoplay class="w-100"><source src="${url}"></video>`, showConfirmButton: false, customClass: { popup: 'bg-transparent border-0' }, width: 600 });
+        }
+    }
+
+    // --- NOTIFICATIONS TỪ SERVER ---
+    <c:if test="${not empty sessionScope.errorFb}">
+        Swal.fire({ icon: 'error', text: '${sessionScope.errorFb}', confirmButtonColor: '#111' });
         <c:remove var="errorFb" scope="session" />
-        </c:if>
-        <c:if test="${not empty sessionScope.successFb}">
-        Swal.fire({ icon: 'success', title: 'Thành công', text: '${sessionScope.successFb}', confirmButtonColor: '#198754' });
+    </c:if>
+    <c:if test="${not empty sessionScope.successFb}">
+        Swal.fire({ icon: 'success', text: '${sessionScope.successFb}', confirmButtonColor: '#111' });
         <c:remove var="successFb" scope="session" />
-        </c:if>
-    });
+    </c:if>
 </script>
 
 <jsp:include page="layout/footer.jsp" />

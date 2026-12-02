@@ -3,4 +3,21 @@
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-app_6_0.xsd"
          version="6.0">
+    <filter>
+        <filter-name>DatabaseConnectionFilter</filter-name>
+        <filter-class>filter.DatabaseConnectionFilter</filter-class>
+    </filter>
+    <filter-mapping>
+        <filter-name>DatabaseConnectionFilter</filter-name>
+        <url-pattern>/*</url-pattern>
+    </filter-mapping>
+
+    <filter>
+        <filter-name>BehaviorVisitorIdentityFilter</filter-name>
+        <filter-class>controller.BehaviorVisitorIdentityFilter</filter-class>
+    </filter>
+    <filter-mapping>
+        <filter-name>BehaviorVisitorIdentityFilter</filter-name>
+        <url-pattern>/*</url-pattern>
+    </filter-mapping>
 </web-app>

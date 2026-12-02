@@ -12,10 +12,10 @@ public class ProductDAO extends DBContext {
         List<Product> list = new ArrayList<>();
         String sql = """
         SELECT p.*, STRING_AGG(CAST(pa.attribute_id AS VARCHAR), ',') AS all_attributes
-        FROM Products p 
+        FROM Products p
         LEFT JOIN ProductAttributes pa ON p.product_id = pa.product_id
-        GROUP BY p.product_id, p.product_name, p.price, p.discount_percent, 
-                 p.quantity, p.image_url, p.description, p.category_id, 
+        GROUP BY p.product_id, p.product_name, p.price, p.discount_percent,
+                 p.quantity, p.image_url, p.description, p.category_id,
                  p.brand_id, p.status_prod, p.created_at
         """;
 
@@ -36,11 +36,11 @@ public class ProductDAO extends DBContext {
     public Product getProductById(int id) {
         String sql = """
             SELECT p.*, STRING_AGG(CAST(pa.attribute_id AS VARCHAR), ',') AS all_attributes
-            FROM Products p 
+            FROM Products p
             LEFT JOIN ProductAttributes pa ON p.product_id = pa.product_id
             WHERE p.product_id = ?
-            GROUP BY p.product_id, p.product_name, p.price, p.discount_percent, 
-                     p.quantity, p.image_url, p.description, p.category_id, 
+            GROUP BY p.product_id, p.product_name, p.price, p.discount_percent,
+                     p.quantity, p.image_url, p.description, p.category_id,
                      p.brand_id, p.status_prod, p.created_at
         """;
 
@@ -60,18 +60,18 @@ public class ProductDAO extends DBContext {
     // 3. Sản phẩm liên quan
     public List<Product> getRelatedProducts(int categoryId, int brandId, int attributeId, int currentProductId) {
         List<Product> list = new ArrayList<>();
-        
+
         String sql = "SELECT TOP 5 p.* FROM Products p "
-                   + "WHERE p.product_id != ? AND ("
-                   + "    p.category_id = ? "
-                   + "    OR p.brand_id = ? "
-                   + "    OR (? > 0 AND p.product_id IN (SELECT product_id FROM ProductAttributes WHERE attribute_id = ?))"
-                   + ") "
-                   + "ORDER BY ("
-                   + "    (CASE WHEN p.category_id = ? THEN 1 ELSE 0 END) + "
-                   + "    (CASE WHEN p.brand_id = ? THEN 1 ELSE 0 END) + "
-                   + "    (CASE WHEN ? > 0 AND EXISTS (SELECT 1 FROM ProductAttributes pa WHERE pa.product_id = p.product_id AND pa.attribute_id = ?) THEN 1 ELSE 0 END)"
-                   + ") DESC";
+                + "WHERE p.product_id != ? AND ("
+                + "    p.category_id = ? "
+                + "    OR p.brand_id = ? "
+                + "    OR (? > 0 AND p.product_id IN (SELECT product_id FROM ProductAttributes WHERE attribute_id = ?))"
+                + ") "
+                + "ORDER BY ("
+                + "    (CASE WHEN p.category_id = ? THEN 1 ELSE 0 END) + "
+                + "    (CASE WHEN p.brand_id = ? THEN 1 ELSE 0 END) + "
+                + "    (CASE WHEN ? > 0 AND EXISTS (SELECT 1 FROM ProductAttributes pa WHERE pa.product_id = p.product_id AND pa.attribute_id = ?) THEN 1 ELSE 0 END)"
+                + ") DESC";
 
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setInt(1, currentProductId);
@@ -97,11 +97,14 @@ public class ProductDAO extends DBContext {
 
     // 4. XÓA SẢN PHẨM
     public void deleteProduct(int id) {
+        if (connection == null) return;
         String sqlDeleteAttrs = "DELETE FROM ProductAttributes WHERE product_id = ?";
         String sqlDeleteImages = "DELETE FROM productImages WHERE product_id = ?";
         String sqlDeleteProduct = "DELETE FROM Products WHERE product_id = ?";
 
+        boolean oldAutoCommit = true;
         try {
+            oldAutoCommit = connection.getAutoCommit();
             connection.setAutoCommit(false);
 
             try (PreparedStatement st0 = connection.prepareStatement(sqlDeleteAttrs);
@@ -122,7 +125,7 @@ public class ProductDAO extends DBContext {
                 connection.rollback();
                 throw e;
             } finally {
-                connection.setAutoCommit(true);
+                connection.setAutoCommit(oldAutoCommit);
             }
 
         } catch (SQLException e) {
@@ -154,7 +157,7 @@ public class ProductDAO extends DBContext {
             if (affectedRows > 0) {
                 try (ResultSet rs = st.getGeneratedKeys()) {
                     if (rs.next()) {
-                        return rs.getInt(1); // Sửa biến dư thừa (Redundant local variable)
+                        return rs.getInt(1);
                     }
                 }
             }
@@ -205,11 +208,11 @@ public class ProductDAO extends DBContext {
         List<Product> list = new ArrayList<>();
         String sql = """
         SELECT p.*, STRING_AGG(CAST(pa.attribute_id AS VARCHAR), ',') AS all_attributes
-        FROM Products p 
-        LEFT JOIN ProductAttributes pa ON p.product_id = pa.product_id 
+        FROM Products p
+        LEFT JOIN ProductAttributes pa ON p.product_id = pa.product_id
         WHERE p.product_name LIKE ?
-        GROUP BY p.product_id, p.product_name, p.price, p.discount_percent, 
-                 p.quantity, p.image_url, p.description, p.category_id, 
+        GROUP BY p.product_id, p.product_name, p.price, p.discount_percent,
+                 p.quantity, p.image_url, p.description, p.category_id,
                  p.brand_id, p.status_prod, p.created_at
         """;
 
@@ -307,30 +310,19 @@ public class ProductDAO extends DBContext {
 
     // 13. Lấy danh sách ảnh phụ (is_main = 0)
     public List<String> getExtraImages(int productId) {
-
         List<String> list = new ArrayList<>();
-
         String sql = "SELECT image_url FROM productImages WHERE product_id = ? AND is_main = 0";
-
         try (PreparedStatement st = connection.prepareStatement(sql)) {
-
             st.setInt(1, productId);
-
             try (ResultSet rs = st.executeQuery()) {
-
                 while (rs.next()) {
                     list.add(rs.getString("image_url"));
                 }
-
             }
-
         } catch (SQLException e) {
-
             System.out.println("Lỗi getExtraImages:");
             e.printStackTrace();
-
         }
-
         return list;
     }
 
@@ -540,11 +532,14 @@ public class ProductDAO extends DBContext {
         return false;
     }
 
-    // 26.Cập nhật Thuộc tính sản phẩm
+    // 26. Cập nhật Thuộc tính sản phẩm
     public void updateProductAttribute(int productId, int attributeId) {
+        if (connection == null) return;
         String sqlDelete = "DELETE FROM ProductAttributes WHERE product_id = ?";
         String sqlInsert = "INSERT INTO ProductAttributes (product_id, attribute_id) VALUES (?, ?)";
+        boolean oldAutoCommit = true;
         try {
+            oldAutoCommit = connection.getAutoCommit();
             connection.setAutoCommit(false);
             try (PreparedStatement stDel = connection.prepareStatement(sqlDelete);
                  PreparedStatement stIns = connection.prepareStatement(sqlInsert)) {
@@ -562,12 +557,13 @@ public class ProductDAO extends DBContext {
                 connection.rollback();
                 throw ex;
             } finally {
-                connection.setAutoCommit(true);
+                connection.setAutoCommit(oldAutoCommit);
             }
         } catch (SQLException e) {
             System.out.println("Lỗi updateProductAttribute: " + e.getMessage());
         }
     }
+
     // 27. Hàm lấy TOÀN BỘ ảnh của một sản phẩm
     public List<String> getAllImageUrlsByProductId(int productId) {
         List<String> list = new ArrayList<>();
@@ -589,7 +585,128 @@ public class ProductDAO extends DBContext {
         return list;
     }
 
+    // ==========================================
+    // 28. LỌC ĐỘNG TỔNG HỢP (DYNAMIC FILTER)
+    // ==========================================
+    public List<Product> filterProductsDynamic(String cateID, String brandId, String priceRange, String sortBy, String cpu, String ram, String storage, String txtSearch, int index) {
+        List<Product> list = new ArrayList<>();
+        StringBuilder sql = new StringBuilder("SELECT * FROM Products WHERE status_prod = 1 ");
+        List<Object> params = new ArrayList<>();
 
+        if (txtSearch != null && !txtSearch.trim().isEmpty()) {
+            sql.append(" AND product_name LIKE ? ");
+            params.add("%" + txtSearch.trim() + "%");
+        }
+        if (cateID != null && !cateID.trim().isEmpty()) {
+            sql.append(" AND category_id = ? ");
+            params.add(Integer.parseInt(cateID.trim()));
+        }
+        if (brandId != null && !brandId.trim().isEmpty()) {
+            sql.append(" AND brand_id = ? ");
+            params.add(Integer.parseInt(brandId.trim()));
+        }
+        if (priceRange != null && !priceRange.trim().isEmpty()) {
+            if (priceRange.equals("under15")) sql.append(" AND price < 15000000 ");
+            else if (priceRange.equals("15to25")) sql.append(" AND price >= 15000000 AND price <= 25000000 ");
+            else if (priceRange.equals("above25")) sql.append(" AND price > 25000000 ");
+        }
+        if (cpu != null && !cpu.trim().isEmpty()) {
+            sql.append(" AND (product_name LIKE ? OR description LIKE ?) ");
+            params.add("%" + cpu.trim() + "%");
+            params.add("%" + cpu.trim() + "%");
+        }
+        if (ram != null && !ram.trim().isEmpty()) {
+            sql.append(" AND (product_name LIKE ? OR description LIKE ?) ");
+            params.add("%" + ram.trim() + "%");
+            params.add("%" + ram.trim() + "%");
+        }
+        if (storage != null && !storage.trim().isEmpty()) {
+            sql.append(" AND (product_name LIKE ? OR description LIKE ?) ");
+            params.add("%" + storage.trim() + "%");
+            params.add("%" + storage.trim() + "%");
+        }
+
+        if (sortBy != null && !sortBy.trim().isEmpty()) {
+            if (sortBy.equals("priceAsc")) sql.append(" ORDER BY price ASC ");
+            else if (sortBy.equals("priceDesc")) sql.append(" ORDER BY price DESC ");
+            else if (sortBy.equals("newest")) sql.append(" ORDER BY created_at DESC ");
+            else sql.append(" ORDER BY product_id DESC ");
+        } else {
+            sql.append(" ORDER BY product_id DESC ");
+        }
+
+        sql.append(" OFFSET ? ROWS FETCH NEXT 20 ROWS ONLY");
+        params.add((index - 1) * 20);
+
+        try (PreparedStatement st = connection.prepareStatement(sql.toString())) {
+            for (int i = 0; i < params.size(); i++) {
+                st.setObject(i + 1, params.get(i));
+            }
+            try (ResultSet rs = st.executeQuery()) {
+                while (rs.next()) list.add(mapProduct(rs));
+            }
+        } catch (SQLException e) {
+            System.out.println("Lỗi filterProductsDynamic: " + e.getMessage());
+        }
+        return list;
+    }
+
+    // ==========================================
+    // 29. ĐẾM TỔNG SỐ LƯỢNG LỌC ĐỘNG
+    // ==========================================
+    public int countFilterProductsDynamic(String cateID, String brandId, String priceRange, String cpu, String ram, String storage, String txtSearch) {
+        StringBuilder sql = new StringBuilder("SELECT COUNT(*) FROM Products WHERE status_prod = 1 ");
+        List<Object> params = new ArrayList<>();
+
+        if (txtSearch != null && !txtSearch.trim().isEmpty()) {
+            sql.append(" AND product_name LIKE ? ");
+            params.add("%" + txtSearch.trim() + "%");
+        }
+        if (cateID != null && !cateID.trim().isEmpty()) {
+            sql.append(" AND category_id = ? ");
+            params.add(Integer.parseInt(cateID.trim()));
+        }
+        if (brandId != null && !brandId.trim().isEmpty()) {
+            sql.append(" AND brand_id = ? ");
+            params.add(Integer.parseInt(brandId.trim()));
+        }
+        if (priceRange != null && !priceRange.trim().isEmpty()) {
+            if (priceRange.equals("under15")) sql.append(" AND price < 15000000 ");
+            else if (priceRange.equals("15to25")) sql.append(" AND price >= 15000000 AND price <= 25000000 ");
+            else if (priceRange.equals("above25")) sql.append(" AND price > 25000000 ");
+        }
+        if (cpu != null && !cpu.trim().isEmpty()) {
+            sql.append(" AND (product_name LIKE ? OR description LIKE ?) ");
+            params.add("%" + cpu.trim() + "%");
+            params.add("%" + cpu.trim() + "%");
+        }
+        if (ram != null && !ram.trim().isEmpty()) {
+            sql.append(" AND (product_name LIKE ? OR description LIKE ?) ");
+            params.add("%" + ram.trim() + "%");
+            params.add("%" + ram.trim() + "%");
+        }
+        if (storage != null && !storage.trim().isEmpty()) {
+            sql.append(" AND (product_name LIKE ? OR description LIKE ?) ");
+            params.add("%" + storage.trim() + "%");
+            params.add("%" + storage.trim() + "%");
+        }
+
+        try (PreparedStatement st = connection.prepareStatement(sql.toString())) {
+            for (int i = 0; i < params.size(); i++) {
+                st.setObject(i + 1, params.get(i));
+            }
+            try (ResultSet rs = st.executeQuery()) {
+                if (rs.next()) return rs.getInt(1);
+            }
+        } catch (SQLException e) {
+            System.out.println("Lỗi countFilterProductsDynamic: " + e.getMessage());
+        }
+        return 0;
+    }
+
+    // ==========================================
+    // UTILITY METHODS
+    // ==========================================
     private Product mapProduct(ResultSet rs) throws SQLException {
         Product p = new Product(
                 rs.getInt("product_id"),
@@ -639,8 +756,7 @@ public class ProductDAO extends DBContext {
 
     public void updateProductQuantity(int productId, int quantityPurchased) {
         String sql = "UPDATE Products SET quantity = quantity - ? WHERE product_id = ? AND quantity >= ?";
-        try {
-            PreparedStatement st = connection.prepareStatement(sql);
+        try (PreparedStatement st = connection.prepareStatement(sql)) {
             st.setInt(1, quantityPurchased);
             st.setInt(2, productId);
             st.setInt(3, quantityPurchased);

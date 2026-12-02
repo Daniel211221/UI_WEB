@@ -1,0 +1,76 @@
+{
+  "baseline_archive_sha256": "2c408894ff259956df98dda6dec1a028c3092e6153e05931fe2b9e94483f69c5",
+  "css_files_baseline": [],
+  "css_files_candidate": [],
+  "css_files_modified": [],
+  "changed_jsp_files_checked": [
+    {
+      "path": "src/main/webapp/admin_behavior.jsp",
+      "baseline_style_block_count": 1,
+      "candidate_style_block_count": 1,
+      "style_block_sha256_baseline": [
+        "6b87bc2cc6c71de8ef9c22237d88e3e19c975f71d544b3147df20378d519bb08"
+      ],
+      "style_block_sha256_candidate": [
+        "6b87bc2cc6c71de8ef9c22237d88e3e19c975f71d544b3147df20378d519bb08"
+      ],
+      "inline_styles_identical": true
+    },
+    {
+      "path": "src/main/webapp/cart.jsp",
+      "baseline_style_block_count": 1,
+      "candidate_style_block_count": 1,
+      "style_block_sha256_baseline": [
+        "8a3ebfb3fffdfed2e20d41afee7a36c309d1ac7048705c78d4378bc1b2573c26"
+      ],
+      "style_block_sha256_candidate": [
+        "8a3ebfb3fffdfed2e20d41afee7a36c309d1ac7048705c78d4378bc1b2573c26"
+      ],
+      "inline_styles_identical": true
+    },
+    {
+      "path": "src/main/webapp/detail.jsp",
+      "baseline_style_block_count": 1,
+      "candidate_style_block_count": 1,
+      "style_block_sha256_baseline": [
+        "976d37da0e9aac994b9e4c036ca2609ff4b331c8148e75bbfe1e4186ea37ba0b"
+      ],
+      "style_block_sha256_candidate": [
+        "976d37da0e9aac994b9e4c036ca2609ff4b331c8148e75bbfe1e4186ea37ba0b"
+      ],
+      "inline_styles_identical": true
+    },
+    {
+      "path": "src/main/webapp/layout/footer.jsp",
+      "baseline_style_block_count": 1,
+      "candidate_style_block_count": 1,
+      "style_block_sha256_baseline": [
+        "b79579f4aa5076f81fc7034b4fa0186905739cd47fb7db68211baf96287d8575"
+      ],
+      "style_block_sha256_candidate": [
+        "b79579f4aa5076f81fc7034b4fa0186905739cd47fb7db68211baf96287d8575"
+      ],
+      "inline_styles_identical": true
+    },
+    {
+      "path": "src/main/webapp/layout/header.jsp",
+      "baseline_style_block_count": 1,
+      "candidate_style_block_count": 1,
+      "style_block_sha256_baseline": [
+        "3a4bfd1a95c258f55bbe06986e2e492be643eaa0b5493f23e774373140598187"
+      ],
+      "style_block_sha256_candidate": [
+        "3a4bfd1a95c258f55bbe06986e2e492be643eaa0b5493f23e774373140598187"
+      ],
+      "inline_styles_identical": true
+    }
+  ],
+  "result": {
+    "standalone_css_changed": false,
+    "all_inline_style_blocks_identical": true,
+    "layout_redesign_performed": false,
+    "visual_browser_e2e_completed": false
+  },
+  "allowed_visible_content_change": "admin_behavior.jsp model title/description identifies active SVM K5 rather than CatBoost; layout and styles remain unchanged.",
+  "scope": "Static source/style lock only. Browser visual acceptance requires restoring the original images directory and running the site in TEST."
+}

@@ -1,0 +1,151 @@
+{
+  "model_version": "behavior-catboost-visitor-history-d5-59f-20261119",
+  "algorithm": "CatBoost MultiClass exported as JSON oblivious trees",
+  "tree_count": 324,
+  "tree_depth": 5,
+  "feature_count": 59,
+  "feature_groups": {
+    "session_prefix": 27,
+    "visitor_history": 32
+  },
+  "class_order": [
+    "BROWSING",
+    "CART_NO_PURCHASE",
+    "PURCHASE"
+  ],
+  "class_logit_offsets": [
+    0.0,
+    0.3,
+    0.325
+  ],
+  "feature_names": [
+    "duration_sec",
+    "event_count",
+    "view_count",
+    "addtocart_count",
+    "unique_items",
+    "unique_view_items",
+    "unique_cart_items",
+    "time_to_first_cart_sec",
+    "views_after_first_cart",
+    "time_since_first_cart_sec",
+    "last_event_is_cart",
+    "mean_gap_sec",
+    "max_gap_sec",
+    "weekend",
+    "is_returning",
+    "cart_event_ratio",
+    "cart_repeat_count",
+    "log1p_duration_sec",
+    "log1p_mean_gap_sec",
+    "log1p_max_gap_sec",
+    "log1p_time_to_first_cart_sec",
+    "log1p_time_since_first_cart_sec",
+    "view_repeat_count",
+    "item_repeat_count",
+    "unique_item_ratio",
+    "views_per_sec",
+    "cart_position_ratio",
+    "hist_sessions",
+    "hist_event_count",
+    "hist_view_count",
+    "hist_cart_count",
+    "hist_buy_count",
+    "hist_has_cart",
+    "hist_has_buy",
+    "hist_has_browse",
+    "hist_has_cart_only",
+    "hist_duration_sec",
+    "prev_event_count",
+    "prev_view_count",
+    "prev_cart_count",
+    "prev_buy_count",
+    "prev_duration_sec",
+    "prev_has_cart",
+    "prev_has_buy",
+    "hours_since_prev_session",
+    "hist_purchase_rate",
+    "hist_cart_rate",
+    "hist_browse_rate",
+    "hist_cart_to_buy_rate",
+    "hist_buy_per_event",
+    "hist_cart_per_event",
+    "hist_view_per_event",
+    "last_session_bought",
+    "last_session_carted",
+    "start_hour_sin",
+    "start_hour_cos",
+    "start_dow_sin",
+    "start_dow_cos",
+    "start_month_approx"
+  ],
+  "training": {
+    "dataset": "RetailRocket events.csv",
+    "session_gap_minutes": 30,
+    "prefix": "first five observable view/add-to-cart events, stop before transaction",
+    "train_rows": 27000,
+    "train_balanced_rows_per_class": 9000,
+    "validation_rows": 6165,
+    "old_balanced_test_rows": 6015,
+    "validation_grouping": "5-fold StratifiedGroupKFold by visitorid on held-out validation predictions; offsets are selected on each fold training-visitors and evaluated on held-out visitors. Base CatBoost models were trained on separate training split; this is cross-fit policy evaluation, not full nested model retraining."
+  },
+  "reference_metrics": {
+    "grouped_validation_crossfit_macro_f1": 0.7497647849851456,
+    "grouped_validation_crossfit_class_f1": {
+      "BROWSING": 0.94724,
+      "CART_NO_PURCHASE": 0.69679,
+      "PURCHASE": 0.60526
+    },
+    "old_balanced_test_accuracy": 0.7556109725685786,
+    "old_balanced_test_macro_f1": 0.7496108433458173,
+    "old_balanced_test_class_f1": {
+      "BROWSING": 0.9478303266699171,
+      "CART_NO_PURCHASE": 0.7094843462246777,
+      "PURCHASE": 0.5915178571428571
+    },
+    "old_balanced_test_confusion_matrix": [
+      [
+        1944,
+        6,
+        55
+      ],
+      [
+        0,
+        1541,
+        464
+      ],
+      [
+        153,
+        792,
+        1060
+      ]
+    ],
+    "d5_vs_d6_grouped_validation": {
+      "d5_macro_f1": 0.7497647849851456,
+      "d6_macro_f1": 0.7480470185921556,
+      "delta_d6_minus_d5_pp": -0.17,
+      "paired_visitor_bootstrap_95ci_pp": [
+        -0.6639401305923465,
+        0.34429914621702884
+      ],
+      "d5_class_f1": [
+        0.94724,
+        0.69679,
+        0.60526
+      ],
+      "d6_class_f1": [
+        0.94615,
+        0.68323,
+        0.61476
+      ]
+    },
+    "metric_caveat": "Balanced temporal test was reused during prior research; validation grouped cross-fit evaluates decision-offset policy for fixed trained models. These are exploratory benchmark figures, not an independent production guarantee."
+  },
+  "runtime_resource": "src/main/resources/models/behavior_catboost_visitor_history_d5.json.gz",
+  "runtime": "Java 21; Gson; no Python/native CatBoost service",
+  "score_caveat": "Softmax scores after validation class offsets; not calibrated to natural traffic prevalence.",
+  "model_selection": {
+    "selected": "D5",
+    "reason": "D5 is smaller (324 depth-5 trees), has slightly higher grouped validation Macro F1 and stronger CART F1; D6 improves PURCHASE modestly but not significantly on Macro F1 and reduces CART F1."
+  }
+}

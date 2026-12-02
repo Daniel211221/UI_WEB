@@ -64,7 +64,7 @@ public class AddFeedbackServlet extends HttpServlet {
         int generatedFeedbackId = fbDAO.insertFeedback(fb);
 
         if (generatedFeedbackId > 0) {
-            // Phân loại cảm xúc đồng bộ qua mô hình SVM; nếu dịch vụ phân tích gặp sự cố thì đánh giá gốc vẫn được bảo toàn.
+            // AI là phần bổ trợ: nếu model/database AI lỗi thì feedback gốc vẫn được lưu.
             FeedbackSentimentCoordinator.analyzeAndStore(generatedFeedbackId, comment);
 
             String uploadPath = request.getServletContext().getRealPath("") + File.separator + "images" + File.separator + "feedbacks";

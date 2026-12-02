@@ -15,6 +15,7 @@ import model.Feedback;
 import model.FeedbackAnalysis;
 import model.User;
 import service.SentimentService;
+import utils.CsrfTokenUtil;
 
 @WebServlet(name = "AdminFeedbackServlet", urlPatterns = {"/admin/feedback"})
 public class AdminFeedbackServlet extends HttpServlet {
@@ -29,6 +30,8 @@ public class AdminFeedbackServlet extends HttpServlet {
             response.sendRedirect("../login.jsp");
             return;
         }
+
+        CsrfTokenUtil.ensureToken(session);
 
         FeedbackDAO fbDAO = new FeedbackDAO();
         List<Feedback> allFeedbacks = fbDAO.getAllFeedbacks();

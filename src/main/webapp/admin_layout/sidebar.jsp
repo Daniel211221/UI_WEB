@@ -1,108 +1,128 @@
 <%@ page pageEncoding="UTF-8" %>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
 <style>
-    /* ===== TIÊU CHUẨN THANH CUỘN SIÊU MỎNG THẨM MỸ (MODERN SLEEK SCROLLBAR) CHO ADMIN ===== */
-    html {
-        scrollbar-width: thin;
-        scrollbar-color: #cbd5e1 transparent;
+    /* Reset font cho sidebar */
+    .sidebar, .sidebar * {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
     }
 
-    body {
-        overflow-x: hidden;
-    }
-
-    ::-webkit-scrollbar {
-        width: 6px;
-        height: 6px;
-    }
-
-    ::-webkit-scrollbar-track {
-        background: transparent;
-    }
-
-    ::-webkit-scrollbar-thumb {
-        background: #cbd5e1;
-        border-radius: 9999px;
-        transition: background 0.2s ease;
-    }
-
-    ::-webkit-scrollbar-thumb:hover {
-        background: #94a3b8;
-    }
-
-    /* SIDEBAR ADMIN CỐ ĐỊNH & CUỘN MƯỢT TRÊN MÀN HÌNH NHỎ */
     .sidebar {
-        width: 250px;
+        width: 260px;
         height: 100vh;
         position: fixed;
-        top: 0;
-        left: 0;
-        background: #212529;
-        color: white;
-        padding-top: 20px;
-        padding-bottom: 25px;
+        background: #ffffff; /* Nền trắng sáng */
+        border-right: 1px solid #e5e5e5; /* Viền xám nhạt chia tách */
+        padding-top: 24px;
+        z-index: 1000;
         overflow-y: auto;
-        overflow-x: hidden;
-        z-index: 1020;
-        scrollbar-width: thin;
-        scrollbar-color: #475569 transparent;
-    }
-    .sidebar::-webkit-scrollbar {
-        width: 4px;
-    }
-    .sidebar::-webkit-scrollbar-track {
-        background: transparent;
-    }
-    .sidebar::-webkit-scrollbar-thumb {
-        background: #475569;
-        border-radius: 9999px;
-    }
-    .sidebar::-webkit-scrollbar-thumb:hover {
-        background: #64748b;
     }
 
-    .sidebar .nav-link { color: rgba(255,255,255,0.8); margin: 5px 15px; border-radius: 5px; transition: 0.3s; }
-    .sidebar .nav-link:hover { background: rgba(255,255,255,0.1); color: white; }
-    .sidebar .nav-link.active { background: #0d6efd !important; color: white !important; }
-    .sidebar-brand { padding: 0 25px 20px; border-bottom: 1px solid #343a40; margin-bottom: 20px; }
-    hr.mx-3 { opacity: 0.2; }
+    /* Tiêu đề Brand */
+    .sidebar-brand {
+        padding: 0 24px 24px;
+        border-bottom: 1px solid #e5e5e5;
+        margin-bottom: 16px;
+    }
+    .sidebar-brand h3 {
+        color: #111111;
+        letter-spacing: -0.5px;
+    }
+
+    /* Các link menu */
+    .sidebar .nav-link {
+        color: #707072;
+        margin: 4px 16px;
+        padding: 12px 16px;
+        border-radius: 8px;
+        transition: all 0.2s ease;
+        font-size: 15px;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+    }
+    .sidebar .nav-link i { font-size: 1.15rem; }
+
+    /* Hiệu ứng Hover */
+    .sidebar .nav-link:hover {
+        background: #f5f5f5;
+        color: #111111;
+    }
+
+    /* Trạng thái Đang chọn (Active) */
+    .sidebar .nav-link.active {
+        background: #111111 !important;
+        color: #ffffff !important;
+        font-weight: 600;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+
+    /* Đường kẻ ngang */
+    .sidebar hr.mx-3 {
+        border-color: #e5e5e5;
+        opacity: 1;
+        margin: 16px 16px;
+    }
+
+    /* Nút về trang mua hàng */
+    .sidebar .nav-link.btn-return {
+        background: #f9f9f9;
+        border: 1px solid #e5e5e5;
+        color: #111111;
+        font-weight: 600;
+        justify-content: center;
+    }
+    .sidebar .nav-link.btn-return:hover {
+        background: #111111;
+        color: #ffffff;
+        border-color: #111111;
+    }
+
+    /* Ẩn thanh cuộn nếu có */
+    .sidebar::-webkit-scrollbar { width: 6px; }
+    .sidebar::-webkit-scrollbar-thumb { background-color: #e5e5e5; border-radius: 10px; }
 </style>
 
 <div class="sidebar">
     <div class="sidebar-brand text-center">
-        <h3 class="fw-bold text-white m-0 text-uppercase">Technomous</h3>
+        <h3 class="fw-bold m-0 text-uppercase">Technomous</h3>
     </div>
 
     <ul class="nav flex-column">
         <li class="nav-item">
             <a href="${pageContext.request.contextPath}/admin"
                class="nav-link ${param.active == 'dashboard' ? 'active' : ''}">
-                <i class="bi bi-speedometer2 me-2"></i> Tổng quan
+                <i class="bi bi-speedometer2 me-3"></i> Tổng quan
             </a>
         </li>
+
         <li class="nav-item">
             <a href="${pageContext.request.contextPath}/admin-orders"
                class="nav-link ${param.active == 'orders' ? 'active' : ''}">
-                <i class="bi bi-cart-check me-2"></i> Quản lý đơn hàng
+                <i class="bi bi-cart-check me-3"></i> Quản lý đơn hàng
             </a>
         </li>
+
         <li class="nav-item">
             <a href="${pageContext.request.contextPath}/admin/products"
                class="nav-link ${param.active == 'products' ? 'active' : ''}">
-                <i class="bi bi-box-seam me-2"></i> Quản lý sản phẩm
+                <i class="bi bi-box-seam me-3"></i> Quản lý sản phẩm
             </a>
         </li>
 
         <li class="nav-item">
             <a href="${pageContext.request.contextPath}/admin/category"
                class="nav-link ${param.active == 'category' ? 'active' : ''}">
-                <i class="bi bi-tags me-2"></i> Quản lý danh mục
+                <i class="bi bi-tags me-3"></i> Quản lý danh mục
             </a>
         </li>
 
         <li class="nav-item">
             <a href="${pageContext.request.contextPath}/admin-users"
                class="nav-link ${param.active == 'users' ? 'active' : ''}">
-                <i class="bi bi-people me-2"></i> Khách hàng
+                <i class="bi bi-people me-3"></i> Khách hàng
             </a>
         </li>
 
@@ -112,7 +132,7 @@
         <li class="nav-item">
             <a href="${pageContext.request.contextPath}/admin/feedback"
                class="nav-link ${param.active == 'feedback' ? 'active' : ''}">
-                <i class="bi bi-chat-left-heart me-2"></i> Quản lý đánh giá
+                <i class="bi bi-chat-left-heart me-3"></i> Quản lý đánh giá
             </a>
         </li>
         <!-- ========================================================================= -->
@@ -120,22 +140,22 @@
         <li class="nav-item">
             <a href="${pageContext.request.contextPath}/admin/behavior"
                class="nav-link ${param.active == 'behavior' ? 'active' : ''}">
-                <i class="bi bi-diagram-3 me-2"></i> Phân tích hành vi SVM
+                <i class="bi bi-diagram-3 me-3"></i> Phân tích hành vi
             </a>
         </li>
 
         <li class="nav-item">
             <a href="${pageContext.request.contextPath}/admin-slider"
                class="nav-link ${param.active == 'slider' ? 'active' : ''}">
-                <i class="bi bi-images me-2"></i> Quản lý Slider
+                <i class="bi bi-images me-3"></i> Quản lý Slider
             </a>
         </li>
 
-        <hr class="mx-3 border-secondary">
+        <hr class="mx-3">
 
-        <li class="nav-item">
+        <li class="nav-item mt-2">
             <a href="${pageContext.request.contextPath}/home"
-               class="nav-link text-warning">
+               class="nav-link btn-return mx-3">
                 <i class="bi bi-house-door me-2"></i> Về trang mua hàng
             </a>
         </li>

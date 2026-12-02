@@ -6,60 +6,138 @@
     <title>Về Technomous - Công nghệ đỉnh cao</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Helvetica+Neue:wght@400;500;600;700&display=swap" rel="stylesheet">
+
     <style>
-        /* CSS cho trang About */
+        :root {
+            --brand-color: #111111;
+            --bg-body: #f5f5f7;
+            --border-color: #e5e5e5;
+            --text-muted: #6e6e73;
+        }
+
         body {
-            background-color: #f8f9fa;
+            background-color: var(--bg-body);
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            color: var(--brand-color);
         }
+
+        /* --- BANNER --- */
         .about-header {
-            background: linear-gradient(rgba(13, 110, 253, 0.85), rgba(13, 110, 253, 0.85)),
-                        url('https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&q=80');
-            background-size: cover;
-            background-position: center;
-            color: white;
-            padding: 80px 0; /* Chiều cao banner */
+            position: relative;
+            background: url('https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&q=80') center/cover no-repeat;
+            padding: 120px 0;
             text-align: center;
-            margin-bottom: 50px;
+            color: #ffffff;
+            overflow: hidden;
         }
-        .about-content {
-            background-color: #ffffff;
-            padding: 40px;
-            border-radius: 10px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.05); /* Đổ bóng nhẹ cho khung nội dung */
-            line-height: 1.8;
-            color: #495057;
+
+        .about-header::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(17, 17, 17, 0.7); /* Phủ đen mờ thay vì xanh */
+            z-index: 1;
         }
-        .about-content h2 {
-            color: #212529;
-            border-bottom: 2px solid #0d6efd; /* Đường gạch chân dưới tiêu đề */
-            display: inline-block;
-            padding-bottom: 10px;
+
+        .about-header .container {
+            position: relative;
+            z-index: 2;
+        }
+
+        .about-header h1 {
+            font-weight: 700;
+            letter-spacing: 2px;
+            margin-bottom: 15px;
+            font-size: 3rem;
+        }
+
+        /* --- CARDS & NỘI DUNG --- */
+        .content-card {
+            background: #ffffff;
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            padding: 60px;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.03);
+            margin-top: -60px; /* Đẩy khối nội dung đè lên banner một chút */
+            position: relative;
+            z-index: 10;
+        }
+
+        .content-card h2 {
+            font-weight: 700;
+            font-size: 28px;
+            letter-spacing: -0.5px;
             margin-bottom: 30px;
         }
-        /* CSS cho phần Tầm nhìn & Sứ mệnh */
+
+        .content-card p {
+            font-size: 16px;
+            line-height: 1.8;
+            color: #495057;
+            margin-bottom: 20px;
+        }
+
+        .content-card .lead {
+            font-weight: 500 !important;
+            color: var(--brand-color);
+        }
+
+        /* --- TẦM NHÌN & SỨ MỆNH --- */
         .vision-mission-section {
-            margin-top: 60px;
-            padding: 40px;
+            margin-top: 40px;
+            margin-bottom: 60px;
+        }
+
+        .vm-box {
             background-color: #ffffff;
-            border-radius: 10px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
-        }
-        .vision-box, .mission-box {
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
             padding: 40px;
+            height: 100%;
+            transition: all 0.3s ease;
+        }
+
+        .vm-box:hover {
+            box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+            transform: translateY(-5px);
+        }
+
+        .vm-icon-wrapper {
+            width: 48px;
+            height: 48px;
             border-radius: 12px;
-            height: 100%; /* Cho 2 ô cao bằng nhau */
+            background-color: #f5f5f7;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
         }
-        .vision-box {
-            background-color: #e7f1ff; /* Màu xanh nhạt cho Tầm nhìn */
-            border-left: 5px solid #0d6efd;
+
+        .vm-icon-wrapper i {
+            font-size: 1.5rem;
+            color: var(--brand-color);
         }
-        .mission-box {
-            background-color: #fef1e6; /* Màu cam nhạt cho Sứ mệnh */
-            border-left: 5px solid #fd7e14;
+
+        .vm-box h4 {
+            font-weight: 700;
+            font-size: 20px;
+            letter-spacing: -0.5px;
+            margin-bottom: 15px;
+            color: var(--brand-color);
         }
-        .icon-box i {
-            font-size: 2.5rem;
-            color: #0d6efd;
+
+        .vm-box p {
+            color: var(--text-muted);
+            line-height: 1.6;
+            margin: 0;
+            font-size: 15px;
+        }
+
+        /* Mobile responsive */
+        @media (max-width: 768px) {
+            .content-card { padding: 30px; }
+            .about-header { padding: 80px 0 100px; }
         }
     </style>
 </head>
@@ -68,20 +146,21 @@
     <jsp:include page="layout/header.jsp" />
 
     <%-- PHẦN BANNER ĐẦU TRANG --%>
-    <div class="about-header shadow-sm">
+    <div class="about-header">
         <div class="container">
-            <h1 class="display-4 fw-bold text-uppercase">TECHNOMOUS</h1>
-            <p class="lead fs-4">Định hình phong cách công nghệ của riêng bạn</p>
+            <h1 class="text-uppercase">TECHNOMOUS</h1>
+            <p class="lead fs-5 text-light fw-light">Định hình phong cách công nghệ của riêng bạn</p>
         </div>
     </div>
 
     <%-- NỘI DUNG CHÍNH --%>
-    <div class="container my-5">
+    <div class="container">
         <div class="row justify-content-center">
-            <div class="col-lg-10"> <div class="about-content">
-                    <h2 class="fw-bold">Giới thiệu về Technomous</h2>
+            <div class="col-lg-10">
+                <div class="content-card">
+                    <h2>Giới thiệu về Technomous</h2>
 
-                    <p class="lead fw-normal text-dark">
+                    <p class="lead">
                         Chào mừng bạn đến với <strong>Technomous</strong> – không gian dành riêng cho những ai đam mê công nghệ và mong muốn xây dựng cho mình những bộ PC mà mình khao khát.
                     </p>
 
@@ -97,34 +176,34 @@
                         Với phương châm "Khách hàng là trọng tâm", đội ngũ tư vấn và kỹ thuật chuyên nghiệp của chúng tôi luôn sẵn sàng lắng nghe, hỗ trợ và đồng hành cùng bạn từ khâu lựa chọn linh kiện, lắp ráp cho đến dịch vụ hậu mãi, bảo hành chu đáo.
                     </p>
 
-                    <p class="fst-italic text-muted mt-4">
+                    <p class="fst-italic text-muted mt-5 pt-3 border-top">
                         "Technomous – Nơi biến đam mê công nghệ của bạn thành hiện thực."
                     </p>
-
-                    <%-- KẾT THÚC PHẦN BẠN VIẾT --%>
 
                 </div>
             </div>
         </div>
 
         <%-- PHẦN TẦM NHÌN & SỨ MỆNH --%>
-        <div class="row justify-content-center">
+        <div class="row justify-content-center vision-mission-section">
             <div class="col-lg-10">
-                <div class="vision-mission-section mt-5 shadow-sm">
-                    <div class="row g-4">
-                        <div class="col-md-6">
-                            <div class="vision-box">
-                                <h4 class="fw-bold text-primary"><i class="bi bi-eye-fill me-2"></i>Tầm nhìn</h4>
-                                <p class="mb-0 text-muted">Trở thành chuỗi cửa hàng cung cấp linh kiện PC và thiết bị công nghệ hàng đầu tại Việt Nam, là điểm đến tin cậy và được yêu thích nhất bởi cộng đồng xây dựng máy tính chuyên nghiệp.</p>
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <div class="vm-box">
+                            <div class="vm-icon-wrapper">
+                                <i class="bi bi-eye"></i>
                             </div>
+                            <h4>Tầm nhìn</h4>
+                            <p>Trở thành chuỗi cửa hàng cung cấp linh kiện PC và thiết bị công nghệ hàng đầu tại Việt Nam, là điểm đến tin cậy và được yêu thích nhất bởi cộng đồng xây dựng máy tính chuyên nghiệp.</p>
                         </div>
-                        <div class="col-md-6">
-                            <div class="mission-box">
-                                <h4 class="fw-bold text-warning">
-                                    <i class="bi bi-sun-fill me-2 fs-3" style="color: #ffc107;"></i>Sứ mệnh
-                                </h4>
-                                <p class="mb-0 text-muted">Mang đến cho người dùng Việt những sản phẩm công nghệ chính hãng chất lượng cao, dịch vụ tư vấn chuyên nghiệp và trải nghiệm mua sắm tuyệt vời, giúp họ tự chủ và sáng tạo trong thế giới công nghệ.</p>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="vm-box">
+                            <div class="vm-icon-wrapper">
+                                <i class="bi bi-bullseye"></i>
                             </div>
+                            <h4>Sứ mệnh</h4>
+                            <p>Mang đến cho người dùng Việt những sản phẩm công nghệ chính hãng chất lượng cao, dịch vụ tư vấn chuyên nghiệp và trải nghiệm mua sắm tuyệt vời, giúp họ tự chủ và sáng tạo trong thế giới công nghệ.</p>
                         </div>
                     </div>
                 </div>

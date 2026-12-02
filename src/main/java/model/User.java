@@ -2,11 +2,13 @@ package model;
 
 import java.sql.Timestamp;
 
+/**
+ * Authenticated/profile user model.
+ * Passwords and password hashes deliberately do not belong in this model or session state.
+ */
 public class User {
-    // 1. Khai báo các biến
     private int user_id;
     private String username;
-    private String password;
     private String fullname;
     private String email;
     private String phone;
@@ -15,30 +17,21 @@ public class User {
     private int status_usr;
     private Timestamp created_at;
 
-
-    // 2. Constructor rỗng
-
     public User() {
     }
 
-
-    // 3. Constructor đầy đủ tham số
-
-
-    public User(int user_id, String username, String password, String fullname, String email, String phone, String address, int role_id, int status_usr) {
+    public User(int user_id, String username, String fullname, String email,
+                String phone, String address, int role_id, int status_usr) {
         this.user_id = user_id;
         this.username = username;
-        this.password = password;
         this.fullname = fullname;
         this.email = email;
         this.phone = phone;
         this.address = address;
         this.role_id = role_id;
         this.status_usr = status_usr;
-        this.created_at = created_at;
     }
 
-    // 4. Các hàm Getter và Setter
     public int getUser_id() {
         return user_id;
     }
@@ -53,14 +46,6 @@ public class User {
 
     public void setUsername(String username) {
         this.username = username;
-    }
-
-    public String getPassword() {
-        return password;
-    }
-
-    public void setPassword(String password) {
-        this.password = password;
     }
 
     public String getFullname() {
@@ -111,7 +96,11 @@ public class User {
         this.status_usr = status_usr;
     }
 
-    public Timestamp getCreated_at() {return created_at; }
+    public Timestamp getCreated_at() {
+        return created_at;
+    }
 
-    public void setCreated_at(Timestamp created_at) {this.created_at = created_at;  }
+    public void setCreated_at(Timestamp created_at) {
+        this.created_at = created_at;
+    }
 }

@@ -113,22 +113,29 @@
                                         <div class="btn-group">
                                             <c:choose>
                                                 <c:when test="${s.status_slider == 1}">
-                                                    <a href="toggle-slider?id=${s.slider_id}&status=0" class="btn btn-sm btn-outline-warning px-3" title="Ẩn Slider">
-                                                        <i class="bi bi-eye-slash"></i> Ẩn
-                                                    </a>
+                                                    <form action="toggle-slider" method="post" class="d-inline">
+                                                        <input type="hidden" name="_csrf" value="${sessionScope.CSRF_TOKEN}">
+                                                        <input type="hidden" name="id" value="${s.slider_id}">
+                                                        <input type="hidden" name="status" value="0">
+                                                        <button type="submit" class="btn btn-sm btn-outline-warning px-3" title="Ẩn Slider"><i class="bi bi-eye-slash"></i> Ẩn</button>
+                                                    </form>
                                                 </c:when>
                                                 <c:otherwise>
-                                                    <a href="toggle-slider?id=${s.slider_id}&status=1" class="btn btn-sm btn-outline-success px-3" title="Hiện Slider">
-                                                        <i class="bi bi-eye"></i> Hiện
-                                                    </a>
+                                                    <form action="toggle-slider" method="post" class="d-inline">
+                                                        <input type="hidden" name="_csrf" value="${sessionScope.CSRF_TOKEN}">
+                                                        <input type="hidden" name="id" value="${s.slider_id}">
+                                                        <input type="hidden" name="status" value="1">
+                                                        <button type="submit" class="btn btn-sm btn-outline-success px-3" title="Hiện Slider"><i class="bi bi-eye"></i> Hiện</button>
+                                                    </form>
                                                 </c:otherwise>
                                             </c:choose>
 
-                                            <a href="delete-slider?id=${s.slider_id}"
-                                               class="btn btn-sm btn-outline-danger px-3"
-                                               onclick="return confirm('Bạn có chắc chắn muốn XÓA VĨNH VIỄN slider này khỏi Database?');">
-                                                <i class="bi bi-trash"></i> Xóa
-                                            </a>
+                                            <form action="delete-slider" method="post" class="d-inline"
+                                                  onsubmit="return confirm('Bạn có chắc chắn muốn XÓA VĨNH VIỄN slider này khỏi Database?');">
+                                                <input type="hidden" name="_csrf" value="${sessionScope.CSRF_TOKEN}">
+                                                <input type="hidden" name="id" value="${s.slider_id}">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger px-3"><i class="bi bi-trash"></i> Xóa</button>
+                                            </form>
                                         </div>
                                     </td>
                                 </tr>

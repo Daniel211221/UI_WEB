@@ -37,6 +37,7 @@
                 <div class="card">
                     <div class="card-body p-4">
                         <form action="add-slider" method="POST" enctype="multipart/form-data">
+                            <input type="hidden" name="_csrf" value="${sessionScope.CSRF_TOKEN}">
 
                             <div class="mb-4">
                                 <label class="form-label fw-bold">Tiêu đề quảng cáo</label>

@@ -6,9 +6,10 @@ import java.util.HashSet;
 import java.util.Set;
 
 /**
- * Reads the current behavior-SVM label for non-invasive customer UI personalization.
- * It never creates a session and never changes shopping/business data.
+ * Legacy HttpSession-based personalization helper retained for compatibility.
+ * It is not wired into the K5 visitor-session runtime; do not use it for K5 identity.
  */
+@Deprecated(forRemoval = false)
 public final class BehaviorPersonalizationService {
     private static final String SESSION_KEY_ATTRIBUTE = "behaviorSessionKey";
     private static final String SESSION_LAST_ACTIVITY_ATTRIBUTE = "behaviorSessionLastActivityEpochMs";
@@ -22,7 +23,7 @@ public final class BehaviorPersonalizationService {
     }
 
     /**
-     * Returns the newest valid SVM label only if that label has not yet been
+     * Returns the newest valid Behavior label only if that label has not yet been
      * shown during the CURRENT behavior session.
      *
      * Example:
@@ -50,7 +51,10 @@ public final class BehaviorPersonalizationService {
             }
         }
 
-        String label = new BehaviorPredictionDAO().findLatestLabelBySessionKey(sessionKey);
+        String label;
+        try (BehaviorPredictionDAO dao = new BehaviorPredictionDAO()) {
+            label = dao.findLatestLabelBySessionKey(sessionKey);
+        }
         if (!isSupportedLabel(label)) {
             return null;
         }
