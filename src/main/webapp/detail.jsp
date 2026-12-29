@@ -6,108 +6,227 @@
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>${detail.product_name} - Technomous</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <style>
+        /* --- HỆ THỐNG MÀU & TYPOGRAPHY (NIKE / CINEMATIC MINIMALIST) --- */
+        :root {
+            --bg-body: #f5f5f7;
+            --bg-surface: #ffffff;
+            --bg-subtle: #f7f7f7;
+            --ink-primary: #111111;
+            --ink-secondary: #6e6e73;
+            --ink-muted: #8e8e93;
+            --border-subtle: #e5e5e7;
+            --border-hover: #111111;
+            --radius-card: 16px;
+            --radius-panel: 20px;
+            --radius-pill: 999px;
+        }
+
         body {
-            font-family: 'Roboto', sans-serif;
-            background-color: #f8f9fa;
-            color: #4a4a4a;
+            font-family: 'Helvetica Neue', 'Inter', -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--ink-primary);
+            -webkit-font-smoothing: antialiased;
         }
 
         .custom-wrapper-1200 {
-            max-width: 1200px !important;
+            max-width: 1240px !important;
             margin-left: auto !important;
             margin-right: auto !important;
-            font-size: 13px;
-            color: #4a4a4a;
+            font-size: 13.5px;
+            color: var(--ink-secondary);
+        }
+
+        /* --- ĐỒNG BỘ MÀU CHỦ ĐẠO ĐEN / TRẮNG / XÁM --- */
+        .text-primary { color: var(--ink-primary) !important; }
+        .bg-primary { background-color: var(--ink-primary) !important; }
+        .border-primary { border-color: var(--ink-primary) !important; }
+
+        .btn-primary {
+            background-color: var(--ink-primary) !important;
+            border-color: var(--ink-primary) !important;
+            color: #ffffff !important;
+            border-radius: var(--radius-pill) !important;
+            font-weight: 600;
+            transition: all 0.25s ease;
+        }
+        .btn-primary:hover {
+            background-color: #2b2b2b !important;
+            border-color: #2b2b2b !important;
+            transform: translateY(-1px);
+        }
+
+        .btn-outline-primary {
+            color: var(--ink-primary) !important;
+            border-color: var(--border-subtle) !important;
+            background-color: transparent !important;
+            border-radius: var(--radius-pill) !important;
+            font-weight: 600;
+            transition: all 0.25s ease;
+        }
+        .btn-outline-primary:hover {
+            background-color: var(--ink-primary) !important;
+            border-color: var(--ink-primary) !important;
+            color: #ffffff !important;
+        }
+
+        /* --- BREADCRUMB --- */
+        .breadcrumb-bar {
+            background-color: var(--bg-surface);
+            border-bottom: 1px solid var(--border-subtle);
+            padding: 14px 0;
+            margin-bottom: 24px;
+        }
+        .breadcrumb {
+            font-size: 0.82rem;
+            letter-spacing: 0.02em;
+        }
+        .breadcrumb-item a {
+            color: var(--ink-secondary) !important;
+            transition: color 0.2s ease;
+        }
+        .breadcrumb-item a:hover {
+            color: var(--ink-primary) !important;
+        }
+        .breadcrumb-item.active {
+            color: var(--ink-primary) !important;
+        }
+
+        /* --- MAIN PRODUCT PANEL --- */
+        .product-main-panel {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-panel);
+            padding: 36px;
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.03);
+        }
+        @media (max-width: 768px) {
+            .product-main-panel {
+                padding: 20px;
+                border-radius: 16px;
+            }
         }
 
         .main-product-title {
-            font-size: 24px !important;
+            font-size: 26px !important;
             font-weight: 700;
-            color: #333333 !important;
+            letter-spacing: -0.02em;
+            color: var(--ink-primary) !important;
+            line-height: 1.3;
         }
 
         .section-title-custom {
-            font-size: 20px !important;
-            font-weight: 700;
-            color: #333333 !important;
+            font-size: 1.05rem !important;
+            font-weight: 700 !important;
+            letter-spacing: 0.06em;
+            color: var(--ink-primary) !important;
+        }
+
+        .price-stage {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-card);
+            padding: 18px 22px;
         }
 
         .main-product-price {
             font-size: 32px !important;
-            font-weight: 700;
-            color: #007bff !important;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: var(--ink-primary) !important;
+        }
+
+        .discount-pill-dark {
+            background-color: var(--ink-primary);
+            color: #ffffff;
+            border-radius: var(--radius-pill);
+            padding: 5px 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.02em;
         }
 
         .text-content-custom, .product-description, .feedback-text-content {
-            font-size: 13px !important;
-            color: #4a4a4a !important;
-            line-height: 1.6;
+            font-size: 13.5px !important;
+            color: var(--ink-secondary) !important;
+            line-height: 1.7;
         }
 
         .related-price-text {
-            font-size: 14px !important;
+            font-size: 14.5px !important;
             font-weight: 700;
-            color: #007bff !important;
+            color: var(--ink-primary) !important;
+            letter-spacing: -0.01em;
         }
 
         .btn-action-main {
-            height: 39px !important;
+            height: 48px !important;
             font-size: 14px !important;
+            border-radius: var(--radius-pill) !important;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            font-weight: 500;
+            font-weight: 600;
+            letter-spacing: 0.01em;
+            transition: all 0.25s ease;
         }
 
         .btn-action-primary {
-            background-color: #007bff !important;
-            border-color: #007bff !important;
+            background-color: var(--ink-primary) !important;
+            border: 1px solid var(--ink-primary) !important;
             color: #ffffff !important;
         }
         .btn-action-primary:hover {
-            background-color: #0056b3 !important;
-            border-color: #0056b3 !important;
+            background-color: #2b2b2b !important;
+            border-color: #2b2b2b !important;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
         }
         .btn-action-outline {
-            color: #333333 !important;
-            border-color: #333333 !important;
+            color: var(--ink-primary) !important;
+            border: 1px solid var(--ink-primary) !important;
             background-color: transparent !important;
         }
         .btn-action-outline:hover {
-            background-color: #333333 !important;
+            background-color: var(--ink-primary) !important;
             color: #ffffff !important;
+            transform: translateY(-2px);
         }
 
-        /* --- ZOOM AREA RE-FIXED --- */
+        /* --- ZOOM AREA --- */
         #zoomArea {
             position: relative;
             cursor: crosshair;
-            background: #fff;
-            border: 1px solid #e9ecef;
-            border-radius: 12px;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-card);
             width: 100%;
+            overflow: visible;
+            padding: 16px;
         }
         #mainProductImg {
             width: 100%;
             height: 400px;
             object-fit: contain;
             display: block;
+            transition: opacity 0.2s ease;
         }
         #lens {
             position: absolute;
-            border: 1px solid #007bff;
-            background-color: rgba(0, 123, 255, 0.15);
+            border: 1px solid var(--ink-primary);
+            background-color: rgba(17, 17, 17, 0.08);
             width: 150px;
             height: 150px;
             display: none;
             pointer-events: none;
             z-index: 10;
+            border-radius: 8px;
         }
         #myresult {
             position: absolute;
@@ -116,26 +235,27 @@
             width: 100%;
             height: 100%;
             background-repeat: no-repeat;
-            border: 1px solid #e9ecef;
-            border-radius: 12px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-card);
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.12);
             display: none;
             z-index: 999;
             background-color: #fff;
         }
 
         .thumb-box {
-            width: 70px;
-            height: 70px;
-            border: 2px solid transparent;
-            border-radius: 8px;
-            padding: 4px;
+            width: 72px;
+            height: 72px;
+            border: 1.5px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 6px;
             cursor: pointer;
-            background: #fff;
-            transition: all 0.2s;
+            background: var(--bg-subtle);
+            transition: all 0.2s ease;
         }
         .thumb-box:hover, .active-thumb {
-            border-color: #007bff;
+            border-color: var(--ink-primary);
+            background: #ffffff;
         }
         .thumb-box img {
             width: 100%;
@@ -146,57 +266,95 @@
         #productLightbox {
             position: fixed;
             top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.85);
+            background: rgba(10, 10, 10, 0.92);
+            backdrop-filter: blur(8px);
             z-index: 10000;
             display: none;
             align-items: center;
             justify-content: center;
         }
 
-        .star-rating-orange { color: #ffc107; }
-        .star-rating-gray { color: #e4e5e9; }
-        .progress-bar-primary-custom {
-            background-color: #007bff !important;
-        }
-
-        /* --- HIỆU ỨNG THẺ SẢN PHẨM TƯƠNG TỰ --- */
-        .related-product-card {
-            transition: all 0.25s ease-in-out;
-            border-radius: 12px;
+        .star-rating-orange { color: #f59e0b; }
+        .star-rating-gray { color: #e5e5e7; }
+        .progress {
+            background-color: #ececef;
+            border-radius: var(--radius-pill);
             overflow: hidden;
         }
+        .progress-bar-primary-custom {
+            background-color: var(--ink-primary) !important;
+            border-radius: var(--radius-pill);
+        }
+
+        /* --- RELATED PRODUCTS --- */
+        .related-section-panel {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-panel);
+            padding: 28px;
+            margin-top: 28px;
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.03);
+        }
+
+        .related-product-card {
+            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+                        box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+                        border-color 0.25s ease;
+            border-radius: var(--radius-card);
+            border: 1px solid var(--border-subtle) !important;
+            background: var(--bg-surface);
+            overflow: hidden;
+            padding: 14px !important;
+        }
         .related-product-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1) !important;
+            transform: translateY(-6px);
+            border-color: var(--ink-primary) !important;
+            box-shadow: 0 14px 30px rgba(0, 0, 0, 0.08) !important;
+        }
+        .related-img-stage {
+            background: var(--bg-subtle);
+            border-radius: 12px;
+            padding: 12px;
+            height: 152px;
+            overflow: hidden;
         }
         .related-product-card .card-img-top {
-            transition: transform 0.3s ease;
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
         }
         .related-product-card:hover .card-img-top {
             transform: scale(1.06);
         }
+
+        /* --- FEEDBACK PANELS --- */
+        .feedback-panel {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle) !important;
+            border-radius: var(--radius-panel) !important;
+            padding: 28px;
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.03);
+        }
+
         /* --- SENTIMENT ANALYSIS & FEEDBACK SUMMARY (SVM) --- */
         .sentiment-summary-card {
-            background-color: #f8fafc;
-            border: 1px solid #e2e8f0;
-            border-radius: 12px;
+            background-color: var(--bg-subtle);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-card);
             padding: 20px 22px;
             margin-bottom: 24px;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
         }
         .sentiment-summary-card .header-title {
             font-size: 14.5px;
             font-weight: 700;
-            color: #0f172a;
+            color: var(--ink-primary);
         }
         .sentiment-summary-card .header-badge {
             background: #ffffff;
-            color: #2563eb;
-            border: 1px solid #dbeafe;
+            color: var(--ink-primary);
+            border: 1px solid var(--border-subtle);
             font-size: 11px;
             font-weight: 600;
-            padding: 3px 9px;
-            border-radius: 9999px;
+            padding: 3px 10px;
+            border-radius: var(--radius-pill);
             display: inline-flex;
             align-items: center;
         }
@@ -204,22 +362,21 @@
             background: #ecfdf5;
             color: #059669;
             border: 1px solid #a7f3d0;
-            font-size: 13px;
+            font-size: 12.5px;
             font-weight: 700;
             padding: 4px 12px;
-            border-radius: 9999px;
+            border-radius: var(--radius-pill);
             display: inline-flex;
             align-items: center;
             white-space: nowrap;
         }
         .sentiment-progress-bar {
             height: 8px;
-            border-radius: 9999px;
-            background-color: #e2e8f0;
+            border-radius: var(--radius-pill);
+            background-color: #e5e5e7;
             overflow: hidden;
             display: flex;
             margin: 14px 0;
-            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05);
         }
         .sentiment-color-dot {
             width: 8px;
@@ -235,10 +392,10 @@
             flex-wrap: wrap;
             gap: 12px;
             font-size: 12.5px;
-            color: #64748b;
+            color: var(--ink-secondary);
         }
         .sentiment-aspects-section {
-            border-top: 1px solid #e2e8f0;
+            border-top: 1px solid var(--border-subtle);
             margin-top: 16px;
             padding-top: 14px;
             display: flex;
@@ -251,66 +408,82 @@
             align-items: center;
             gap: 6px;
             background: #ffffff;
-            border: 1px solid #cbd5e1;
-            border-radius: 8px;
-            padding: 4px 10px;
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-pill);
+            padding: 4px 12px;
             font-size: 12px;
-            color: #334155;
-            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+            color: var(--ink-primary);
             transition: all 0.15s ease-in-out;
             white-space: nowrap;
         }
         .aspect-highlight-pill:hover {
-            border-color: #94a3b8;
-            background: #f8fafc;
+            border-color: var(--ink-primary);
         }
+
         .feedback-card-item {
-            background: #ffffff;
-            border: 1px solid #e9ecef;
-            border-radius: 10px;
-            padding: 16px 18px;
-            margin-bottom: 12px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-card);
+            padding: 18px 20px;
+            margin-bottom: 14px;
+            transition: border-color 0.2s ease;
+        }
+        .feedback-card-item:hover {
+            border-color: #c7c7cc;
         }
         .user-avatar-circle {
-            width: 36px;
-            height: 36px;
+            width: 38px;
+            height: 38px;
             border-radius: 50%;
-            background-color: #f1f5f9;
-            color: #475569;
+            background-color: var(--ink-primary);
+            color: #ffffff;
             display: flex;
             align-items: center;
             justify-content: center;
             font-weight: 600;
             font-size: 14px;
             flex-shrink: 0;
-            border: 1px solid #e2e8f0;
         }
         .badge-sentiment-pos {
             background-color: #f0fdf4;
             color: #15803d;
             border: 1px solid #bbf7d0;
             font-size: 11px;
-            font-weight: 500;
-            padding: 2px 7px;
-            border-radius: 4px;
+            font-weight: 600;
+            padding: 2px 9px;
+            border-radius: var(--radius-pill);
         }
         .badge-sentiment-neg {
             background-color: #fef2f2;
             color: #b91c1c;
             border: 1px solid #fecaca;
             font-size: 11px;
-            font-weight: 500;
-            padding: 2px 7px;
-            border-radius: 4px;
+            font-weight: 600;
+            padding: 2px 9px;
+            border-radius: var(--radius-pill);
         }
         .badge-sentiment-neu {
             background-color: #f8fafc;
             color: #475569;
             border: 1px solid #e2e8f0;
             font-size: 11px;
+            font-weight: 600;
+            padding: 2px 9px;
+            border-radius: var(--radius-pill);
+        }
+
+        .reaction-btn {
+            border-radius: var(--radius-pill) !important;
             font-weight: 500;
-            padding: 2px 7px;
-            border-radius: 4px;
+        }
+        .form-control, .form-select {
+            border-radius: 12px;
+            border-color: var(--border-subtle);
+            padding: 10px 14px;
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: var(--ink-primary);
+            box-shadow: 0 0 0 3px rgba(17, 17, 17, 0.08);
         }
     </style>
 </head>
@@ -319,29 +492,29 @@
 <jsp:include page="layout/header.jsp" />
 
 <!-- BREADCRUMB -->
-<div class="bg-white border-bottom py-2 mb-4">
+<div class="breadcrumb-bar">
     <div class="container custom-wrapper-1200">
         <nav aria-label="breadcrumb" class="m-0">
-            <ol class="breadcrumb m-0" style="font-size: 0.85rem; letter-spacing: 0.3px;">
+            <ol class="breadcrumb m-0">
                 <li class="breadcrumb-item d-flex align-items-center">
-                    <a href="${pageContext.request.contextPath}/home" class="text-decoration-none text-secondary" style="color: #6c757d !important;">
+                    <a href="${pageContext.request.contextPath}/home" class="text-decoration-none">
                         Trang chủ
                     </a>
                 </li>
 
                 <li class="breadcrumb-item d-flex align-items-center">
-                    <a href="${pageContext.request.contextPath}/home?cateID=${currCate.category_id}" class="text-decoration-none text-secondary" style="color: #6c757d !important;">
+                    <a href="${pageContext.request.contextPath}/home?cateID=${currCate.category_id}" class="text-decoration-none">
                         ${not empty currCate.category_name ? currCate.category_name : 'Danh mục'}
                     </a>
                 </li>
 
                 <li class="breadcrumb-item d-flex align-items-center">
-                    <a href="${pageContext.request.contextPath}/home?cateID=${currCate.category_id}&brandId=${detail.brand_id}" class="text-decoration-none text-secondary" style="color: #6c757d !important;">
+                    <a href="${pageContext.request.contextPath}/home?cateID=${currCate.category_id}&brandId=${detail.brand_id}" class="text-decoration-none">
                         ${not empty detailBrandName ? detailBrandName : 'Thương hiệu'}
                     </a>
                 </li>
 
-                <li class="breadcrumb-item active fw-bold text-truncate" style="max-width: 400px; color: #212529 !important;" aria-current="page">
+                <li class="breadcrumb-item active fw-bold text-truncate" style="max-width: 400px;" aria-current="page">
                     ${detail.product_name}
                 </li>
             </ol>
@@ -351,7 +524,7 @@
 
 <!-- THÔNG TIN SẢN PHẨM CHÍNH -->
 <div class="container my-4 custom-wrapper-1200">
-    <div class="row g-4 bg-white p-4 rounded-4 shadow-sm">
+    <div class="row g-4 product-main-panel">
 
         <!-- ẢNH SẢN PHẨM -->
         <div class="col-md-5">
@@ -373,18 +546,18 @@
         <!-- CHI TIẾT SẢN PHẨM -->
         <div class="col-md-7 d-flex flex-column justify-content-between">
             <div>
-                <h2 class="main-product-title mb-2">${detail.product_name}</h2>
+                <h2 class="main-product-title mb-3">${detail.product_name}</h2>
 
-                <div class="d-flex align-items-center gap-3 mb-3 text-content-custom">
+                <div class="d-flex align-items-center flex-wrap gap-3 mb-4 text-content-custom">
                     <div class="text-nowrap">
                         <c:forEach var="i" begin="1" end="5">
                             <i class="bi bi-star-fill ${i <= avgRating ? 'star-rating-orange' : 'star-rating-gray'}"></i>
                         </c:forEach>
                         <span class="ms-1 fw-bold text-dark">${avgRating > 0 ? avgRating : '5.0'}</span>
                     </div>
-                    <span class="text-muted">|</span>
+                    <span class="text-muted opacity-50">|</span>
                     <span class="text-muted"><i class="bi bi-chat-left-text me-1"></i>${totalFb} Đánh giá</span>
-                    <span class="text-muted">|</span>
+                    <span class="text-muted opacity-50">|</span>
 
                     <span class="text-muted">Trạng thái:
                         <c:choose>
@@ -398,7 +571,7 @@
                     </span>
                 </div>
 
-                <div class="p-3 bg-light rounded-3 mb-4">
+                <div class="price-stage mb-4">
                     <c:choose>
                         <c:when test="${detail.discount_percent > 0}">
                             <div class="d-flex align-items-baseline gap-3 flex-wrap">
@@ -408,7 +581,7 @@
                                 <span class="text-muted text-decoration-line-through fs-5">
                                     <fmt:formatNumber value="${detail.price}" pattern="#,###"/>đ
                                 </span>
-                                <span class="badge bg-danger rounded-pill px-2 py-1" style="font-size: 0.75rem;">
+                                <span class="discount-pill-dark">
                                     Giảm ${detail.discount_percent}%
                                 </span>
                             </div>
@@ -422,7 +595,7 @@
                 </div>
 
                 <div class="product-description mb-4">
-                    <h6 class="fw-bold text-dark mb-2" style="font-size: 14px;">Mô tả sản phẩm:</h6>
+                    <h6 class="fw-bold text-dark mb-2" style="font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em;">Mô tả sản phẩm</h6>
                     <div class="text-muted">${detail.description}</div>
                 </div>
             </div>
@@ -442,7 +615,7 @@
                 </c:when>
                 <c:otherwise>
                     <div class="mt-3">
-                        <button type="button" class="btn btn-secondary disabled w-100 py-2 fw-bold opacity-50" style="font-size: 15px; cursor: not-allowed;">
+                        <button type="button" class="btn btn-secondary disabled w-100 py-3 fw-bold opacity-50 rounded-pill" style="font-size: 14px; cursor: not-allowed;">
                             <i class="bi bi-x-circle me-2"></i>SẢN PHẨM TẠM HẾT HÀNG
                         </button>
                     </div>
@@ -453,46 +626,45 @@
 
     <!-- SẢN PHẨM TƯƠNG TỰ -->
     <c:if test="${not empty listRelated}">
-        <div class="mt-5 pt-2">
-            <div class="d-flex align-items-center justify-content-between mb-3">
-                <h5 class="section-title-custom border-start border-primary border-4 ps-2 m-0">
-                    SẢN PHẨM TƯƠNG TỰ
+        <div class="related-section-panel">
+            <div class="d-flex align-items-center justify-content-between mb-4">
+                <h5 class="section-title-custom border-start border-primary border-3 ps-3 m-0 text-uppercase">
+                    Sản phẩm tương tự
                 </h5>
-
             </div>
 
             <div class="row g-3 row-cols-2 row-cols-md-4 row-cols-lg-5">
                 <c:forEach items="${listRelated}" var="r">
                     <div class="col">
-                        <div class="card h-100 border-0 shadow-sm p-2 position-relative related-product-card bg-white"
+                        <div class="card h-100 position-relative related-product-card"
                              style="cursor: pointer; font-size: 13px;"
                              onclick="window.location.href='detail?pid=${r.product_id}'">
 
                             <c:if test="${r.discount_percent > 0}">
-                                <span class="badge bg-danger position-absolute shadow-sm"
-                                      style="top:10px; left:10px; z-index:2; font-size: 11px; font-weight: 600;">
+                                <span class="badge position-absolute discount-pill-dark"
+                                      style="top:12px; left:12px; z-index:2; font-size: 11px;">
                                     -${r.discount_percent}%
                                 </span>
                             </c:if>
 
-                            <div class="text-center overflow-hidden rounded-3 bg-light p-2" style="height: 150px;">
+                            <div class="text-center related-img-stage">
                                 <img src="${pageContext.request.contextPath}/${r.image_url}"
                                      class="card-img-top w-100 h-100"
                                      style="object-fit: contain;"
                                      alt="${r.product_name}">
                             </div>
 
-                            <div class="card-body p-0 mt-2 d-flex flex-column">
-                                <h6 class="card-title text-dark fw-medium mb-1"
+                            <div class="card-body p-0 mt-3 d-flex flex-column">
+                                <h6 class="card-title text-dark fw-semibold mb-1"
                                     style="font-size: 13px; line-height: 1.4; height: 36px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;"
                                     title="${r.product_name}">
-                                        ${r.product_name}
+                                    ${r.product_name}
                                 </h6>
 
-                                <div class="my-2 d-flex align-items-baseline gap-1 flex-wrap">
+                                <div class="my-2 d-flex align-items-baseline gap-2 flex-wrap">
                                     <c:choose>
                                         <c:when test="${r.discount_percent > 0}">
-                                            <span class="related-price-text fw-bold text-primary" style="font-size: 14px;">
+                                            <span class="related-price-text">
                                                 <fmt:formatNumber value="${r.price * (1 - r.discount_percent/100)}" pattern="#,###" />đ
                                             </span>
                                             <span class="text-muted text-decoration-line-through" style="font-size: 11px;">
@@ -500,7 +672,7 @@
                                             </span>
                                         </c:when>
                                         <c:otherwise>
-                                            <span class="related-price-text fw-bold text-primary" style="font-size: 14px;">
+                                            <span class="related-price-text">
                                                 <fmt:formatNumber value="${r.price}" pattern="#,###" />đ
                                             </span>
                                         </c:otherwise>
@@ -512,15 +684,15 @@
                                         <c:when test="${r.quantity > 0}">
                                             <button type="button"
                                                     onclick="event.stopPropagation(); checkLoginBeforeAction('${isLoggedIn}', 'cart_related', '${r.product_id}')"
-                                                    class="btn btn-outline-primary w-100 py-1.5 d-flex align-items-center justify-content-center rounded-3 shadow-sm"
-                                                    style="font-size: 12px; font-weight: 500;">
+                                                    class="btn btn-outline-primary w-100 py-2 d-flex align-items-center justify-content-center"
+                                                    style="font-size: 12px; font-weight: 600;">
                                                 <i class="bi bi-cart-plus me-1 fs-6"></i>Thêm vào giỏ
                                             </button>
                                         </c:when>
                                         <c:otherwise>
                                             <button type="button" disabled
-                                                    class="btn btn-secondary w-100 py-1.5 opacity-50 rounded-3 shadow-sm"
-                                                    style="font-size: 12px; font-weight: 500;">
+                                                    class="btn btn-secondary w-100 py-2 opacity-50 rounded-pill"
+                                                    style="font-size: 12px; font-weight: 600;">
                                                 Hết hàng
                                             </button>
                                         </c:otherwise>
@@ -535,13 +707,13 @@
     </c:if>
 
     <!-- ĐÁNH GIÁ & PHẢN HỒI -->
-    <div class="row g-4 mt-4" id="feedback-section">
+    <div class="row g-4 mt-2 mb-5" id="feedback-section">
         <div class="col-md-4">
-            <div class="card border shadow-sm p-4 rounded-3 bg-white sticky-md-top" style="top: 92px; z-index: 100; border-color: #eaecf0 !important;">
+            <div class="feedback-panel sticky-md-top" style="top: 92px; z-index: 100;">
                 <h5 class="fw-bold text-dark mb-3" style="font-size: 16px;">Tổng quan đánh giá</h5>
 
-                <div class="text-center py-3 bg-light rounded-3 mb-4">
-                    <h1 class="display-4 fw-bold text-dark mb-0">${totalFb > 0 ? String.format("%.1f", avgRating) : "5.0"}</h1>
+                <div class="text-center py-4 rounded-4 mb-4" style="background-color: var(--bg-subtle); border: 1px solid var(--border-subtle);">
+                    <h1 class="display-4 fw-bold text-dark mb-0" style="letter-spacing: -0.03em;">${totalFb > 0 ? String.format("%.1f", avgRating) : "5.0"}</h1>
                     <div class="my-2">
                         <c:forEach var="i" begin="1" end="5">
                             <i class="bi bi-star-fill ${i <= avgRating ? 'star-rating-orange' : 'star-rating-gray'} fs-5"></i>
@@ -567,21 +739,21 @@
 
                 <div class="border-top pt-3">
                     <h6 class="fw-bold text-dark mb-2" style="font-size: 13px;">Bộ lọc theo số sao:</h6>
-                    <div class="d-flex flex-wrap gap-1.5">
-                        <a href="detail?pid=${detail.product_id}#feedback-section" class="btn btn-sm ${empty param.star ? 'btn-primary' : 'btn-outline-secondary'} py-1 px-2.5 rounded-pill small">Tất cả</a>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a href="detail?pid=${detail.product_id}#feedback-section" class="btn btn-sm ${empty param.star ? 'btn-primary' : 'btn-outline-secondary'} py-1 px-3 rounded-pill small">Tất cả</a>
                         <c:forEach var="s" begin="1" end="5">
                             <c:set var="sIdx" value="${6 - s}"/>
-                            <a href="detail?pid=${detail.product_id}&star=${sIdx}#feedback-section" class="btn btn-sm ${param.star == sIdx ? 'btn-primary' : 'btn-outline-secondary'} py-1 px-2.5 rounded-pill small">
-                                    ${sIdx} <i class="bi bi-star-fill small"></i>
+                            <a href="detail?pid=${detail.product_id}&star=${sIdx}#feedback-section" class="btn btn-sm ${param.star == sIdx ? 'btn-primary' : 'btn-outline-secondary'} py-1 px-3 rounded-pill small">
+                                ${sIdx} <i class="bi bi-star-fill small"></i>
                             </a>
                         </c:forEach>
                     </div>
                 </div>
 
                 <div class="border-top pt-4 mt-4 text-center">
-                    <h4 class="section-title-custom mb-2">Đã mua sản phẩm này?</h4>
-                    <p class="text-muted mb-3">Hãy chia sẻ trải nghiệm thực tế của bạn để giúp đỡ những người mua sau.</p>
-                    <button class="btn btn-primary rounded-3 px-4 py-2 fw-medium w-100 shadow-sm text-content-custom" onclick="toggleFeedbackForm()">
+                    <h4 class="fw-bold text-dark mb-2" style="font-size: 16px;">Đã mua sản phẩm này?</h4>
+                    <p class="text-muted mb-3 small">Hãy chia sẻ trải nghiệm thực tế của bạn để giúp đỡ những người mua sau.</p>
+                    <button class="btn btn-primary px-4 py-2 fw-semibold w-100 text-content-custom" onclick="toggleFeedbackForm()">
                         Viết đánh giá của bạn
                     </button>
                 </div>
@@ -589,7 +761,7 @@
         </div>
 
         <div class="col-md-8">
-            <div class="card border shadow-sm p-4 rounded-3 bg-white mb-4" style="border-color: #eaecf0 !important;">
+            <div class="feedback-panel mb-4">
                 <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
                     <h5 class="fw-bold text-dark mb-0" style="font-size: 16px;">Đánh giá từ khách hàng</h5>
                 </div>
@@ -597,7 +769,6 @@
                 <%-- Hộp tổng hợp đánh giá khách hàng bằng mô hình SVM --%>
                 <c:if test="${sentimentAnalyzedTotal > 0}">
                     <div class="sentiment-summary-card">
-                        <%-- Hàng tiêu đề: Rõ ràng, có khoảng thở và badge chuyên nghiệp --%>
                         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
                             <div class="d-flex align-items-center gap-2">
                                 <span class="header-title">Tổng hợp cảm xúc đánh giá</span>
@@ -608,20 +779,18 @@
                             </span>
                         </div>
 
-                        <%-- Thanh phân bố cảm xúc: Dày dặn 8px, bo góc tròn, margin tách bạch --%>
                         <div class="sentiment-progress-bar">
-                            <div class="bg-success" role="progressbar" 
-                                 style="width: ${(sentimentStats['POSITIVE'] * 100.0) / sentimentAnalyzedTotal}%;" 
+                            <div class="bg-success" role="progressbar"
+                                 style="width: ${(sentimentStats['POSITIVE'] * 100.0) / sentimentAnalyzedTotal}%;"
                                  title="Tích cực: ${sentimentStats['POSITIVE']}"></div>
-                            <div class="bg-secondary opacity-50" role="progressbar" 
-                                 style="width: ${(sentimentStats['NEUTRAL'] * 100.0) / sentimentAnalyzedTotal}%;" 
+                            <div class="bg-secondary opacity-50" role="progressbar"
+                                 style="width: ${(sentimentStats['NEUTRAL'] * 100.0) / sentimentAnalyzedTotal}%;"
                                  title="Trung lập: ${sentimentStats['NEUTRAL']}"></div>
-                            <div class="bg-danger" role="progressbar" 
-                                 style="width: ${(sentimentStats['NEGATIVE'] * 100.0) / sentimentAnalyzedTotal}%;" 
+                            <div class="bg-danger" role="progressbar"
+                                 style="width: ${(sentimentStats['NEGATIVE'] * 100.0) / sentimentAnalyzedTotal}%;"
                                  title="Tiêu cực: ${sentimentStats['NEGATIVE']}"></div>
                         </div>
 
-                        <%-- Hàng thống kê 4 nhóm: Phân bố đều, có chấm màu định danh, không đè lằn kẻ --%>
                         <div class="sentiment-stats-row">
                             <div class="d-flex align-items-center" style="gap: 6px;">
                                 <span class="sentiment-color-dot bg-success"></span>
@@ -641,7 +810,6 @@
                             </div>
                         </div>
 
-                        <%-- Khía cạnh nổi bật: Tách biệt bằng đường kẻ mượt mà, khoảng cách thoáng đãng --%>
                         <c:if test="${not empty aspectHighlights}">
                             <div class="sentiment-aspects-section">
                                 <span class="text-muted fw-semibold" style="font-size: 12px; margin-right: 2px;"><i class="bi bi-tags me-1"></i>Khía cạnh:</span>
@@ -672,7 +840,7 @@
                         <c:forEach var="fb" items="${feedbackList}">
                             <div class="feedback-card-item">
                                 <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
-                                    <div class="d-flex align-items-center gap-2.5">
+                                    <div class="d-flex align-items-center gap-3">
                                         <div class="user-avatar-circle">
                                             ${not empty fb.fullname ? fn:substring(fb.fullname, 0, 1) : 'U'}
                                         </div>
@@ -681,14 +849,13 @@
                                                 <span class="fw-semibold text-dark" style="font-size: 13.5px;">${fb.fullname}</span>
                                                 <c:choose>
                                                     <c:when test="${fb.purchased}">
-                                                        <span class="badge bg-light text-success border px-2 py-0.5" style="font-size: 10.5px; font-weight: 500;">Đã mua hàng</span>
+                                                        <span class="badge bg-light text-success border rounded-pill px-2 py-1" style="font-size: 10.5px; font-weight: 500;">Đã mua hàng</span>
                                                     </c:when>
                                                     <c:otherwise>
-                                                        <span class="badge bg-light text-muted border px-2 py-0.5" style="font-size: 10.5px; font-weight: 500;">Chưa mua hàng</span>
+                                                        <span class="badge bg-light text-muted border rounded-pill px-2 py-1" style="font-size: 10.5px; font-weight: 500;">Chưa mua hàng</span>
                                                     </c:otherwise>
                                                 </c:choose>
 
-                                                <%-- Nhãn phân loại cảm xúc SVM tinh gọn chuẩn UX --%>
                                                 <c:if test="${fb.analysis != null}">
                                                     <c:set var="svmLabel" value="${not empty fb.analysis.finalLabel ? fb.analysis.finalLabel : fb.analysis.predictedLabel}"/>
                                                     <c:choose>
@@ -717,14 +884,14 @@
                                     </div>
                                 </div>
 
-                                <p class="text-dark my-2 ps-0.5" style="word-break: break-word; white-space: pre-line; font-size: 13.5px; line-height: 1.6;">${fb.comment}</p>
+                                <p class="text-dark my-2" style="word-break: break-word; white-space: pre-line; font-size: 13.5px; line-height: 1.6;">${fb.comment}</p>
 
                                 <c:set var="mediaList" value="${mediaMap[fb.feedback_id]}"/>
                                 <c:if test="${not empty mediaList}">
-                                    <div class="d-flex gap-2 flex-wrap my-2.5 ps-0.5">
+                                    <div class="d-flex gap-2 flex-wrap my-2">
                                         <c:forEach var="media" items="${mediaList}">
-                                            <div class="position-relative border rounded overflow-hidden shadow-sm bg-light"
-                                                 style="width: 70px; height: 70px; cursor: pointer;"
+                                            <div class="position-relative border rounded-3 overflow-hidden bg-light"
+                                                 style="width: 72px; height: 72px; cursor: pointer;"
                                                  onclick="viewMediaFull('${pageContext.request.contextPath}/${media.media_url}', '${media.media_type}')">
                                                 <c:choose>
                                                     <c:when test="${media.media_type == 'image'}">
@@ -744,16 +911,16 @@
 
                                 <c:set var="reply" value="${replyMap[fb.feedback_id]}"/>
                                 <c:if test="${not empty reply}">
-                                    <div class="p-2.5 bg-light border-start border-primary border-2 rounded-end my-2 ms-0.5 small text-muted">
-                                        <div class="fw-semibold text-primary mb-1">Phản hồi từ cửa hàng:</div>
+                                    <div class="p-3 bg-light border-start border-primary border-3 rounded-end my-2 small text-muted">
+                                        <div class="fw-semibold text-dark mb-1">Phản hồi từ cửa hàng:</div>
                                         <div style="white-space: pre-line;">${reply.reply_text}</div>
-                                        <div class="text-end text-muted opacity-75" style="font-size: 11px;"><fmt:formatDate value="${reply.replied_at}" pattern="dd/MM/yyyy HH:mm"/></div>
+                                        <div class="text-end text-muted opacity-75 mt-1" style="font-size: 11px;"><fmt:formatDate value="${reply.replied_at}" pattern="dd/MM/yyyy HH:mm"/></div>
                                     </div>
                                 </c:if>
 
-                                <div class="d-flex align-items-center gap-2 mt-2 pt-2 border-top">
+                                <div class="d-flex align-items-center gap-2 mt-3 pt-2 border-top">
                                     <button type="button"
-                                            class="btn btn-sm py-1 px-2.5 reaction-btn like-btn ${fb.userReaction == 1 ? 'btn-primary text-white' : 'btn-outline-secondary'}"
+                                            class="btn btn-sm py-1 px-3 reaction-btn like-btn ${fb.userReaction == 1 ? 'btn-primary text-white' : 'btn-outline-secondary'}"
                                             data-id="${fb.feedback_id}"
                                             onclick="handleReaction(this, 1)"
                                             style="font-size: 12px;">
@@ -762,7 +929,7 @@
                                     </button>
 
                                     <button type="button"
-                                            class="btn btn-sm py-1 px-2.5 reaction-btn dislike-btn ${fb.userReaction == -1 ? 'btn-danger text-white' : 'btn-outline-secondary'}"
+                                            class="btn btn-sm py-1 px-3 reaction-btn dislike-btn ${fb.userReaction == -1 ? 'btn-danger text-white' : 'btn-outline-secondary'}"
                                             data-id="${fb.feedback_id}"
                                             onclick="handleReaction(this, -1)"
                                             style="font-size: 12px;">
@@ -771,7 +938,7 @@
                                     </button>
 
                                     <c:if test="${sessionScope.acc != null && sessionScope.acc.user_id == fb.user_id}">
-                                        <button class="btn btn-sm btn-outline-warning py-1 px-2.5 ms-auto rounded"
+                                        <button class="btn btn-sm btn-outline-warning py-1 px-3 ms-auto rounded-pill"
                                                 data-id="${fb.feedback_id}" data-rating="${fb.rating}" data-comment="${fb.comment}"
                                                 onclick="openEditModalWithData(this)"
                                                 style="font-size: 12px;">
@@ -785,14 +952,14 @@
                 </c:choose>
             </div>
 
-            <div class="card border shadow-sm p-4 rounded-3 bg-white" id="form-feedback-container" style="display: none; border-color: #eaecf0 !important;">
+            <div class="feedback-panel" id="form-feedback-container" style="display: none;">
                 <h5 class="fw-bold text-dark mb-3" style="font-size: 16px;">Gửi đánh giá của bạn</h5>
 
                 <c:choose>
                     <c:when test="${empty sessionScope.acc}">
-                        <div class="alert alert-warning m-0 text-center py-4 text-content-custom">
-                            <i class="bi bi-exclamation-triangle-fill fs-4 d-block mb-2"></i>
-                            Vui lòng <a href="${pageContext.request.contextPath}/login?url=detail%3Fpid%3D${detail.product_id}" class="fw-bold text-decoration-underline text-primary">đăng nhập</a> tài khoản của bạn để có thể viết bình luận bình chọn cho sản phẩm này.
+                        <div class="alert alert-light border rounded-4 m-0 text-center py-4 text-content-custom">
+                            <i class="bi bi-exclamation-triangle-fill fs-4 d-block mb-2 text-dark"></i>
+                            Vui lòng <a href="${pageContext.request.contextPath}/login?url=detail%3Fpid%3D${detail.product_id}" class="fw-bold text-decoration-underline text-dark">đăng nhập</a> tài khoản của bạn để có thể viết bình luận bình chọn cho sản phẩm này.
                         </div>
                     </c:when>
                     <c:otherwise>
@@ -815,7 +982,7 @@
                             <div class="mb-3">
                                 <label for="fbCommentText" class="form-label fw-bold text-dark">2. Viết nội dung nhận xét chi tiết: <span class="text-danger">*</span></label>
                                 <textarea class="form-control" name="comment" id="fbCommentText" rows="4"
-                                          placeholder="Nhập cảm nhận thực tế khi sử dụng sản phẩm (Tối thiểu 10 ký tự)..." required style="font-size: 13px;"></textarea>
+                                          placeholder="Nhập cảm nhận thực tế khi sử dụng sản phẩm (Tối thiểu 10 ký tự)..." required style="font-size: 13.5px;"></textarea>
                             </div>
 
                             <div class="row g-3 mb-4">
@@ -829,7 +996,7 @@
                                 </div>
                             </div>
 
-                            <button type="submit" class="btn btn-primary w-100 rounded-3 py-2 fw-semibold shadow-sm" style="font-size: 14px;">Gửi nhận xét</button>
+                            <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold" style="font-size: 14px;">Gửi nhận xét</button>
                         </form>
                     </c:otherwise>
                 </c:choose>
@@ -841,19 +1008,19 @@
 <!-- MODAL SỬA FEEDBACK -->
 <div class="modal fade" id="editFeedbackModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content border-0 shadow">
+        <div class="modal-content border-0 shadow-lg rounded-4">
             <form action="edit-feedback" method="post">
                 <input type="hidden" name="productId" value="${detail.product_id}">
                 <input type="hidden" name="feedbackId" id="editFbId">
 
-                <div class="modal-header border-bottom py-3">
-                    <h5 class="modal-title small fw-semibold text-dark">Chỉnh sửa đánh giá</h5>
+                <div class="modal-header border-bottom py-3 px-4">
+                    <h5 class="modal-title fw-bold text-dark" style="font-size: 15px;">Chỉnh sửa đánh giá</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
-                <div class="modal-body small text-content-custom">
+                <div class="modal-body px-4 py-3 text-content-custom">
                     <div class="mb-3">
-                        <label class="form-label fw-bold">Thay đổi số sao bình chọn:</label>
-                        <select class="form-select" name="rating" id="editFbRating" style="font-size: 13px;">
+                        <label class="form-label fw-bold text-dark">Thay đổi số sao bình chọn:</label>
+                        <select class="form-select" name="rating" id="editFbRating" style="font-size: 13.5px;">
                             <option value="5">⭐⭐⭐⭐⭐ 5 Sao</option>
                             <option value="4">⭐⭐⭐⭐ 4 Sao</option>
                             <option value="3">⭐⭐⭐ 3 Sao</option>
@@ -861,14 +1028,14 @@
                             <option value="1">⭐ 1 Sao</option>
                         </select>
                     </div>
-                    <div class="mb-3">
-                        <label class="form-label fw-bold">Chỉnh sửa chữ bình luận:</label>
-                        <textarea class="form-control" name="comment" id="editFbComment" rows="4" required style="font-size: 13px;"></textarea>
+                    <div class="mb-2">
+                        <label class="form-label fw-bold text-dark">Chỉnh sửa chữ bình luận:</label>
+                        <textarea class="form-control" name="comment" id="editFbComment" rows="4" required style="font-size: 13.5px;"></textarea>
                     </div>
                 </div>
-                <div class="modal-footer border-top py-2.5">
-                    <button type="button" class="btn btn-sm btn-outline-secondary rounded-2 px-3" data-bs-dismiss="modal">Hủy</button>
-                    <button type="submit" class="btn btn-sm btn-primary rounded-2 px-3 fw-medium">Lưu thay đổi</button>
+                <div class="modal-footer border-top py-3 px-4">
+                    <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-sm btn-primary rounded-pill px-4 fw-semibold">Lưu thay đổi</button>
                 </div>
             </form>
         </div>
@@ -877,10 +1044,10 @@
 
 <!-- LIGHTBOX XEM ẢNH -->
 <div id="productLightbox" onclick="closeLightbox()">
-    <button class="btn btn-dark btn-sm position-absolute rounded-circle p-2" style="top:20px; right:20px; width:40px; height:40px;" onclick="closeLightbox()"><i class="bi bi-x-lg"></i></button>
-    <button class="btn btn-dark btn-lg position-absolute rounded-circle p-2" style="left:20px; top:50%; transform:translateY(-50%); width:50px; height:50px;" onclick="event.stopPropagation(); changeLightboxImage(-1)"><i class="bi bi-chevron-left"></i></button>
-    <img id="lightboxImg" src="" style="max-width: 85%; max-height: 85%; object-fit: contain; border-radius: 8px; box-shadow: 0 5px 25px rgba(0,0,0,0.5);" onclick="event.stopPropagation()">
-    <button class="btn btn-dark btn-lg position-absolute rounded-circle p-2" style="right:20px; top:50%; transform:translateY(-50%); width:50px; height:50px;" onclick="event.stopPropagation(); changeLightboxImage(1)"><i class="bi bi-chevron-right"></i></button>
+    <button class="btn btn-light btn-sm position-absolute rounded-circle p-2" style="top:24px; right:24px; width:42px; height:42px;" onclick="closeLightbox()"><i class="bi bi-x-lg"></i></button>
+    <button class="btn btn-light btn-lg position-absolute rounded-circle p-2" style="left:24px; top:50%; transform:translateY(-50%); width:50px; height:50px;" onclick="event.stopPropagation(); changeLightboxImage(-1)"><i class="bi bi-chevron-left"></i></button>
+    <img id="lightboxImg" src="" style="max-width: 85%; max-height: 85%; object-fit: contain; border-radius: 12px; box-shadow: 0 10px 40px rgba(0,0,0,0.5);" onclick="event.stopPropagation()">
+    <button class="btn btn-light btn-lg position-absolute rounded-circle p-2" style="right:24px; top:50%; transform:translateY(-50%); width:50px; height:50px;" onclick="event.stopPropagation(); changeLightboxImage(1)"><i class="bi bi-chevron-right"></i></button>
 </div>
 
 <!-- SCRIPTS -->
@@ -906,7 +1073,7 @@
         if(imgInput) {
             imgInput.addEventListener('change', function() {
                 if (this.files.length > 3) {
-                    Swal.fire({ icon: 'warning', title: 'Quá số lượng ảnh', text: 'Bạn chỉ được chọn tối đa 3 hình ảnh. Vui lòng chọn lại!', confirmButtonColor: '#007bff' });
+                    Swal.fire({ icon: 'warning', title: 'Quá số lượng ảnh', text: 'Bạn chỉ được chọn tối đa 3 hình ảnh. Vui lòng chọn lại!', confirmButtonColor: '#111111' });
                     this.value = '';
                 }
             });
@@ -915,7 +1082,7 @@
         if(vidInput) {
             vidInput.addEventListener('change', function() {
                 if (this.files.length > 1) {
-                    Swal.fire({ icon: 'warning', title: 'Quá số lượng video', text: 'Bạn chỉ được chọn tối đa 1 video clip!', confirmButtonColor: '#007bff' });
+                    Swal.fire({ icon: 'warning', title: 'Quá số lượng video', text: 'Bạn chỉ được chọn tối đa 1 video clip!', confirmButtonColor: '#111111' });
                     this.value = '';
                 }
             });
@@ -947,7 +1114,7 @@
                         icon: 'warning',
                         title: 'Yêu cầu đăng nhập',
                         text: 'Vui lòng đăng nhập tài khoản để thực hiện tính năng tương tác!',
-                        confirmButtonColor: '#007bff'
+                        confirmButtonColor: '#111111'
                     });
                     return;
                 }
@@ -963,10 +1130,10 @@
                 const wasLikeActive = likeBtn.classList.contains('btn-primary');
                 const wasDislikeActive = dislikeBtn.classList.contains('btn-danger');
 
-                likeBtn.className = "btn btn-sm py-1 px-2.5 reaction-btn like-btn btn-outline-secondary";
+                likeBtn.className = "btn btn-sm py-1 px-3 reaction-btn like-btn btn-outline-secondary";
                 likeBtn.querySelector('i').className = "bi bi-hand-thumbs-up";
 
-                dislikeBtn.className = "btn btn-sm py-1 px-2.5 reaction-btn dislike-btn btn-outline-secondary";
+                dislikeBtn.className = "btn btn-sm py-1 px-3 reaction-btn dislike-btn btn-outline-secondary";
                 dislikeBtn.querySelector('i').className = "bi bi-hand-thumbs-down";
 
                 if (response === 'liked') {
@@ -1003,7 +1170,7 @@
         });
     }
 
-    // BỔ SUNG HÀM THÊM VÀO GIỎ HÀNG KHÔNG RELOAD TRANG (AJAX)
+    // HÀM THÊM VÀO GIỎ HÀNG KHÔNG RELOAD TRANG (AJAX)
     function addToCartAsync(productId) {
         $.ajax({
             url: '${pageContext.request.contextPath}/add-to-cart',
@@ -1045,7 +1212,7 @@
                 text: 'Bạn cần đăng nhập tài khoản để thực hiện chức năng mua sắm này!',
                 icon: 'warning',
                 showCancelButton: true,
-                confirmButtonColor: '#007bff',
+                confirmButtonColor: '#111111',
                 cancelButtonColor: '#6c757d',
                 confirmButtonText: 'Đăng nhập ngay',
                 cancelButtonText: 'Hủy bỏ'
@@ -1197,3 +1364,6 @@
 
 </body>
 </html>
+```[cite: 5]
+
+*(Các thay đổi chính: Tách rõ các khối **Sản phẩm chính**, **Sản phẩm tương tự**, **Tổng quan đánh giá**, **Danh sách nhận xét** và **Form đánh giá** thành các panel bo góc `20px` với viền mảnh `#e5e5e7`, đóng khung ảnh zoom và ảnh tương tự trên nền `#f7f7f7`, chuyển toàn bộ nút hành động, bộ lọc sao, badge giảm giá, reaction và avatar sang tông Đen/Trắng/Xám dạng pill bo tròn).*[cite: 5]
